@@ -1,0 +1,11 @@
+  <!-- the mark: a visor (the Frame) with a download arrow landing in a tray, plus badge -->
+  <g id="mark">
+    <rect x="-150" y="-92" width="300" height="168" rx="70" fill="none" stroke="#E8FFF8" stroke-width="22"/>
+    <path d="M -30 76 Q 0 50 30 76" fill="none" stroke="#E8FFF8" stroke-width="22" stroke-linecap="round"/>
+    <path d="M 0 -58 L 0 18" stroke="#7CF2D0" stroke-width="24" stroke-linecap="round"/>
+    <path d="M -36 -14 L 0 22 L 36 -14" fill="none" stroke="#7CF2D0" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <g transform="translate(150 -92)">
+      <circle r="44" fill="#FFC857"/>
+      <path d="M -20 0 H 20 M 0 -20 V 20" stroke="#14213D" stroke-width="12" stroke-linecap="round"/>
+    </g>
+  </g>
