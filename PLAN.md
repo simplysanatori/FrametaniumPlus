@@ -253,3 +253,30 @@ lines; progress bars always show %; README and docs read like my own first-perso
 1. Art for Frametanium Plus's own Steam entries (and the DEV banner copy): I won't make any myself. Does the
    owner have art, or should it stay plain?
 2. OK to open the `force_appid` PR upstream?
+
+## 9. Changes after the Fable review (2026-12-03) — these win over anything above
+
+Must-haves:
+- **Dev builds:** a git-describe version (e.g. `1.4.2-115-gaad5eb6e5`) is a dev build: shown with a "Dev build" chip, never ticked by Update All.
+- **Appids are `quint32`** everywhere (Frame appids are above 2^31).
+- **One lock:** `flock` on `~/.local/share/frametanium-plus/lock` for every state write and install. GUI, Update All entry, timer and SSH CLI all respect it; one install at a time; checks are single-flight.
+- **Steam environment:** Plus's own launcher strips `LD_LIBRARY_PATH`, `LD_PRELOAD`, `STEAM_RUNTIME*` (like frame-updates does before zenity) and the env passed to installers is cleaned the same way. Plus's own entry never gets a compat tool.
+- **Installer apps:** Steam entry found by exe/name (`GetShortcutDataForPath` probed in M0, else `appStore.allApps` like cef.cpp); if not found, Steam/art controls are hidden. Rollback = reinstall the previous release. Remove = untrack, unless the app has an uninstall script known to the catalog/config.
+- **Self-update:** the one exception to "never while running": new binary swapped in by rename, "Restart to finish".
+- **Adoption (from frame-updates):** per-app `installer` override path (FramePlayerX); AppImages keep their existing path; VERSION file/symlink re-read on every check; import `~/.local/share/frame-updates/installed.json` too; `self`/`custom` kinds → Track only with their note; update = newer by an ordered version compare (not "tag differs").
+- **CEF:** blocking client on a worker thread (no QtWebSockets dependency assumed); fields set after AddShortcut with a short delay and read back; art png/jpeg only (filter SteamGridDB to those); icons kept in `~/.local/share/frametanium-plus/icons/`.
+- **Process check** matches exe path, cmdline and cwd (Wine `.exe` apps), and runs before downloading.
+- **Safety:** asset downloads without the auth header (the token only goes to api.github.com); generated `run.sh` quotes names and refuses `..`; no digest → allowed with a "not verified" note in the log and on the app page; installers run with stdin closed; trust is per repo and the review sheet says later updates run without asking again.
+- **Input:** M0 picks one Steam Input template; Plus ignores the pad while its window isn't focused. Discover and search are the main add routes on the Frame (paste rarely has anything).
+- **Default asset pick:** arm64/aarch64 + Linux, skip x86_64/amd64, .apk, Windows (.exe/.msi/win), macOS (.dmg/darwin/mac), checksums/signatures, source archives. Ties → ask.
+- **Error marker** per app in the list (last check/install failed, with the message on the app page).
+
+Cut from 0.1 (later if asked): regex filters on titles/notes, version-detection modes, upload-date-as-release-date,
+multi-select, accent/Material You theming (dark/light + text size stay), Obtainium import, Frametanium import,
+URL-list import, GitHub topic search, background timer, launch button, `--json`, compat-tool setting
+(VR toggle stays). Library kind stays in 0.1 (generic GitHub apps from awesome-steam-frame need it) but comes
+after installer + AppImage; user files placed in the install dir are carried over to the new version.
+
+Contract: `Core` is an abstract interface (`ICore`); everything that changes state, asks or can be cancelled
+is a job (JobId + signals); read-only queries return `QFuture<Result<T>>`. All signals arrive on the GUI
+thread. The `--update-all` window is lane B; headless (`--yes` or no display) is lane A.

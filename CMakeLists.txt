@@ -1,0 +1,40 @@
+cmake_minimum_required(VERSION 3.21)
+project(frametanium-plus VERSION 0.0.1 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+
+# Built against Qt 6.8 (Debian trixie container) so it runs on the Frame's Qt 6.10; desktop dev uses system Qt.
+find_package(Qt6 6.8 REQUIRED COMPONENTS Core Network Gui Qml Quick QuickControls2 Test)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(SDL3 REQUIRED IMPORTED_TARGET sdl3)
+pkg_check_modules(LIBARCHIVE REQUIRED IMPORTED_TARGET libarchive)
+qt_standard_project_setup(REQUIRES 6.8)
+
+# ---- core (lane A): no GUI deps ----
+file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS src/core/*.cpp src/core/*.h src/cli/*.cpp src/cli/*.h)
+add_library(ftcore STATIC ${CORE_SOURCES})
+target_link_libraries(ftcore PUBLIC Qt6::Core Qt6::Network PRIVATE PkgConfig::LIBARCHIVE)
+target_include_directories(ftcore PUBLIC src)
+
+# ---- fake core (lane B) ----
+add_library(ftfake STATIC src/fake/FakeCore.cpp src/fake/FakeCore.h)
+target_link_libraries(ftfake PUBLIC ftcore)
+
+# ---- app (lane B) ----
+file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS src/app/*.cpp src/app/*.h)
+file(GLOB_RECURSE QML_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
+qt_add_executable(frametanium-plus ${APP_SOURCES})
+qt_add_qml_module(frametanium-plus URI FrametaniumPlus VERSION 1.0 QML_FILES ${QML_FILES} NO_RESOURCE_TARGET_PATH)
+target_link_libraries(frametanium-plus PRIVATE ftcore ftfake Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 PkgConfig::SDL3)
+install(TARGETS frametanium-plus RUNTIME DESTINATION bin)
+
+# ---- tests (lane A) ----
+enable_testing()
+file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/tst_*.cpp)
+foreach(t ${TEST_SOURCES})
+    get_filename_component(name ${t} NAME_WE)
+    qt_add_executable(${name} ${t})
+    target_link_libraries(${name} PRIVATE ftcore Qt6::Test)
+    add_test(NAME ${name} COMMAND ${name})
+endforeach()

@@ -1,0 +1,118 @@
+// Plain data passed between the core and the UI. Keep these copyable and Q_GADGET so QML can read them.
+#pragma once
+#include <QDateTime>
+#include <QList>
+#include <QMetaType>
+#include <QString>
+#include <QStringList>
+#include <QVariantMap>
+#include <optional>
+
+namespace ftp {
+
+using JobId = quint64;
+using SteamAppId = quint32;   // Frame appids are above 2^31
+
+enum class InstallKind { Auto, Installer, LibraryApp, AppImage, TrackOnly };
+enum class ArtKind { Portrait, Wide, Hero, Logo, Icon };
+enum class ConfirmKind { TrustInstaller, PickAsset, PickProgram, CloseRunningApp };
+
+// What the user set up for an app (stored in ~/.config/frametanium-plus/apps.json).
+struct AppOptions {
+    bool includePrereleases = false;
+    bool fallbackToOlderReleases = true;
+    QString assetRegex;            // empty = default arm64 Linux pick
+    QString excludeTagsRegex;
+    bool trackOnly = false;
+    InstallKind kind = InstallKind::Auto;
+    QString program;               // Library app: program to run (relative to the install dir)
+    QString installerPath;         // Installer override (e.g. FramePlayerX keeps its own installer)
+    QString appImagePath;          // AppImage: keep an existing path
+    QString versionFile;           // adoption: VERSION file or symlink to re-read on every check
+    QStringList processes;         // never update while one of these runs
+    bool addToSteam = true;
+    bool vrApp = false;            // SetShortcutIsVR
+    QString note;                  // shown on the app page (e.g. "updates itself")
+};
+
+struct AppConfig {
+    QString id;                    // stable, lowercase
+    QString name;
+    QString author;
+    QString url;                   // https://github.com/owner/repo
+    QStringList categories;
+    bool pinned = false;
+    AppOptions options;
+};
+
+struct Asset { QString name; QString url; qint64 size = 0; QString sha256; /* empty = no digest */ };
+
+struct Release {
+    QString tag;
+    QString title;
+    QDateTime date;
+    QString notes;                 // Markdown
+    bool prerelease = false;
+    QList<Asset> assets;
+};
+
+// What is on the device and what the last check found (~/.local/share/frametanium-plus/state.json).
+struct AppState {
+    QString installedVersion;      // empty = not installed
+    QDateTime installedAt;
+    bool devBuild = false;         // git-describe version: never ticked by Update All
+    QString latestVersion;         // from the last check
+    QDateTime latestDate;
+    bool updateAvailable = false;  // ordered version compare, not "tag differs"
+    QString assetName;
+    QString assetSha256;
+    bool verified = false;         // digest matched on the last install
+    InstallKind kind = InstallKind::Auto;   // what was actually used
+    QString installPath;
+    QString previousVersion;       // for rollback (empty = none)
+    std::optional<SteamAppId> steamAppId;
+    QDateTime lastCheck;
+    QString lastError;             // empty = fine; shown as an error marker
+};
+
+struct ArtCandidate { ArtKind kind = ArtKind::Portrait; QString id; QString thumbUrl; QString url; QString mime; QString author; };
+
+struct CatalogEntry {
+    AppConfig config;              // ready to add
+    QString description;
+    QString section;               // awesome-steam-frame section or our category
+    QString origin;                // "catalog" | "awesome-steam-frame"
+    bool installable = false;      // has an arm64 Linux download (checked lazily)
+    bool checked = false;
+    bool added = false;
+};
+
+struct Settings {
+    bool checkOnStart = true;
+    bool prereleasesByDefault = false;
+    bool addToSteamByDefault = true;
+    bool fetchArtAutomatically = true;
+    bool keepPreviousVersion = true;
+    QString theme = "dark";        // dark | light | system
+    double textScale = 1.0;
+    bool hasGithubToken = false;   // the token itself never goes to the UI
+    bool hasSteamGridDbKey = false;
+};
+
+struct ImportReport { int added = 0; int updated = 0; int skipped = 0; QStringList messages; };
+
+// Result of a read-only query: value or an error message.
+template <typename T> struct Result {
+    std::optional<T> value;
+    QString error;
+    bool ok() const { return value.has_value(); }
+};
+
+} // namespace ftp
+
+Q_DECLARE_METATYPE(ftp::AppConfig)
+Q_DECLARE_METATYPE(ftp::AppState)
+Q_DECLARE_METATYPE(ftp::Release)
+Q_DECLARE_METATYPE(ftp::CatalogEntry)
+Q_DECLARE_METATYPE(ftp::ArtCandidate)
+Q_DECLARE_METATYPE(ftp::ConfirmKind)

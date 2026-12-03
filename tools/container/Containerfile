@@ -1,0 +1,7 @@
+# arm64 build image for the Frame: Debian trixie (Qt 6.8, glibc 2.41), older than the Frame's Qt 6.10 / glibc 2.43.
+FROM docker.io/library/debian:trixie
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      build-essential cmake ninja-build pkg-config ca-certificates \
+      qt6-base-dev qt6-declarative-dev qt6-base-private-dev \
+      libsdl3-dev libarchive-dev \
+    && rm -rf /var/lib/apt/lists/*
