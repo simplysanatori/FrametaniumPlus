@@ -45,12 +45,12 @@ QString firstLines(const QString& path, int n) {
 }
 
 RunResult runInstaller(const QString& script, const QString& srcRoot, const QString& logFile, int timeoutMs,
-                       const std::function<bool()>& cancelled, const QString& homeOverride) {
+                       const std::function<bool()>& cancelled, const QString& homeOverride, const QStringList& args) {
     RunResult res;
     QDir().mkpath(QFileInfo(logFile).absolutePath());
     QProcess p;
     p.setProgram("/bin/bash");
-    p.setArguments({script});
+    p.setArguments(QStringList{script} + args);
     p.setWorkingDirectory(srcRoot);
     p.setProcessEnvironment(cleanEnv(srcRoot, homeOverride));
     p.setStandardInputFile(QProcess::nullDevice());

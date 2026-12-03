@@ -228,6 +228,7 @@
    "options": {
     "installAs": "installer",
     "versionFile": "~/.local/share/frameyap/current",
+    "installerArgs": ["--yes"],
     "processes": [
      "frameyap"
     ],

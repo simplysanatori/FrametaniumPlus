@@ -27,6 +27,7 @@ struct AppOptions {
     InstallKind kind = InstallKind::Auto;
     QString program;               // Library app: program to run (relative to the install dir)
     QString installerPath;         // Installer override (e.g. FramePlayerX keeps its own installer)
+    QStringList installerArgs;     // extra arguments for its installer (e.g. FrameYap needs --yes)
     QString appImagePath;          // AppImage: keep an existing path
     QString versionFile;           // adoption: VERSION file or symlink to re-read on every check
     QStringList processes;         // never update while one of these runs

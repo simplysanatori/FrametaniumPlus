@@ -380,7 +380,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         log(id, "running " + runScript);
         const QString fakeHome = qEnvironmentVariable("FTPLUS_HOME");
         const auto r = install::runInstaller(runScript, root.isEmpty() ? work.path() : root, logFile(id), installerTimeoutMs,
-                                             ctx.cancelled, fakeHome);
+                                             ctx.cancelled, fakeHome, app.options.installerArgs);
         if (r.cancelled) return cancelled();
         if (!r.ok) return Outcome::bad(r.error + "; see " + paths().contract(logFile(id)));
         installPath = app.options.versionFile.isEmpty() ? QString() : QFileInfo(paths().expand(app.options.versionFile)).absolutePath();
@@ -816,14 +816,20 @@ ImportReport Engine::importFrameUpdates(const QByteArray& appsJson, const QByteA
         op.note = o["note"].toString();
         if (op.trackOnly && op.note.isEmpty()) op.note = kind == "self" ? "updates itself" : "not updated here";
         op.installerPath = o["installer"].toString();
+        for (const auto& v : o["args"].toArray()) op.installerArgs << v.toString();
         if (kind == "appimage" || kind == "self") op.appImagePath = o["path"].toString();
         const QJsonObject ver = o["version"].toObject();
         op.versionFile = ver["file"].toString(ver["link"].toString());
         for (const auto& p : o["process"].toArray()) op.processes << p.toString();
         // These already have their Steam entries (their installers or made by hand).
         op.addToSteam = false;
-        if (!o["args"].toArray().isEmpty()) rep.messages << c.name + ": installer arguments are not supported and were dropped";
         if (!o["env"].toObject().isEmpty()) rep.messages << c.name + ": installer environment settings were dropped";
+        // Installer arguments the built-in catalog knows about (e.g. FrameYap's --yes) fill in what the list lacks.
+        if (op.installerArgs.isEmpty()) {
+            const QString slug = GitHub::parseRepo(c.url).slug().toLower();
+            for (const auto& own : catalog::builtIn())
+                if (GitHub::parseRepo(own.entry.config.url).slug().toLower() == slug) { op.installerArgs = own.entry.config.options.installerArgs; break; }
+        }
         const bool exists = m_store.app(c.id).has_value();
         m_store.putApp(c);
         exists ? rep.updated++ : rep.added++;

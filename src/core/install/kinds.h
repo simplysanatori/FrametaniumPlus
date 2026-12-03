@@ -23,7 +23,8 @@ struct RunResult {
 // bash <script>, cwd = srcRoot, stdin closed, own session (the whole group is killed on timeout/cancel),
 // output appended to logFile.
 RunResult runInstaller(const QString& script, const QString& srcRoot, const QString& logFile, int timeoutMs,
-                       const std::function<bool()>& cancelled, const QString& homeOverride = {});
+                       const std::function<bool()>& cancelled, const QString& homeOverride = {},
+                       const QStringList& args = {});
 
 // ---- AppImage / single program ----
 // downloaded -> dest (mode 755), the old one kept as dest.old. Nothing is run.

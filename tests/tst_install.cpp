@@ -209,12 +209,13 @@ private slots:
             "#!/bin/bash\nset -e\nmkdir -p \"$HOME/Games/inst/app\"\n"
             "cp \"$FRAME_UPDATES_SRC/VERSION\" \"$HOME/Games/inst/app/VERSION\"\n"
             "{ echo \"plus=$FRAMETANIUM_PLUS\"; echo \"src=$FRAME_UPDATES_SRC\"; echo \"preload=${LD_PRELOAD:-none}\";"
-            " echo \"rt=${STEAM_RUNTIME:-none}\"; if read -t 1 x; then echo stdin=open; else echo stdin=closed; fi; } > \"$HOME/Games/inst/seen\"\n"
+            " echo \"rt=${STEAM_RUNTIME:-none}\"; echo \"args=$*\"; if read -t 1 x; then echo stdin=open; else echo stdin=closed; fi; } > \"$HOME/Games/inst/seen\"\n"
             "echo installer-output\n";
         FakeRepo repo(*srv, "o/inst");
         repo.add("v1.2.0", {{"inst-1.2.0-linux-arm64.tar.gz", tarGz({{"inst/install.sh", script, true}, {"inst/VERSION", "inst 1.2.0-7-gabcdef12\n"}})}});
         AppConfig c = addApp("inst", "o/inst");
         c.options.versionFile = "~/Games/inst/app/VERSION";
+        c.options.installerArgs = {"--yes", "two words"};
         eng->store().putApp(c);
         qputenv("LD_PRELOAD", "");
         qputenv("STEAM_RUNTIME", "1");
@@ -248,6 +249,7 @@ private slots:
         QVERIFY(seen.contains("preload=none"));
         QVERIFY(seen.contains("rt=none"));
         QVERIFY(seen.contains("stdin=closed"));
+        QVERIFY(seen.contains("args=--yes two words"));
         QVERIFY(seen.contains("src=" + eng->paths().workDir().toUtf8()));
         QVERIFY(readBytes(eng->logFile("inst")).contains("installer-output"));
         // Trusted now: no question the second time. Dev build: never in Update All.
