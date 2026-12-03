@@ -69,8 +69,23 @@ QByteArray httpGet(int port, const QByteArray& path) {
     Socket s;
     s.connect("127.0.0.1", port, 5);
     s.sendAll("GET " + path + " HTTP/1.1\r\nHost: 127.0.0.1:" + QByteArray::number(port) + "\r\nConnection: close\r\n\r\n");
+    // Steam's debug server ignores "Connection: close" and keeps the socket open, so stop as soon as the
+    // reply is complete (Content-Length, or the last chunk) instead of waiting for a close.
     QByteArray all;
-    while (true) {
+    auto complete = [&all]() {
+        const qsizetype split = all.indexOf("\r\n\r\n");
+        if (split < 0) return false;
+        const QByteArray head = all.left(split).toLower();
+        const qsizetype cl = head.indexOf("content-length:");
+        if (cl >= 0) {
+            const qsizetype eol = head.indexOf("\r\n", cl);
+            const qint64 n = head.mid(cl + 15, (eol < 0 ? head.size() : eol) - cl - 15).trimmed().toLongLong();
+            return all.size() - (split + 4) >= n;
+        }
+        if (head.contains("transfer-encoding: chunked")) return all.endsWith("\r\n0\r\n\r\n");
+        return false;
+    };
+    while (!complete()) {
         const QByteArray c = s.recvSome();
         if (c.isEmpty()) break;
         all += c;

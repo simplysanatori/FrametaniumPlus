@@ -53,8 +53,8 @@ private:
                 const QByteArray body = QStringLiteral("[{\"title\":\"Steam\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:%1/devtools/page/A\"},"
                                                        "{\"title\":\"SharedJSContext\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:%1/devtools/page/B\"}]")
                                             .arg(port.load()).toUtf8();
-                s->write("HTTP/1.1 200 OK\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
-                s->disconnectFromHost();
+                // Like Steam: keep the socket open after the reply (it ignores "Connection: close").
+                s->write("HTTP/1.1 200 OK\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\n\r\n" + body);
                 return;
             }
             QByteArray key;
