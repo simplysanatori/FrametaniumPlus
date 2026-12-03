@@ -1,6 +1,9 @@
 // Headless modes for scripts and SSH. Progress goes to stderr, results to stdout.
 #include "cli.h"
 #include "../core/api.h"
+#include "../core/steam/cefsteam.h"
+#include <QCoreApplication>
+#include <QFile>
 #include <QEventLoop>
 #include <QFutureWatcher>
 #include <QHash>
@@ -21,7 +24,8 @@ const char* const kUsage =
     "       frametanium-plus --check\n"
     "       frametanium-plus --update-all --yes\n"
     "       frametanium-plus --add <github link or owner/name>\n"
-    "       frametanium-plus --install <github link, owner/name or id>\n";
+    "       frametanium-plus --install <github link, owner/name or id>\n"
+    "       frametanium-plus --steam-entries [--dev] | --remove-steam-entries [--dev]\n";
 
 bool interactive() { return ::isatty(0) && ::isatty(2); }
 
@@ -163,11 +167,49 @@ int addApp(ICore& core, const QString& url, QString* idOut) {
     return 0;
 }
 
+// Plus's own two library entries (the app and Update All), made from the installed folder. Used by install.sh.
+int steamEntries(bool remove, bool dev) {
+    const QString dir = QCoreApplication::applicationDirPath();
+    const QString sfx = dev ? QStringLiteral(" (Dev)") : QString();
+    struct Entry { QString name, exe; };
+    const QList<Entry> entries{{"Frametanium Plus" + sfx, dir + "/run.sh"},
+                               {"Frametanium Plus: Update All" + sfx, dir + "/update-all.sh"}};
+    CefSteam steam;
+    int rc = 0;
+    for (const Entry& e : entries) {
+        QString error;
+        if (remove) {
+            if (const auto id = steam.findShortcut(e.exe, {}, &error)) {
+                if (!steam.removeShortcut(*id, &error)) { err() << e.name << ": " << error << "\n"; rc = 1; }
+                else out() << "removed " << e.name << "\n";
+            }
+            continue;
+        }
+        SteamAppId id = 0;
+        if (!steam.ensureShortcut(e.name, e.exe, dir, false, id, &error)) { err() << e.name << ": " << error << "\n"; rc = 1; continue; }
+        const QString d = dev ? QStringLiteral("-dev") : QString();
+        const QList<QPair<ArtKind, QString>> art{{ArtKind::Portrait, "portrait" + d}, {ArtKind::Wide, "wide" + d},
+                                                 {ArtKind::Hero, "hero" + d}, {ArtKind::Logo, "logo"}};
+        for (const auto& [kind, file] : art) {
+            QFile f(dir + "/art/" + file + ".png");
+            if (f.open(QIODevice::ReadOnly) && !steam.setArtwork(id, kind, f.readAll(), "png", &error))
+                err() << e.name << " art: " << error << "\n";
+        }
+        const QString icon = dir + "/art/icon" + d + ".png";
+        if (QFile::exists(icon) && !steam.setIcon(id, icon, &error)) err() << e.name << " icon: " << error << "\n";
+        out() << e.name << ": " << id << "\n";
+    }
+    out() << Qt::flush;
+    return rc;
+}
+
 } // namespace
 
 bool isCliMode(const QStringList& args) {
     for (const auto& a : args)
-        if (a == "--check" || a == "--add" || a == "--install" || a == "--list" || a == "--yes") return true;
+        if (a == "--check" || a == "--add" || a == "--install" || a == "--list" || a == "--yes" || a == "--steam-entries" ||
+            a == "--remove-steam-entries")
+            return true;
     // --update-all with no display: headless.
     if (args.contains("--update-all") && qEnvironmentVariableIsEmpty("DISPLAY") && qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY"))
         return true;
@@ -181,6 +223,8 @@ int runCli(ICore& core, const QStringList& args) {
         return i >= 0 && i + 1 < args.size() ? args[i + 1] : QString();
     };
 
+    if (args.contains("--steam-entries") || args.contains("--remove-steam-entries"))
+        return steamEntries(args.contains("--remove-steam-entries"), args.contains("--dev"));
     if (args.contains("--list")) {
         printTable(core);
         return 0;
