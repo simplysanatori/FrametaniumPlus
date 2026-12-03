@@ -50,49 +50,101 @@ ItemDelegate {
         border.color: Material.accent
     }
 
+    // Every row is the same height (two fixed lines), so the icons sit on an even rhythm:
+    // left, the name, then author + categories (or the progress bar while busy);
+    // right, the version, then the status chips (or the current step while busy).
+    readonly property int lineTwo: Theme.chipHeight
+
     contentItem: RowLayout {
         spacing: 16
         LetterAvatar { letter: row.letter; name: row.name; source: row.iconUrl; Layout.alignment: Qt.AlignVCenter }
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: 4
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 6
             RowLayout {
+                id: titleLine
                 spacing: 8
                 Layout.fillWidth: true
-                Label { text: row.name; font.pixelSize: Theme.title; font.bold: true; elide: Text.ElideRight; Layout.maximumWidth: row.width * 0.45 }
+                Label {
+                    text: row.name; font.pixelSize: Theme.title; font.bold: true; elide: Text.ElideRight; maximumLineCount: 1
+                    Layout.preferredWidth: Math.min(implicitWidth, titleLine.width - (row.pinned ? Theme.small + titleLine.spacing : 0))
+                }
                 Icon { visible: row.pinned; name: "pin"; color: Material.hintTextColor; implicitWidth: Theme.small; implicitHeight: Theme.small }
-                Label { text: row.author; color: Material.hintTextColor; font.pixelSize: Theme.small; elide: Text.ElideRight; Layout.fillWidth: true }
+                Item { Layout.fillWidth: true }
             }
-            Flow {
+            Item {
                 Layout.fillWidth: true
-                spacing: 6
-                visible: children.length > 0
-                Chip { visible: row.hasUpdate && !row.busy; text: qsTr("Update"); filled: true; clickable: true; onClicked: row.update() }
-                Chip { visible: row.devBuild; text: qsTr("Dev build"); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
-                Chip { visible: row.error !== ""; text: qsTr("Error"); tint: Material.color(Material.Red, Material.Shade300) }
-                Chip { visible: row.trackOnly; text: qsTr("Track only"); tint: Material.hintTextColor }
-                Repeater {
-                    model: row.categories
-                    Chip { required property string modelData; text: modelData; tint: (Material.theme === Material.Dark ? "#EFB8C8" : "#7D5260") }
+                Layout.preferredHeight: row.lineTwo
+                // One line only: chips that don't fit wrap onto a second line that is clipped away, never half shown.
+                Flow {
+                    visible: !row.busy
+                    anchors.fill: parent
+                    clip: true
+                    spacing: 8
+                    Label {
+                        text: row.author
+                        color: Material.hintTextColor
+                        font.pixelSize: Theme.small
+                        elide: Text.ElideRight
+                        width: Math.min(implicitWidth, parent.width * 0.5)
+                        height: row.lineTwo
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    Repeater {
+                        model: row.categories
+                        Chip { required property string modelData; text: modelData; tint: (Material.theme === Material.Dark ? "#EFB8C8" : "#7D5260") }
+                    }
+                }
+                PercentBar {
+                    visible: row.busy
+                    anchors.left: parent.left
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    percent: row.percent
                 }
             }
-            PercentBar {
-                visible: row.busy
-                Layout.fillWidth: true
-                percent: row.percent
-                step: row.step
-            }
         }
-        Label {
+        ColumnLayout {
             Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-            horizontalAlignment: Text.AlignRight
-            font.pixelSize: Theme.body
-            color: row.hasUpdate ? Material.accent : (row.installed ? Material.foreground : Material.hintTextColor)
-            text: !row.installed ? (row.trackOnly && row.latestVersion ? qsTr("Latest %1").arg(row.latestVersion) : qsTr("Not installed"))
-                  : row.hasUpdate ? row.installedVersion + "  →  " + row.latestVersion
-                  : row.installedVersion
-            elide: Text.ElideLeft
-            Layout.maximumWidth: row.width * 0.32
+            Layout.maximumWidth: row.width * 0.34
+            spacing: 6
+            Label {
+                Layout.alignment: Qt.AlignRight
+                Layout.maximumWidth: row.width * 0.34
+                horizontalAlignment: Text.AlignRight
+                font.pixelSize: Theme.body
+                color: row.hasUpdate ? Material.accent : (row.installed ? Material.foreground : Material.hintTextColor)
+                text: !row.installed ? (row.trackOnly && row.latestVersion ? qsTr("Latest %1").arg(row.latestVersion) : qsTr("Not installed"))
+                      : row.hasUpdate ? row.installedVersion + "  →  " + row.latestVersion
+                      : row.installedVersion
+                elide: Text.ElideLeft
+                maximumLineCount: 1
+            }
+            Item {
+                Layout.alignment: Qt.AlignRight
+                Layout.preferredHeight: row.lineTwo
+                implicitWidth: row.busy ? stepLabel.implicitWidth : status.implicitWidth
+                Row {
+                    id: status
+                    visible: !row.busy
+                    anchors.right: parent.right
+                    spacing: 6
+                    Chip { visible: row.error !== ""; text: qsTr("Error"); tint: Material.color(Material.Red, Material.Shade300) }
+                    Chip { visible: row.devBuild; text: qsTr("Dev build"); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
+                    Chip { visible: row.trackOnly; text: qsTr("Track only"); tint: Material.hintTextColor }
+                    Chip { visible: row.hasUpdate && !row.busy; text: qsTr("Update"); filled: true; clickable: true; onClicked: row.update() }
+                }
+                Label {
+                    id: stepLabel
+                    visible: row.busy
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: row.step
+                    font.pixelSize: Theme.small
+                    color: Material.hintTextColor
+                }
+            }
         }
     }
 }

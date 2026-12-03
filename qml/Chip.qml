@@ -10,7 +10,7 @@ Rectangle {
     property bool filled: false
     property bool clickable: false
     signal clicked()
-    implicitHeight: label.implicitHeight + 8
+    implicitHeight: Theme.chipHeight      // one height everywhere, whatever the text
     implicitWidth: label.implicitWidth + 20
     radius: 8
     color: filled ? tint : Qt.rgba(tint.r, tint.g, tint.b, 0.16)
