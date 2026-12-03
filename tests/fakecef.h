@@ -102,7 +102,12 @@ private:
             const quint32 known = quint32(a["known"].toDouble());
             if (known && shortcuts.contains(known)) return double(known);
             for (auto it = shortcuts.begin(); it != shortcuts.end(); ++it)
-                if (it->exe == a["exe"].toString() || it->name == a["name"].toString()) return double(it.key());
+            {
+                const QString exe = a["exe"].toString(), name = a["name"].toString();
+                const bool under = exe.endsWith('/');
+                if ((!exe.isEmpty() && (under ? it->exe.startsWith(exe) : it->exe == exe)) || (!name.isEmpty() && it->name == name))
+                    return double(it.key());
+            }
             return 0;
         }
         if (op == "add") {

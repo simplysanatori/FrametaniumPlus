@@ -12,8 +12,14 @@ const char* body(const QByteArray& op) {
         return "(async()=>{"
                "const s=[...appStore.allApps].filter(x=>x.app_type===1073741824);"
                "if(a.known){const k=s.find(x=>(x.appid>>>0)===a.known);if(k)return a.known;}"
-               "try{if(a.exe&&SteamClient.Apps.GetShortcutDataForPath){const d=await SteamClient.Apps.GetShortcutDataForPath(a.exe);"
-               "const id=d&&(typeof d==='number'?d:(d.appid||d.unAppID||0));if(id)return id>>>0;}}catch(e){}"
+               // Match by the entry's real exe (RegisterForAppDetails gives it, quoted). An exe ending in '/'
+               // matches any entry whose exe is inside that folder (entries made by an app's own installer).
+               "if(a.exe){const un=v=>(v||'').replace(/^\"|\"$/g,'');"
+               "const det=x=>new Promise(r=>{let u;const t=setTimeout(()=>{try{u.unregister()}catch(e){}r(null)},2000);"
+               "u=SteamClient.Apps.RegisterForAppDetails(x.appid,d=>{clearTimeout(t);setTimeout(()=>{try{u.unregister()}catch(e){}},0);r(d)})});"
+               "const ds=await Promise.all(s.map(det));"
+               "for(let i=0;i<s.length;i++){const e=un(ds[i]&&ds[i].strShortcutExe);"
+               "if(e&&(a.exe.endsWith('/')?e.startsWith(a.exe):e===a.exe))return s[i].appid>>>0;}}"
                "const h=a.name&&s.find(x=>x.display_name===a.name);"
                "return h?(h.appid>>>0):0;})()";
     if (op == "add") return "(async()=>{const id=await SteamClient.Apps.AddShortcut(a.name,a.exe,a.dir,'');return id>>>0;})()";

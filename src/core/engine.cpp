@@ -563,9 +563,14 @@ Outcome Engine::addToSteam(const QString& id, const JobContext& ctx) {
     if (!m_steam) return Outcome::bad(QStringLiteral("Steam is not reachable"));
     const AppState st = m_store.state(id);
     if (st.kind == InstallKind::Installer) {
-        // Its installer made the entry; find it by name.
+        // Its installer made the entry: find it by an exe inside the app's folders, then by name.
         QString e;
-        const auto found = m_steam->findShortcut({}, app->name, &e);
+        std::optional<SteamAppId> found;
+        for (const QString& dir : watchPaths(*app, st)) {
+            if (QFileInfo(dir).isDir()) found = m_steam->findShortcut(QDir::cleanPath(dir) + "/", {}, &e);
+            if (found) break;
+        }
+        if (!found) found = m_steam->findShortcut({}, app->name, &e);
         if (!found) return Outcome::bad(e.isEmpty() ? QStringLiteral("its Steam entry was not found") : e);
         m_store.updateState(id, [&](AppState& s) { s.steamAppId = *found; });
         return Outcome::good(QStringLiteral("found its Steam entry"));

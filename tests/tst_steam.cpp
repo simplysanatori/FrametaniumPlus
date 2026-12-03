@@ -80,6 +80,13 @@ private slots:
         QVERIFY(steam.ensureShortcut("Renamed", "/moved", "/", false, byKnown, &err, other));
         QCOMPARE(byKnown, other);
         QVERIFY(!steam.findShortcut("/none", "None", &err));
+        // A folder (trailing '/') finds the entry whose exe is inside it: entries made by an app's own installer.
+        SteamAppId inst = 0;
+        QVERIFY(steam.ensureShortcut("Installed By Itself", "/games/inst/run.sh", "/games/inst", false, inst, &err));
+        const auto byDir = steam.findShortcut("/games/inst/", {}, &err);
+        QVERIFY(byDir.has_value());
+        QCOMPARE(*byDir, inst);
+        QVERIFY(!steam.findShortcut("/games/other/", {}, &err));
 
         QVERIFY(steam.setArtwork(id, ArtKind::Hero, kPng, "png", &err));
         QVERIFY(!steam.setArtwork(id, ArtKind::Hero, "GIF89a", "gif", &err));

@@ -19,7 +19,8 @@ def evaluate(expr):
     print(op, show, flush=True)
     if op == 'find':
         for k, s in shortcuts.items():
-            if s['exe'] == a.get('exe') or s['name'] == a.get('name'): return k
+            e, n = a.get('exe') or '', a.get('name') or ''
+            if (e and (s['exe'].startswith(e) if e.endswith('/') else s['exe'] == e)) or (n and s['name'] == n): return k
         return 0
     if op == 'add':
         k = next_id[0]; next_id[0] += 1
