@@ -3,6 +3,7 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QQuickWindow>
 #include <QTimer>
 #include <QFile>
 #include <QDir>
@@ -55,6 +56,14 @@ int main(int argc, char** argv) {
     engine.rootContext()->setContextProperty("spikeLog", &log);
     engine.load(QUrl("qrc:/Main.qml"));
     if (engine.rootObjects().isEmpty()) return 1;
+    // FTPLUS_SPIKE_SHOT=<file.png>: grab the window after a moment and quit (desktop/emulator checks).
+    const QString shot = env.value("FTPLUS_SPIKE_SHOT");
+    if (!shot.isEmpty())
+        QTimer::singleShot(2500, [&] {
+            auto* w = qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+            log.add(QString("shot %1: %2").arg(shot, w && w->grabWindow().save(shot) ? "ok" : "failed"));
+            app.quit();
+        });
     return app.exec();
 }
 #include "main.moc"
