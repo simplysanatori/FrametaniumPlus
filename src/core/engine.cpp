@@ -409,9 +409,10 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         if (!install::placeVersion(root, dir, vdir, &e)) return Outcome::bad(e);
         if (!atomicWrite(dir + "/run.sh", install::launcherScript(program), 0755, &e)) return Outcome::bad(e);
         if (!install::switchCurrent(dir, vdir, &e)) return Outcome::bad(e);
-        const bool keepPrev = m_store.settings().keepPreviousVersion;
-        const QString prevDir = install::safeVersionDir(oldVersion);
-        install::pruneVersions(dir, keepPrev && cur != vdir && !prevDir.isEmpty() ? QStringList{prevDir} : QStringList{});
+        // Keep the one to roll back to: the old current, or on a reinstall the previous one we already had.
+        const QString prevDir = install::safeVersionDir(cur != vdir ? oldVersion : before.previousVersion);
+        const bool keepPrev = m_store.settings().keepPreviousVersion && !prevDir.isEmpty();
+        install::pruneVersions(dir, keepPrev ? QStringList{prevDir} : QStringList{});
         installPath = dir;
     }
 

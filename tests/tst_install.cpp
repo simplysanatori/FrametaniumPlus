@@ -175,6 +175,9 @@ private slots:
         QCOMPARE(readBytes(H("Applications/tool/current/saves/two.sav")), QByteArray("again"));
         QCOMPARE(QFileInfo(H("Applications/tool/current")).symLinkTarget(), H("Applications/tool/1.0.0"));
         QVERIFY(!QFileInfo::exists(H("Applications/tool/1.0.0.reinstall")));
+        // Reinstalling the current one keeps the version to roll back to.
+        QCOMPARE(eng->store().state("tool").previousVersion, QString("1.1.0"));
+        QVERIFY(QFileInfo(H("Applications/tool/1.1.0")).isDir());
     }
 
     void libraryAppPicksProgram() {

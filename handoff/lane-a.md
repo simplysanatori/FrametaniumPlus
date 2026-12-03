@@ -1,7 +1,7 @@
 # Lane A handoff (core + CLI)
 
-Status: M1 done on the desktop (add → install as installer / library app / AppImage → update → roll back,
-`--check`, `--update-all --yes`). Steam, SteamGridDB and the catalog come next in this file.
+Status: steps 1-6 done on the desktop. M1 (add → install as installer / library app / AppImage → update → roll back,
+`--check`, `--update-all --yes`) was committed first (446a1e7); Steam (bd5e756) and Discover/art (16c0719) after.
 
 ## What works
 
@@ -39,12 +39,32 @@ Status: M1 done on the desktop (add → install as installer / library app / App
 - CLI (`src/cli/cli.cpp`): `--list`, `--check`, `--update-all --yes`, `--add`, `--install <url|owner/name|id>`, progress % on
   stderr. `--update-all` with no DISPLAY/WAYLAND_DISPLAY is headless too (asks on a tty, else needs `--yes`).
 
+- Steam (src/core/steam/): `cef.cpp` is cef.cpp from Moonlight XR's tools/native on Qt types (blocking sockets, worker
+  thread). `CefSteam`: each script is `/*op*/` plus one JSON argument object (no string pasting). Finds an entry by
+  `GetShortcutDataForPath` (if Steam has it) then by name, `AddShortcut` when none, then after 500 ms sets
+  name/exe/start dir/`SetShortcutIsVR` and reads the name back (second try with a longer wait). Art via
+  `SetCustomArtworkForApp` (png/jpeg by magic bytes), icons copied to `~/.local/share/frametanium-plus/icons/<id>.png`
+  and set with `SetShortcutIcon`, `RemoveShortcut`. Library apps point at `~/Applications/<id>/run.sh`, AppImages at
+  their file. Installer apps get no second entry; `addToSteam(id)` on one of them only finds its entry by name.
+  Steam failing never undoes an install (the result message says "not added to Steam: ...").
+- SteamGridDB (src/core/art/sgdb.cpp): autocomplete search (game id cached per app), grids/heroes/logos/icons with
+  `nsfw=false&humor=false`, PNG/JPEG only (filtered again on our side), key only to the API. With a key and
+  "Fetch art automatically" on, a new Steam entry gets the top result per kind once.
+- Catalog (src/core/catalog/, catalog/apps.json built in as a Qt resource): 16 apps from the frame-updates list (BetterVR
+  left out: it is one person's own build; FramePlayerX without the local installer override). Our installer apps are
+  `trustedInstaller` (no review sheet). The awesome-steam-frame README is cached with its ETag, parsed by `##/###`
+  sections (contents, accessories and guides skipped; store links use their `[Source]` GitHub link), merged under our
+  entries (our empty descriptions take the README's text; `aliases` covers AzaharFrame → AzaharVR). `checked` /
+  `installable` for README entries come from `resolveUrl` results (cached in `~/.cache/frametanium-plus/catalog-checks.json`).
+- Dev tool: `tools/fake-steam-cef.py [port]` (default 8091) for running the app with `STEAM_CEF_PORT` against a fake Steam.
+
 ## Tests
 
-`cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build`: tst_version, tst_store, tst_github,
-tst_install, tst_core, tst_smoke, all offline (fake GitHub on 127.0.0.1, archives built in the test). ctest sets
-`FTPLUS_HOME` to a build dir, `STEAM_CEF_PORT=1` and a dead `FTPLUS_GITHUB_API` so nothing reaches the real home,
-Steam or GitHub. Fixtures: `tools/record-fixtures.sh` (one `gh api` call per repo, run once; all repos public).
+`cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build`: 8 suites (tst_version, tst_store,
+tst_github, tst_install, tst_core, tst_steam, tst_catalog, tst_smoke), about 2 s, all offline: fake GitHub/SGDB/README on
+127.0.0.1 (tests/fakehttp.h), fake Steam CEF on its own thread (tests/fakecef.h), archives built in the test. ctest sets
+`FTPLUS_HOME` to a build dir, `STEAM_CEF_PORT=1` and dead `FTPLUS_GITHUB_API` / `FTPLUS_SGDB_API` / `FTPLUS_AWESOME_URL`,
+so nothing reaches the real home, Steam, GitHub or SteamGridDB. Fixtures: `tools/record-fixtures.sh` (one `gh api` call per repo, run once; all repos public).
 
 ## Decisions to check
 
@@ -59,3 +79,21 @@ Steam or GitHub. Fixtures: `tools/record-fixtures.sh` (one `gh api` call per rep
 ## api.h changes
 
 None.
+
+## Left for later
+
+- `packaging/` (install.sh, the two Steam entries for Plus itself, launcher that strips LD_*/STEAM_RUNTIME*), CI workflow,
+  self-update ("Restart to finish").
+- GitHub topic search, FrameDrop manifest icons (`icon.png`/`logo.png` before SteamGridDB), a `.sha256` release file
+  as a digest source when GitHub has no digest, uninstall scripts known to the catalog.
+- Catalog descriptions for our own apps are empty in catalog/apps.json (the README fills most); worth writing.
+
+## Known risks
+
+- Not tried on a real Steam yet: `GetShortcutDataForPath`'s return shape is guessed (number or `{appid}`), so finding
+  an entry may fall back to the name; exe paths are passed raw like cef.cpp does (a path with spaces may need quotes).
+- Installer apps' Steam entry is found by the configured name; if the installer names it differently, the app page
+  should hide the Steam controls (lane B) until the name matches.
+- A cross-process install holds the flock for the whole job; a CLI `--check` waits for it when it writes state.
+- `GITHUB_TOKEN` in the environment is ignored on purpose (`FTPLUS_GITHUB_TOKEN` or the token file).
+- tests/fixtures/frame-updates/apps.json is the owner's real list (public repos, ~ paths only).
