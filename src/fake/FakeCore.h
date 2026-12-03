@@ -83,7 +83,7 @@ private:
     QHash<JobId, Job> m_jobs;
     QSet<QString> m_trusted;
     QSet<QString> m_running;              // apps that are "running" (asks to close them before updating)
-    Settings m_settings = [] { Settings s; s.theme = "light"; return s; }();
+    Settings m_settings;
     JobId m_next = 1;
 };
 

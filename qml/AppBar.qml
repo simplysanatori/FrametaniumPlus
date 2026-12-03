@@ -18,4 +18,5 @@ RowLayout {
     FIconButton { id: back; iconName: "back"; tip: qsTr("Back"); onClicked: bar.backClicked() }
     Label { text: bar.title; font.pixelSize: Theme.title; font.bold: true; elide: Text.ElideRight; Layout.fillWidth: true }
     RowLayout { id: actionRow; spacing: 4 }
+    ThemeToggle {}
 }

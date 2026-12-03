@@ -1,3 +1,4 @@
+#include <cmath>
 #include "IconItem.h"
 #include <QPainter>
 #include <QPainterPath>
@@ -66,6 +67,17 @@ void IconItem::paint(QPainter* p) {
     } else if (n == "more") {
         p->setBrush(m_color); p->setPen(Qt::NoPen);
         for (int i = 0; i < 3; ++i) p->drawEllipse(QPointF(12, 6 + i * 6), 1.8, 1.8);
+    } else if (n == "sun") {
+        p->drawEllipse(QPointF(12, 12), 4, 4);
+        for (int i = 0; i < 8; ++i) {
+            const double a = i * M_PI / 4;
+            p->drawLine(QPointF(12 + 7 * std::cos(a), 12 + 7 * std::sin(a)), QPointF(12 + 9.5 * std::cos(a), 12 + 9.5 * std::sin(a)));
+        }
+    } else if (n == "moon") {
+        p->setBrush(m_color); p->setPen(Qt::NoPen);
+        QPainterPath full; full.addEllipse(QPointF(12, 12), 8, 8);
+        QPainterPath bite; bite.addEllipse(QPointF(16, 8.5), 7, 7);
+        p->drawPath(full.subtracted(bite));
     } else if (n == "pin") {
         p->setBrush(m_color);
         QPainterPath d;

@@ -51,4 +51,5 @@ Item {
             onSelected: (i) => { home.currentTab = i; Qt.callLater(home.focusPage) }
         }
     }
+    ThemeToggle { anchors.top: parent.top; anchors.right: parent.right; anchors.topMargin: 8; anchors.rightMargin: 12; z: 10 }
 }

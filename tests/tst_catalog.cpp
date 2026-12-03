@@ -15,7 +15,7 @@ class TestCatalog : public QObject { Q_OBJECT
 private slots:
     void builtInCatalog() {
         const auto own = catalog::builtIn();
-        QCOMPARE(own.size(), 16);
+        QCOMPARE(own.size(), 19);
         QVERIFY(catalog::trustedByCatalog("simplysanatori/AzaharVR"));
         QVERIFY(catalog::trustedByCatalog("SimplySanatori/kartframe"));
         QVERIFY(!catalog::trustedByCatalog("DaVarga/bs-manager"));

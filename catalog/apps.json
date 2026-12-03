@@ -228,7 +228,9 @@
    "options": {
     "installAs": "installer",
     "versionFile": "~/.local/share/frameyap/current",
-    "installerArgs": ["--yes"],
+    "installerArgs": [
+     "--yes"
+    ],
     "processes": [
      "frameyap"
     ],
@@ -261,6 +263,51 @@
     "installAs": "track",
     "trackOnly": true,
     "note": "updates itself (its framecorder-update timer)"
+   }
+  },
+  {
+   "id": "frametop",
+   "name": "Frametop",
+   "author": "Frametop",
+   "url": "https://github.com/Frametop/frametop",
+   "section": "Controls",
+   "description": "Multi-screen KDE Plasma desktop and 3D mouse for the Steam Frame.",
+   "options": {
+    "installAs": "track",
+    "trackOnly": true,
+    "addToSteam": false,
+    "note": "update with its own installer (Frametop Installer, or Frametop → Update Frametop… in SteamVR)"
+   },
+   "aliases": [
+    "DeeJanuz/frametop"
+   ]
+  },
+  {
+   "id": "frameport",
+   "name": "FramePort",
+   "author": "spoopyghosty0",
+   "url": "https://github.com/spoopyghosty0/frameport",
+   "section": "Management",
+   "description": "Install Quest games, Android apps, Linux apps and PC VR games on the Steam Frame.",
+   "options": {
+    "installAs": "track",
+    "trackOnly": true,
+    "addToSteam": false,
+    "note": "updates itself"
+   }
+  },
+  {
+   "id": "framemate",
+   "name": "FrameMate",
+   "author": "nailuj05",
+   "url": "https://github.com/nailuj05/framemate",
+   "section": "Companion Apps",
+   "description": "Mirror the headset to your phone, battery, controllers, downloads and what's playing.",
+   "options": {
+    "installAs": "track",
+    "trackOnly": true,
+    "addToSteam": false,
+    "note": "the headset agent is a Flatpak bundle (framemate-agent.flatpak): install it with flatpak"
    }
   }
  ]

@@ -33,6 +33,7 @@ Item {
         spacing: 10
         RowLayout {
             Layout.fillWidth: true
+            Layout.rightMargin: 56   // room for the light/dark switch
             spacing: 12
             Label { text: qsTr("Discover"); font.pixelSize: Theme.headline; font.bold: true; Layout.fillWidth: true }
             FButton {
