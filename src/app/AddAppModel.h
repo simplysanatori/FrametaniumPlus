@@ -65,10 +65,12 @@ private:
     void resetOptions();
     QString m_url;
     QTimer m_debounce;
+    QTimer m_reresolve;            // an option that changes the pick changed: look it up again
     QVariantList m_suggestions;
     bool m_searching = false;
     bool m_resolving = false;
     std::optional<ResolvedApp> m_preview;
+    AppOptions m_previewOptions;   // what m_preview was looked up with
     QString m_error;
     AppOptions m_options;
     int m_request = 0;
