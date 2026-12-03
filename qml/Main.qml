@@ -21,10 +21,15 @@ ApplicationWindow {
         if (!activeFocusItem) return
         ui.ensureVisible(activeFocusItem)
         // Focus fell back to a container (e.g. the button it came from got disabled): give it to the page.
-        if (activeFocusItem === stack || activeFocusItem === rootScope) Qt.callLater(focusCurrentPage)
+        // Also when it landed on a hidden page (a menu closing after a tab switch put it back there).
+        if (lostFocus()) Qt.callLater(focusCurrentPage)
+    }
+    function lostFocus() {
+        const f = activeFocusItem
+        return !f || f === stack || f === rootScope || !f.visible
     }
     function focusCurrentPage() {
-        if (ui.popupOpen || (activeFocusItem !== stack && activeFocusItem !== rootScope)) return
+        if (ui.popupOpen || !lostFocus()) return
         if (stack.depth > 1) stack.currentItem.focusDefault(); else home.focusPage()
     }
 

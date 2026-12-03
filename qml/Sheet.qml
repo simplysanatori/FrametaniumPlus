@@ -69,8 +69,8 @@ Dialog {
         if (initialFocus) initialFocus.forceActiveFocus()
         else ui.moveFocus(scope, true, scope)
     }
+    onAboutToHide: ui.popupClosed(sheet)
     onClosed: {
-        ui.popupClosed(sheet)
         if (!answered) dismissed()
         if (returnFocus && returnFocus.visible) returnFocus.forceActiveFocus()
     }

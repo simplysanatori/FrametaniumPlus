@@ -22,8 +22,8 @@ Menu {
         while (i < count && (!itemAt(i) || !itemAt(i).enabled || !itemAt(i).visible)) ++i
         if (i < count) { currentIndex = i; itemAt(i).forceActiveFocus() }
     }
+    onAboutToHide: ui.popupClosed(menu)
     onClosed: {
-        ui.popupClosed(menu)
         if (returnFocus && returnFocus.visible) returnFocus.forceActiveFocus()
     }
 }
