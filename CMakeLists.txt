@@ -20,12 +20,15 @@ qt_add_resources(ftcore "ftcatalog" PREFIX "/ftplus" FILES catalog/apps.json)
 
 # ---- fake core (lane B) ----
 add_library(ftfake STATIC src/fake/FakeCore.cpp src/fake/FakeCore.h)
-target_link_libraries(ftfake PUBLIC ftcore)
+target_link_libraries(ftfake PUBLIC ftcore PRIVATE Qt6::Gui)
 
 # ---- app (lane B) ----
 file(GLOB_RECURSE APP_SOURCES CONFIGURE_DEPENDS src/app/*.cpp src/app/*.h)
 file(GLOB_RECURSE QML_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} CONFIGURE_DEPENDS qml/*.qml)
 qt_add_executable(frametanium-plus ${APP_SOURCES})
+set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+target_compile_definitions(frametanium-plus PRIVATE PROJECT_VERSION_STRING="${PROJECT_VERSION}")
+target_include_directories(frametanium-plus PRIVATE src/app)
 qt_add_qml_module(frametanium-plus URI FrametaniumPlus VERSION 1.0 QML_FILES ${QML_FILES} NO_RESOURCE_TARGET_PATH)
 target_link_libraries(frametanium-plus PRIVATE ftcore ftfake Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 PkgConfig::SDL3)
 install(TARGETS frametanium-plus RUNTIME DESTINATION bin)

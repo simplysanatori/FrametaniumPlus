@@ -1,0 +1,47 @@
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Material
+import QtQuick.Layouts
+import FrametaniumPlus
+
+ScrollPage {
+    id: page
+    objectName: "importExportPage"
+    function focusDefault() { exportPath.forceActiveFocus() }
+
+    ImportExport { id: io }
+
+    Label { text: qsTr("Import/Export"); font.pixelSize: Theme.headline; font.bold: true }
+
+    SectionHeader { text: qsTr("Export") }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 12
+        FTextField { id: exportPath; Layout.fillWidth: true; text: io.defaultExportPath; placeholderText: qsTr("File path") }
+        FButton { text: qsTr("Export"); highlighted: true; enabled: exportPath.text.trim() !== ""; onClicked: io.exportTo(exportPath.text) }
+    }
+
+    SectionHeader { text: qsTr("Import") }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: 12
+        FTextField { id: importPath; Layout.fillWidth: true; text: io.defaultExportPath; placeholderText: qsTr("File path") }
+        FButton { text: qsTr("Import"); enabled: importPath.text.trim() !== ""; onClicked: io.importFrom(importPath.text) }
+    }
+    FButton {
+        Layout.topMargin: 8
+        text: qsTr("Import from frame-updates")
+        tip: qsTr("The Frame Updates app list")
+        enabled: io.frameUpdatesFound
+        onClicked: io.importFrameUpdates()
+    }
+
+    Label {
+        visible: io.report !== ""
+        Layout.fillWidth: true
+        Layout.topMargin: 16
+        text: io.report
+        wrapMode: Text.Wrap
+        color: io.reportOk ? Material.foreground : Material.color(Material.Red, Material.Shade300)
+    }
+}
