@@ -76,8 +76,6 @@ RunResult runInstaller(const QString& script, const QString& srcRoot, const QStr
         if (cancelled && cancelled()) { res.cancelled = true; killGroup(); res.error = "cancelled"; return res; }
         if (t.elapsed() > timeoutMs) { res.timedOut = true; killGroup(); res.error = "its installer took too long and was stopped"; return res; }
     }
-    // Leftover children of the installer in its session are not ours to keep running.
-    ::kill(-pid_t(pid), SIGTERM);
     res.exitCode = p.exitCode();
     res.ok = p.exitStatus() == QProcess::NormalExit && res.exitCode == 0;
     if (!res.ok) res.error = QStringLiteral("its installer failed (exit %1)").arg(res.exitCode);

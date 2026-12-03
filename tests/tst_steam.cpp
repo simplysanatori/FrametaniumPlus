@@ -75,6 +75,10 @@ private slots:
             QCOMPARE(fake.ops.mid(fake.ops.size() - 4), (QStringList{"set", "read", "set", "read"}));
         }
         QCOMPARE(*steam.findShortcut({}, "Other", &err), other);
+        // The stored appid wins over a renamed entry and a moved exe.
+        SteamAppId byKnown = 0;
+        QVERIFY(steam.ensureShortcut("Renamed", "/moved", "/", false, byKnown, &err, other));
+        QCOMPARE(byKnown, other);
         QVERIFY(!steam.findShortcut("/none", "None", &err));
 
         QVERIFY(steam.setArtwork(id, ArtKind::Hero, kPng, "png", &err));

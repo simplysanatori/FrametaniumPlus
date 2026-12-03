@@ -24,7 +24,7 @@ public:
     // settings.json + secret files
     Settings settings() const;                 // has* flags filled from the files
     bool putSettings(const Settings& s);
-    QString githubToken() const;               // GITHUB_TOKEN env wins
+    QString githubToken() const;               // FTPLUS_GITHUB_TOKEN env wins
     bool setGithubToken(const QString& token); // mode 600; empty removes
     QString steamGridDbKey() const;            // ours, else ~/.config/steamgriddb/api_key
     bool setSteamGridDbKey(const QString& key);

@@ -64,7 +64,11 @@ Status: steps 1-6 done on the desktop. M1 (add → install as installer / librar
 tst_github, tst_install, tst_core, tst_steam, tst_catalog, tst_smoke), about 2 s, all offline: fake GitHub/SGDB/README on
 127.0.0.1 (tests/fakehttp.h), fake Steam CEF on its own thread (tests/fakecef.h), archives built in the test. ctest sets
 `FTPLUS_HOME` to a build dir, `STEAM_CEF_PORT=1` and dead `FTPLUS_GITHUB_API` / `FTPLUS_SGDB_API` / `FTPLUS_AWESOME_URL`,
-so nothing reaches the real home, Steam, GitHub or SteamGridDB. Fixtures: `tools/record-fixtures.sh` (one `gh api` call per repo, run once; all repos public).
+so nothing reaches the real home, Steam, GitHub or SteamGridDB; `TempHome` in tests/testutil.h sets the same dead
+values, so running a test binary directly is safe too.
+
+arm64: the whole tree (app + tests) built in `localhost/ftplus-arm64` (Debian trixie, Qt 6.8) and all 8 suites passed
+there under qemu. Build only, nothing installed anywhere. Fixtures: `tools/record-fixtures.sh` (one `gh api` call per repo, run once; all repos public).
 
 ## Decisions to check
 
@@ -80,6 +84,14 @@ so nothing reaches the real home, Steam, GitHub or SteamGridDB. Fixtures: `tools
 
 None.
 
+## For the merge
+
+- `CMakeLists.txt` changed: tests link libarchive, get `tests/` includes, `FTPLUS_FIXTURES` and the safe test env;
+  `qt_add_resources` puts catalog/apps.json into `ftcore`.
+- Once merged, `main.cpp` gets the real Core from `createCore()`. Desktop GUI runs then use the real home and port 8080:
+  use `--fake`, or `FTPLUS_HOME=/tmp/x STEAM_CEF_PORT=8091` with `tools/fake-steam-cef.py`.
+- `src/cli/cli.cpp`: `isCliMode` also treats `--update-all` with no DISPLAY/WAYLAND_DISPLAY as headless.
+
 ## Left for later
 
 - `packaging/` (install.sh, the two Steam entries for Plus itself, launcher that strips LD_*/STEAM_RUNTIME*), CI workflow,
@@ -89,6 +101,15 @@ None.
 - Catalog descriptions for our own apps are empty in catalog/apps.json (the README fills most); worth writing.
 
 ## Known risks
+
+- Nothing has run against the real GitHub (TLS, redirects to the asset host) or a real Steam yet; only fakes.
+- Steam read-back checks the name only. A name-only match (an entry someone made by hand with the same name) gets its
+  exe and start folder set to ours. The stored appid is tried first, so this only happens on the first add.
+- `check(id)` returns the running `checkAll` job; an app added during a `checkAll` is not in its list and is adopted on
+  the next check.
+- Adding by URL does not look at the built-in catalog, so `versionFile` / `processes` from the catalog only come with
+  Discover adds.
+- tests/fixtures/awesome/README.md is kosantosbik/awesome-steam-frame's README (GPL-3.0, the same as Plus).
 
 - Not tried on a real Steam yet: `GetShortcutDataForPath`'s return shape is guessed (number or `{appid}`), so finding
   an entry may fall back to the name; exe paths are passed raw like cef.cpp does (a path with spaces may need quotes).

@@ -10,10 +10,11 @@ namespace {
 const char* body(const QByteArray& op) {
     if (op == "find")
         return "(async()=>{"
+               "const s=[...appStore.allApps].filter(x=>x.app_type===1073741824);"
+               "if(a.known){const k=s.find(x=>(x.appid>>>0)===a.known);if(k)return a.known;}"
                "try{if(a.exe&&SteamClient.Apps.GetShortcutDataForPath){const d=await SteamClient.Apps.GetShortcutDataForPath(a.exe);"
                "const id=d&&(typeof d==='number'?d:(d.appid||d.unAppID||0));if(id)return id>>>0;}}catch(e){}"
-               "const s=[...appStore.allApps].filter(x=>x.app_type===1073741824);"
-               "const h=(a.known&&s.find(x=>(x.appid>>>0)===a.known))||(a.name&&s.find(x=>x.display_name===a.name));"
+               "const h=a.name&&s.find(x=>x.display_name===a.name);"
                "return h?(h.appid>>>0):0;})()";
     if (op == "add") return "(async()=>{const id=await SteamClient.Apps.AddShortcut(a.name,a.exe,a.dir,'');return id>>>0;})()";
     if (op == "set")
@@ -64,9 +65,10 @@ QJsonValue CefSteam::run(const char* op, const QJsonObject& args, QString* error
 
 static double idArg(SteamAppId id) { return double(id); }
 
-std::optional<SteamAppId> CefSteam::findShortcut(const QString& exe, const QString& name, QString* error) {
+std::optional<SteamAppId> CefSteam::findShortcut(const QString& exe, const QString& name, QString* error,
+                                                 std::optional<SteamAppId> known) {
     bool ok;
-    const QJsonValue v = run("find", {{"exe", exe}, {"name", name}, {"known", 0}}, error, &ok);
+    const QJsonValue v = run("find", {{"exe", exe}, {"name", name}, {"known", known ? double(*known) : 0.0}}, error, &ok);
     if (!ok) return std::nullopt;
     const double d = v.toDouble(0);
     if (d <= 0 || d > 4294967295.0) return std::nullopt;
@@ -74,9 +76,9 @@ std::optional<SteamAppId> CefSteam::findShortcut(const QString& exe, const QStri
 }
 
 bool CefSteam::ensureShortcut(const QString& name, const QString& exe, const QString& startDir, bool vr, SteamAppId& appid,
-                              QString* error) {
+                              QString* error, std::optional<SteamAppId> known) {
     QString e;
-    std::optional<SteamAppId> id = findShortcut(exe, name, &e);
+    std::optional<SteamAppId> id = findShortcut(exe, name, &e, known);
     if (!id && !e.isEmpty()) { if (error) *error = e; return false; }
     bool ok;
     if (!id) {

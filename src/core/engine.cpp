@@ -550,7 +550,8 @@ Outcome Engine::steamAfterInstall(const AppConfig& app, const JobContext& ctx) {
     if (exe.isEmpty()) return Outcome::bad(QStringLiteral("nothing to start"));
     SteamAppId id = 0;
     QString e;
-    if (!m_steam->ensureShortcut(app.name, exe, QFileInfo(exe).absolutePath(), app.options.vrApp, id, &e)) return Outcome::bad(e);
+    if (!m_steam->ensureShortcut(app.name, exe, QFileInfo(exe).absolutePath(), app.options.vrApp, id, &e, st.steamAppId))
+        return Outcome::bad(e);
     m_store.updateState(app.id, [&](AppState& s) { s.steamAppId = id; });
     log(app.id, QStringLiteral("Steam entry %1").arg(id));
     return Outcome::good();

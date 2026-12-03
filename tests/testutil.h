@@ -46,8 +46,13 @@ struct TempHome {
     TempHome() {
         qputenv("FTPLUS_HOME", dir.path().toUtf8());
         qunsetenv("FTPLUS_GITHUB_TOKEN");
+        // Dead endpoints unless a test points them at its fakes: never the real Steam, GitHub or SteamGridDB.
+        qputenv("STEAM_CEF_PORT", "1");
+        qputenv("FTPLUS_GITHUB_API", "http://127.0.0.1:1");
+        qputenv("FTPLUS_SGDB_API", "http://127.0.0.1:1");
+        qputenv("FTPLUS_AWESOME_URL", "http://127.0.0.1:1/README.md");
     }
-    ~TempHome() { qunsetenv("FTPLUS_HOME"); }
+    ~TempHome() { qputenv("FTPLUS_HOME", "/nonexistent/ftplus-test-home"); }
     QString path() const { return dir.path(); }
 };
 
