@@ -582,6 +582,41 @@ Outcome Engine::removeFromSteam(const QString& id, const JobContext& ctx) {
     return Outcome::good();
 }
 
+static QString imageMime(const QByteArray& d) {
+    if (d.startsWith("\x89PNG\r\n\x1a\n")) return QStringLiteral("png");
+    if (d.startsWith("\xff\xd8\xff")) return QStringLiteral("jpeg");
+    return {};
+}
+
+Outcome Engine::applyArtData(const QString& id, ArtKind kind, const QByteArray& data) {
+    if (!m_steam) return Outcome::bad(QStringLiteral("Steam is not reachable"));
+    const AppState st = m_store.state(id);
+    if (!st.steamAppId) return Outcome::bad(QStringLiteral("add it to Steam first"));
+    const QString mime = imageMime(data);
+    if (mime.isEmpty()) return Outcome::bad(QStringLiteral("only PNG and JPEG art can go on Steam"));
+    QString e;
+    if (kind == ArtKind::Icon) {
+        const QString path = paths().iconsDir() + "/" + id + (mime == "png" ? ".png" : ".jpg");
+        if (!atomicWrite(path, data, 0644, &e)) return Outcome::bad(e);
+        if (!m_steam->setIcon(*st.steamAppId, path, &e)) return Outcome::bad(e);
+    } else if (!m_steam->setArtwork(*st.steamAppId, kind, data, mime, &e)) {
+        return Outcome::bad(e);
+    }
+    log(id, "art set: " + json::artKindName(kind));
+    return Outcome::good();
+}
+
+Outcome Engine::applyArt(const QString& id, const ArtCandidate& art, const JobContext& ctx) {
+    if (!m_store.state(id).steamAppId) return Outcome::bad(QStringLiteral("add it to Steam first"));
+    ctx.step(id, QStringLiteral("Downloading art"), 20);
+    const HttpResponse r = http::get(QUrl(art.url), {});
+    if (!r.ok()) return Outcome::bad(r.error.isEmpty() ? QStringLiteral("art download failed (HTTP %1)").arg(r.status) : r.error);
+    ctx.step(id, QStringLiteral("Setting art"), 70);
+    const Outcome o = applyArtData(id, art.kind, r.body);
+    if (o.ok) ctx.step(id, QStringLiteral("Done"), 100);
+    return o;
+}
+
 // ---- import / export ----
 
 QByteArray Engine::exportJson() const {

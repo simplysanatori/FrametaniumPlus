@@ -54,6 +54,9 @@ public:
     Outcome remove(const QString& id, bool runUninstaller, const JobContext& ctx);
     Outcome addToSteam(const QString& id, const JobContext& ctx);
     Outcome removeFromSteam(const QString& id, const JobContext& ctx);
+    // Downloads the art (png/jpeg only) and puts it on the app's Steam entry; icons go to icons/<id>.<ext>.
+    Outcome applyArt(const QString& id, const ArtCandidate& art, const JobContext& ctx);
+    Outcome applyArtData(const QString& id, ArtKind kind, const QByteArray& data);
     QStringList updatable() const;   // what Update All installs: update available, not a dev build, not track only
 
     // ---- adoption, import/export ----

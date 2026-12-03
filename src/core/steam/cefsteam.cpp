@@ -1,0 +1,123 @@
+#include "cefsteam.h"
+#include "cef.h"
+#include <QJsonDocument>
+#include <QThread>
+
+namespace ftp {
+
+namespace {
+// The scripts. `a` is the JSON object of arguments.
+const char* body(const QByteArray& op) {
+    if (op == "find")
+        return "(async()=>{"
+               "try{if(a.exe&&SteamClient.Apps.GetShortcutDataForPath){const d=await SteamClient.Apps.GetShortcutDataForPath(a.exe);"
+               "const id=d&&(typeof d==='number'?d:(d.appid||d.unAppID||0));if(id)return id>>>0;}}catch(e){}"
+               "const s=[...appStore.allApps].filter(x=>x.app_type===1073741824);"
+               "const h=(a.known&&s.find(x=>(x.appid>>>0)===a.known))||(a.name&&s.find(x=>x.display_name===a.name));"
+               "return h?(h.appid>>>0):0;})()";
+    if (op == "add") return "(async()=>{const id=await SteamClient.Apps.AddShortcut(a.name,a.exe,a.dir,'');return id>>>0;})()";
+    if (op == "set")
+        return "(()=>{const A=SteamClient.Apps;A.SetShortcutName(a.id,a.name);A.SetShortcutExe(a.id,a.exe);"
+               "A.SetShortcutStartDir(a.id,a.dir);if(A.SetShortcutIsVR)A.SetShortcutIsVR(a.id,a.vr);return 1;})()";
+    if (op == "read")
+        return "(()=>{const o=appStore.GetAppOverviewByAppID(a.id);return o?{name:o.display_name}:null;})()";
+    if (op == "remove") return "(()=>{SteamClient.Apps.RemoveShortcut(a.id);return 1;})()";
+    if (op == "art") return "(async()=>{await SteamClient.Apps.SetCustomArtworkForApp(a.id,a.data,a.mime,a.kind);return 1;})()";
+    if (op == "icon") return "(()=>{SteamClient.Apps.SetShortcutIcon(a.id,a.path);return 1;})()";
+    return nullptr;
+}
+} // namespace
+
+CefSteam::CefSteam(int port, int settleMs) : m_port(port < 0 ? cef::port() : port), m_settleMs(settleMs) {}
+
+QString CefSteam::script(const char* op, const QJsonObject& args) {
+    const char* b = body(op);
+    if (!b) return {};
+    return QStringLiteral("/*%1*/(()=>{const a=%2;return %3;})()")
+        .arg(QString::fromLatin1(op), QString::fromUtf8(QJsonDocument(args).toJson(QJsonDocument::Compact)), QString::fromLatin1(b));
+}
+
+int CefSteam::artKindNumber(ArtKind k) {
+    switch (k) {
+    case ArtKind::Portrait: return 0;
+    case ArtKind::Hero: return 1;
+    case ArtKind::Logo: return 2;
+    case ArtKind::Wide: return 3;
+    case ArtKind::Icon: break;
+    }
+    return -1;
+}
+
+QJsonValue CefSteam::run(const char* op, const QJsonObject& args, QString* error, bool* ok) {
+    *ok = false;
+    try {
+        const QJsonValue v = cef::evaluate(script(op, args), m_port);
+        *ok = true;
+        return v;
+    } catch (const cef::CefUnreachable&) {
+        if (error) *error = QStringLiteral("Steam is not reachable (is it running?)");
+    } catch (const cef::CefError& e) {
+        if (error) *error = QStringLiteral("Steam: %1").arg(QString::fromStdString(e.what()));
+    }
+    return {};
+}
+
+static double idArg(SteamAppId id) { return double(id); }
+
+std::optional<SteamAppId> CefSteam::findShortcut(const QString& exe, const QString& name, QString* error) {
+    bool ok;
+    const QJsonValue v = run("find", {{"exe", exe}, {"name", name}, {"known", 0}}, error, &ok);
+    if (!ok) return std::nullopt;
+    const double d = v.toDouble(0);
+    if (d <= 0 || d > 4294967295.0) return std::nullopt;
+    return SteamAppId(quint64(d));
+}
+
+bool CefSteam::ensureShortcut(const QString& name, const QString& exe, const QString& startDir, bool vr, SteamAppId& appid,
+                              QString* error) {
+    QString e;
+    std::optional<SteamAppId> id = findShortcut(exe, name, &e);
+    if (!id && !e.isEmpty()) { if (error) *error = e; return false; }
+    bool ok;
+    if (!id) {
+        const double d = run("add", {{"name", name}, {"exe", exe}, {"dir", startDir}}, error, &ok).toDouble(0);
+        if (!ok) return false;
+        if (d <= 0 || d > 4294967295.0) { if (error) *error = QStringLiteral("Steam did not add the entry"); return false; }
+        id = SteamAppId(quint64(d));
+    }
+    // Steam needs a moment after AddShortcut before the fields stick; set, then read back (twice at most).
+    for (int attempt = 0; attempt < 2; ++attempt) {
+        if (m_settleMs > 0) QThread::msleep(ulong(m_settleMs * (attempt + 1)));
+        run("set", {{"id", idArg(*id)}, {"name", name}, {"exe", exe}, {"dir", startDir}, {"vr", vr}}, error, &ok);
+        if (!ok) return false;
+        if (m_settleMs > 0) QThread::msleep(ulong(m_settleMs));
+        const QJsonValue r = run("read", {{"id", idArg(*id)}}, error, &ok);
+        if (!ok) return false;
+        if (r.toObject()["name"].toString() == name) { appid = *id; return true; }
+    }
+    if (error) *error = QStringLiteral("Steam did not keep the entry's name");
+    return false;
+}
+
+bool CefSteam::removeShortcut(SteamAppId appid, QString* error) {
+    bool ok;
+    run("remove", {{"id", idArg(appid)}}, error, &ok);
+    return ok;
+}
+
+bool CefSteam::setArtwork(SteamAppId appid, ArtKind kind, const QByteArray& data, const QString& mime, QString* error) {
+    const int k = artKindNumber(kind);
+    if (k < 0) { if (error) *error = QStringLiteral("icons go through setIcon"); return false; }
+    if (mime != "png" && mime != "jpeg") { if (error) *error = QStringLiteral("only PNG and JPEG art"); return false; }
+    bool ok;
+    run("art", {{"id", idArg(appid)}, {"data", QString::fromLatin1(data.toBase64())}, {"mime", mime}, {"kind", k}}, error, &ok);
+    return ok;
+}
+
+bool CefSteam::setIcon(SteamAppId appid, const QString& iconPath, QString* error) {
+    bool ok;
+    run("icon", {{"id", idArg(appid)}, {"path", iconPath}}, error, &ok);
+    return ok;
+}
+
+} // namespace ftp

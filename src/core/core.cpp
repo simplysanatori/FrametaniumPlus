@@ -1,5 +1,5 @@
 #include "core.h"
-#include "steam/steam.h"
+#include "steam/cefsteam.h"
 #include <QPromise>
 #include <QThread>
 
@@ -10,6 +10,8 @@ Core::Core(QObject* parent, const Paths& paths) : ICore(parent), m_engine(std::m
     m_checkPool.setMaxThreadCount(1);
     m_persistPool.setMaxThreadCount(1);
     m_queryPool.setMaxThreadCount(4);
+    m_steam = std::make_unique<CefSteam>();
+    m_engine->setSteam(m_steam.get());
     reload();
 }
 
@@ -309,8 +311,8 @@ JobId Core::removeFromSteam(const QString& id) {
     return startJob(m_installPool, id, [this, id](const std::shared_ptr<Job>&, const JobContext& ctx) { return m_engine->removeFromSteam(id, ctx); });
 }
 
-JobId Core::applyArt(const QString& id, const ArtCandidate&) {
-    return startJob(m_installPool, id, [](const std::shared_ptr<Job>&, const JobContext&) { return Outcome::bad(QStringLiteral("not ready yet")); });
+JobId Core::applyArt(const QString& id, const ArtCandidate& art) {
+    return startJob(m_installPool, id, [this, id, art](const std::shared_ptr<Job>&, const JobContext& ctx) { return m_engine->applyArt(id, art, ctx); });
 }
 
 void Core::cancel(JobId id) {
