@@ -34,6 +34,7 @@ public:
     static QList<Release> parseReleases(const QByteArray& json);
     static QString defaultApiBase();
     static QString defaultWebBase();
+    static void clearRateLimitBlocks();   // tests
     // Parses a releases.atom feed. False when it is not one.
     static bool parseFeed(const QByteArray& xml, QList<FeedEntry>& out);
 

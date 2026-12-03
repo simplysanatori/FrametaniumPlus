@@ -223,13 +223,11 @@ JobId Core::checkAll() {
         for (int i = 0; i < apps.size(); ++i) {
             const QString id = apps[i].id;
             if (ctx.stop()) return Outcome{false, QStringLiteral("cancelled"), false, true};
-            if (limited) {
-                post([this, j = job->id, id] { emit appFinished(j, id, false, QStringLiteral("not checked: GitHub's rate limit")); });
-                continue;
-            }
+            // After a rate limit the rest still run: the feed answers for apps with nothing new, and the API
+            // isn't asked again until GitHub's reset (GitHub blocks it), so those fail at once.
             ctx.step(id, QStringLiteral("Checking"), 10);   // this app's own progress; the UI adds up the apps
             const Outcome o = m_engine->check(id, ctx);
-            limited = o.rateLimited;
+            limited |= o.rateLimited;
             o.ok ? ok++ : failed++;
             const AppState st = m_engine->store().state(id);
             if (st.updateAvailable && !st.devBuild) updates++;
@@ -272,9 +270,8 @@ JobId Core::updateAll() {
         for (int i = 0; i < apps.size(); ++i) {
             if (ctx.stop()) return Outcome{false, QStringLiteral("cancelled"), false, true};
             ctx.step({}, QStringLiteral("Checking for updates"), i * 10 / qMax(1, apps.size()));
-            const Outcome o = m_engine->check(apps[i].id, ctx);
+            m_engine->check(apps[i].id, ctx);   // a rate limit does not stop it: the feed still answers for the rest
             post([this, id = apps[i].id] { reloadState(id); });
-            if (o.rateLimited) break;
         }
         ctx.step({}, QStringLiteral("Checking for updates"), 10);
         const QStringList ids = m_engine->updatable();

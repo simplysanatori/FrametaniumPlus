@@ -1,9 +1,11 @@
 #include "core/engine.h"
+#include "core/fileutil.h"
 #include "core/http.h"
 #include "core/picker.h"
 #include "core/sources/github.h"
 #include "fakehttp.h"
 #include "testutil.h"
+#include <QCryptographicHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
@@ -357,6 +359,60 @@ private slots:
         QCOMPARE(countPath(srv, api), 1);
         QVERIFY(e.releases("baiji").ok());   // the app page's list too
         QCOMPARE(countPath(srv, api), 1);
+        qputenv("FTPLUS_GITHUB_API", "http://127.0.0.1:1");
+        qputenv("FTPLUS_GITHUB_WEB", "http://127.0.0.1:1");
+    }
+
+    void rateLimitLeavesTheFeed() {
+        // App A has a new tag and the API is out of requests; app B has nothing new: B still checks fine from the
+        // feed, also when only the 24 h guard wanted the API, and no API request goes out after the limit.
+        TempHome h;
+        FakeHttp srv;
+        qputenv("FTPLUS_GITHUB_API", srv.base().toUtf8());
+        qputenv("FTPLUS_GITHUB_WEB", srv.base().toUtf8());
+        const QDateTime old = QDateTime::currentDateTimeUtc().addDays(-3);
+        const QByteArray apiA = "/repos/o/a/releases?per_page=20", apiB = "/repos/o/b/releases?per_page=20";
+        srv.route(apiA, oneRelease("v1", old), "\"a1\"");
+        srv.route(apiB, oneRelease("v1", old), "\"b1\"");
+        srv.route("/o/a/releases.atom", feed({{"v1", "2026-11-01T00:00:00Z"}}), "W/\"fa1\"");
+        srv.route("/o/b/releases.atom", feed({{"v1", "2026-11-01T00:00:00Z"}}), "W/\"fb1\"");
+        Engine e(Paths::fromEnvironment());
+        for (const char* id : {"a", "b"}) {
+            AppConfig c;
+            c.id = id;
+            c.url = QStringLiteral("https://github.com/o/") + id;
+            e.store().putApp(c);
+            QVERIFY(e.check(id, {}).ok);
+        }
+        srv.route("/o/a/releases.atom", feed({{"v2", "2026-12-03T00:00:00Z"}, {"v1", "2026-11-01T00:00:00Z"}}), "W/\"fa2\"");
+        FakeRoute limited;
+        limited.status = 403;
+        limited.body = "{\"message\":\"API rate limit exceeded\"}";
+        limited.headers = {{"X-RateLimit-Remaining", "0"},
+                           {"X-RateLimit-Reset", QByteArray::number(QDateTime::currentSecsSinceEpoch() + 3600)}};
+        srv.route(apiA, limited);
+        const Outcome oa = e.check("a", {});
+        QVERIFY(!oa.ok);
+        QVERIFY(oa.rateLimited);
+        QCOMPARE(countPath(srv, apiA), 2);
+        const Outcome ob = e.check("b", {});
+        QVERIFY2(ob.ok, qPrintable(ob.message));
+        QCOMPARE(countPath(srv, apiB), 1);
+        // B's API answer is now 2 days old (the 24 h guard wants the API), but the API is blocked until the reset:
+        // the cached answer stands and no request is sent.
+        const QString base = e.paths().httpCacheDir() + "/" +
+            QString::fromLatin1(QCryptographicHash::hash((srv.base() + apiB).toUtf8(), QCryptographicHash::Sha1).toHex());
+        QByteArray raw;
+        QVERIFY(readFile(base + ".feed.json", raw));
+        QJsonObject st = QJsonDocument::fromJson(raw).object();
+        st["apiAt"] = QDateTime::currentDateTimeUtc().addDays(-2).toString(Qt::ISODate);
+        QVERIFY(atomicWrite(base + ".feed.json", QJsonDocument(st).toJson()));
+        const int before = srv.seen.size();
+        QVERIFY(e.check("b", {}).ok);
+        QVERIFY(e.check("a", {}).rateLimited);   // A again: blocked without a request
+        for (int i = before; i < srv.seen.size(); ++i) QVERIFY2(!srv.seen[i].path.startsWith("/repos/"), srv.seen[i].path.constData());
+        QCOMPARE(e.store().state("b").latestVersion, QString("1"));
+        GitHub::clearRateLimitBlocks();
         qputenv("FTPLUS_GITHUB_API", "http://127.0.0.1:1");
         qputenv("FTPLUS_GITHUB_WEB", "http://127.0.0.1:1");
     }
