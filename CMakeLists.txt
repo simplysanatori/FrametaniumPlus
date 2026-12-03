@@ -29,7 +29,7 @@ qt_add_executable(frametanium-plus ${APP_SOURCES})
 set_source_files_properties(qml/Theme.qml PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 target_compile_definitions(frametanium-plus PRIVATE PROJECT_VERSION_STRING="${PROJECT_VERSION}")
 target_include_directories(frametanium-plus PRIVATE src/app)
-qt_add_qml_module(frametanium-plus URI FrametaniumPlus VERSION 1.0 QML_FILES ${QML_FILES} NO_RESOURCE_TARGET_PATH)
+qt_add_qml_module(frametanium-plus URI FrametaniumPlus VERSION 1.0 QML_FILES ${QML_FILES})
 target_link_libraries(frametanium-plus PRIVATE ftcore ftfake Qt6::Gui Qt6::Qml Qt6::Quick Qt6::QuickControls2 PkgConfig::SDL3)
 install(TARGETS frametanium-plus RUNTIME DESTINATION bin)
 
