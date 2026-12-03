@@ -6,7 +6,9 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
+#include <QSet>
 #include <QUrlQuery>
+#include <QXmlStreamReader>
 
 namespace ftp {
 
@@ -15,9 +17,21 @@ QString GitHub::defaultApiBase() {
     return env.isEmpty() ? QStringLiteral("https://api.github.com") : env;
 }
 
-GitHub::GitHub(QString token, QString cacheDir, QString apiBase)
-    : m_token(std::move(token)), m_cacheDir(std::move(cacheDir)), m_api(apiBase.isEmpty() ? defaultApiBase() : apiBase) {
+QString GitHub::defaultWebBase() {
+    const QString env = qEnvironmentVariable("FTPLUS_GITHUB_WEB");
+    return env.isEmpty() ? QStringLiteral("https://github.com") : env;
+}
+
+GitHub::GitHub(QString token, QString cacheDir, QString apiBase, QString webBase)
+    : m_token(std::move(token)), m_cacheDir(std::move(cacheDir)), m_api(apiBase.isEmpty() ? defaultApiBase() : apiBase),
+      m_web(webBase.isEmpty() ? defaultWebBase() : webBase) {
     while (m_api.endsWith('/')) m_api.chop(1);
+    while (m_web.endsWith('/')) m_web.chop(1);
+}
+
+QString GitHub::cacheBase(const QString& url) const {
+    if (m_cacheDir.isEmpty()) return {};
+    return m_cacheDir + "/" + QString::fromLatin1(QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex());
 }
 
 RepoRef GitHub::parseRepo(const QString& in) {
@@ -66,9 +80,9 @@ QList<Release> GitHub::parseReleases(const QByteArray& json) {
 
 bool GitHub::getJson(const QString& path, QByteArray& body, FetchError* err) {
     const QString url = m_api + path;
-    const QString key = QString::fromLatin1(QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex());
-    const QString etagFile = m_cacheDir.isEmpty() ? QString() : m_cacheDir + "/" + key + ".etag";
-    const QString bodyFile = m_cacheDir.isEmpty() ? QString() : m_cacheDir + "/" + key + ".json";
+    const QString base = cacheBase(url);
+    const QString etagFile = base.isEmpty() ? QString() : base + ".etag";
+    const QString bodyFile = base.isEmpty() ? QString() : base + ".json";
     Headers h{{"Accept", "application/vnd.github+json"}, {"X-GitHub-Api-Version", "2022-11-28"}};
     QByteArray etag, cached;
     if (!etagFile.isEmpty() && readFile(etagFile, etag) && readFile(bodyFile, cached) && !etag.trimmed().isEmpty())
@@ -107,14 +121,118 @@ bool GitHub::getJson(const QString& path, QByteArray& body, FetchError* err) {
     return true;
 }
 
+namespace {
+QString releasesPath(const RepoRef& repo) { return "/repos/" + repo.slug() + "/releases?per_page=20"; }
+} // namespace
+
 bool GitHub::releases(const RepoRef& repo, QList<Release>& out, FetchError* err) {
     QByteArray body;
-    if (!getJson("/repos/" + repo.slug() + "/releases?per_page=20", body, err)) return false;
+    if (!getJson(releasesPath(repo), body, err)) return false;
     if (!QJsonDocument::fromJson(body).isArray()) {
         if (err) err->message = QStringLiteral("GitHub sent something unexpected");
         return false;
     }
     out = parseReleases(body);
+    return true;
+}
+
+bool GitHub::parseFeed(const QByteArray& xml, QList<FeedEntry>& out) {
+    // Entry ids look like tag:github.com,2008:Repository/<number>/<tag>; tags can hold '/'.
+    static const QRegularExpression idRe(QStringLiteral("^tag:github\\.com,2008:Repository/\\d+/(.+)$"));
+    QXmlStreamReader r(xml);
+    bool feed = false, inEntry = false;
+    FeedEntry cur;
+    while (!r.atEnd()) {
+        r.readNext();
+        if (r.isStartElement()) {
+            const auto n = r.name();
+            if (n == QLatin1String("feed")) feed = true;
+            else if (n == QLatin1String("entry")) { inEntry = true; cur = {}; }
+            else if (inEntry && n == QLatin1String("id")) {
+                const auto m = idRe.match(r.readElementText().trimmed());
+                if (!m.hasMatch()) return false;
+                cur.tag = m.captured(1);
+            } else if (inEntry && n == QLatin1String("updated")) cur.updated = r.readElementText().trimmed();
+        } else if (r.isEndElement() && r.name() == QLatin1String("entry")) {
+            if (cur.tag.isEmpty()) return false;
+            out << cur;
+            inEntry = false;
+        }
+    }
+    return feed && !r.hasError();
+}
+
+bool GitHub::releasesFeedFirst(const RepoRef& repo, QList<Release>& out, FetchError* err, bool* usedApi) {
+    if (usedApi) *usedApi = true;
+    const QString base = cacheBase(m_api + releasesPath(repo));
+    if (base.isEmpty()) return releases(repo, out, err);
+    // <base>.feed.json: what the feed said when the API was last asked (its ETag, every tag seen then, each entry's
+    // <updated>) and when that was. Written only after a good API answer, so a 304 never hides a tag the API missed.
+    const QString stateFile = base + ".feed.json";
+    QByteArray raw, cached;
+    readFile(stateFile, raw);
+    const QJsonObject st = QJsonDocument::fromJson(raw).object();
+    const bool haveCache = !st.isEmpty() && readFile(base + ".json", cached) && QJsonDocument::fromJson(cached).isArray();
+    const QByteArray oldEtag = st["etag"].toString().toUtf8();
+
+    // The feed is on github.com, not the API: never the token.
+    Headers h{{"Accept", "application/atom+xml"}};
+    if (haveCache && !oldEtag.isEmpty()) h << qMakePair(QByteArrayLiteral("If-None-Match"), oldEtag);
+    const HttpResponse f = http::get(QUrl(m_web + "/" + repo.slug() + "/releases.atom"), h, {}, {}, 15000);
+    QList<FeedEntry> entries;
+    const bool feedSame = f.status == 304 && haveCache && !oldEtag.isEmpty();
+    const bool feedOk = feedSame || (f.status == 200 && parseFeed(f.body, entries));
+
+    if (haveCache && feedOk) {
+        const QList<Release> rels = parseReleases(cached);
+        const QDateTime apiAt = QDateTime::fromString(st["apiAt"].toString(), Qt::ISODate);
+        const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
+        bool reuse = apiAt.isValid() && apiAt <= nowUtc.addSecs(300) && apiAt.secsTo(nowUtc) < 24 * 3600;
+        // A release that was new at the last API answer may still have been getting its downloads: ask again.
+        if (reuse && !rels.isEmpty() && rels.first().date.isValid()) {
+            const qint64 age = rels.first().date.secsTo(apiAt);
+            if (age < 3600 || (rels.first().assets.isEmpty() && age < 7 * 24 * 3600)) reuse = false;
+        }
+        if (reuse && !feedSame) {
+            QSet<QString> seen;
+            for (const auto& v : st["seen"].toArray()) seen.insert(v.toString());
+            const QJsonObject updated = st["updated"].toObject();
+            for (const auto& e : entries) {
+                if (!seen.contains(e.tag)) { reuse = false; break; }
+                if (updated.contains(e.tag) && updated[e.tag].toString() != e.updated) { reuse = false; break; }
+            }
+            // Same tags, same times: this feed means the same; keep its ETag so the next one can be a 304.
+            if (reuse && f.headers.contains("etag")) {
+                QJsonObject ns = st;
+                ns["etag"] = QString::fromUtf8(f.headers.value("etag"));
+                atomicWrite(stateFile, QJsonDocument(ns).toJson(QJsonDocument::Compact), 0600);
+            }
+        }
+        if (reuse) {
+            out = rels;
+            if (usedApi) *usedApi = false;
+            return true;
+        }
+    }
+
+    if (!releases(repo, out, err)) return false;
+    QSet<QString> seen;
+    for (const auto& r : out) seen.insert(r.tag);
+    QJsonObject ns, updated;
+    if (feedSame) {
+        for (const auto& v : st["seen"].toArray()) seen.insert(v.toString());
+        updated = st["updated"].toObject();
+        ns["etag"] = st["etag"];
+    } else if (feedOk) {
+        for (const auto& e : entries) { seen.insert(e.tag); updated[e.tag] = e.updated; }
+        if (f.headers.contains("etag")) ns["etag"] = QString::fromUtf8(f.headers.value("etag"));
+    }   // feed failed: no ETag kept, the next check reads it in full
+    QJsonArray seenArr;
+    for (const auto& t : seen) seenArr.append(t);
+    ns["seen"] = seenArr;
+    ns["updated"] = updated;
+    ns["apiAt"] = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+    atomicWrite(stateFile, QJsonDocument(ns).toJson(QJsonDocument::Compact), 0600);
     return true;
 }
 

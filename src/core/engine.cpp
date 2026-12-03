@@ -105,7 +105,8 @@ Result<QList<Release>> Engine::releases(const QString& id) {
     if (!app) return {std::nullopt, QStringLiteral("unknown app")};
     QList<Release> rels;
     FetchError err;
-    if (!github().releases(GitHub::parseRepo(app->url), rels, &err)) return {std::nullopt, err.message};
+    // Read-only like a check: the feed first, the API only when something changed.
+    if (!github().releasesFeedFirst(GitHub::parseRepo(app->url), rels, &err)) return {std::nullopt, err.message};
     return {rels, {}};
 }
 
@@ -188,7 +189,7 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
     gh.onRateLimit = ctx.rateLimit;
     QList<Release> rels;
     FetchError err;
-    if (!gh.releases(GitHub::parseRepo(app->url), rels, &err)) {
+    if (!gh.releasesFeedFirst(GitHub::parseRepo(app->url), rels, &err)) {
         // The last good latest version stays.
         m_store.updateState(id, [&](AppState& s) { s.lastError = err.message; s.lastCheck = QDateTime::currentDateTimeUtc(); });
         Outcome o = Outcome::bad(err.message);

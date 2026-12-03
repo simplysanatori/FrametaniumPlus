@@ -15,6 +15,9 @@ struct RepoRef {
     bool valid() const { return !owner.isEmpty() && !name.isEmpty(); }
 };
 
+// One entry of github.com/<owner>/<repo>/releases.atom: the tag and when the release (or tag) last changed.
+struct FeedEntry { QString tag; QString updated; };
+
 struct FetchError {
     QString message;
     bool rateLimited = false;
@@ -23,14 +26,23 @@ struct FetchError {
 
 class GitHub {
 public:
-    // apiBase: FTPLUS_GITHUB_API or https://api.github.com. cacheDir empty = no ETag cache.
-    GitHub(QString token, QString cacheDir, QString apiBase = {});
+    // apiBase: FTPLUS_GITHUB_API or https://api.github.com; webBase: FTPLUS_GITHUB_WEB or https://github.com.
+    // cacheDir empty = no ETag cache (and no feed shortcut).
+    GitHub(QString token, QString cacheDir, QString apiBase = {}, QString webBase = {});
 
     static RepoRef parseRepo(const QString& urlOrSlug);   // https://github.com/o/r[/...], github.com/o/r, o/r
     static QList<Release> parseReleases(const QByteArray& json);
     static QString defaultApiBase();
+    static QString defaultWebBase();
+    // Parses a releases.atom feed. False when it is not one.
+    static bool parseFeed(const QByteArray& xml, QList<FeedEntry>& out);
 
+    // Always the API (installs, resolve, rollback: they need assets and digests now).
     bool releases(const RepoRef& repo, QList<Release>& out, FetchError* err = nullptr);
+    // Checks: the releases.atom feed first (github.com, not rate-limited). When every tag in it was already seen at
+    // the last API fetch and nothing in it changed, the cached API answer is reused without an API call.
+    // usedApi (optional) tells which way it went.
+    bool releasesFeedFirst(const RepoRef& repo, QList<Release>& out, FetchError* err = nullptr, bool* usedApi = nullptr);
     bool repoInfo(const RepoRef& repo, QJsonObject& out, FetchError* err = nullptr);
     bool search(const QString& query, QList<QJsonObject>& out, FetchError* err = nullptr);
 
@@ -41,7 +53,8 @@ public:
 
 private:
     bool getJson(const QString& path, QByteArray& body, FetchError* err);
-    QString m_token, m_cacheDir, m_api;
+    QString cacheBase(const QString& url) const;   // <cacheDir>/<sha1 of url>; empty without a cache
+    QString m_token, m_cacheDir, m_api, m_web;
     int m_remaining = -1;
     QDateTime m_reset;
 };
