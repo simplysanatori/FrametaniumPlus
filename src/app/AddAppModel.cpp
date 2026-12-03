@@ -66,7 +66,7 @@ void AddAppModel::resolve(const QString& t) {
     m_resolving = true;
     m_error.clear();
     emit previewChanged();
-    Services::core->resolveUrl(t, m_options).then(this, [this, req](const Result<AppConfig>& r) {
+    Services::core->resolveUrl(t, m_options).then(this, [this, req](const Result<ResolvedApp>& r) {
         if (req != m_request) return;
         m_resolving = false;
         if (r.ok()) m_preview = *r.value; else m_error = r.error;
@@ -99,7 +99,7 @@ void AddAppModel::lookUp() {
 bool AddAppModel::alreadyAdded() const {
     if (!m_preview) return false;
     for (const auto& a : Services::core->apps())
-        if (a.id == m_preview->id || a.url.compare(m_preview->url, Qt::CaseInsensitive) == 0) return true;
+        if (a.id == m_preview->config.id || a.url.compare(m_preview->config.url, Qt::CaseInsensitive) == 0) return true;
     return false;
 }
 
@@ -120,8 +120,11 @@ void AddAppModel::pickSuggestion(int index) {
 
 QString AddAppModel::add(bool install) {
     if (!m_preview) return {};
-    AppConfig c = *m_preview;
+    AppConfig c = m_preview->config;
     c.options = m_options;
+    // What the lookup found wins over Auto: no Frame download = track only, an AppImage = AppImage.
+    if (!m_preview->installable) { c.options.trackOnly = true; c.options.kind = InstallKind::TrackOnly; }
+    else if (c.options.kind == InstallKind::Auto) c.options.kind = m_preview->config.options.kind;
     Services::core->addApp(c);
     if (install && !c.options.trackOnly) Services::jobs->install(c.id);
     const QString id = c.id;

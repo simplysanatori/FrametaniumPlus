@@ -106,8 +106,22 @@ ScrollPage {
                 Label { text: add.previewName; font.pixelSize: Theme.title; font.bold: true }
                 Label { text: add.previewAuthor; color: Material.hintTextColor }
                 Label { text: add.previewUrl; color: Material.hintTextColor; font.pixelSize: Theme.small; elide: Text.ElideRight; Layout.fillWidth: true }
+                Label {
+                    visible: add.previewVersion !== ""
+                    text: qsTr("Latest %1").arg(add.previewVersion)
+                    Layout.topMargin: 4
+                }
+                Label {
+                    visible: add.previewAsset !== ""
+                    text: add.previewAsset
+                    color: Material.hintTextColor
+                    font.pixelSize: Theme.small
+                    elide: Text.ElideMiddle
+                    Layout.fillWidth: true
+                }
             }
             Chip { visible: add.alreadyAdded; text: qsTr("Already added") }
+            Chip { visible: !add.alreadyAdded && !add.previewInstallable; text: qsTr("Track only"); tint: Material.hintTextColor }
         }
     }
 
@@ -122,7 +136,7 @@ ScrollPage {
         FButton {
             text: qsTr("Add and install")
             highlighted: true
-            enabled: add.previewOk && !add.alreadyAdded && add.options.kind !== "track"
+            enabled: add.previewOk && !add.alreadyAdded && add.previewInstallable && add.options.kind !== "track"
             onClicked: page.addIt(true)
         }
         FButton {

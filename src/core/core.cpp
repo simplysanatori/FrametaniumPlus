@@ -71,9 +71,9 @@ template <typename T> QFuture<Result<T>> Core::query(std::function<Result<T>()> 
 
 // ---- queries ----
 
-QFuture<Result<AppConfig>> Core::resolveUrl(const QString& url, const AppOptions& options) {
+QFuture<Result<ResolvedApp>> Core::resolveUrl(const QString& url, const AppOptions& options) {
     Engine* e = m_engine.get();
-    return query<AppConfig>([e, url, options] { return e->resolve(url, options); });
+    return query<ResolvedApp>([e, url, options] { return e->resolve(url, options); });
 }
 
 QFuture<Result<QList<Release>>> Core::releases(const QString& id) {
@@ -208,7 +208,7 @@ JobId Core::startJob(QThreadPool& pool, const QString& appId, Work work) {
             reload();
             emit appsChanged();
             if (!job->appId.isEmpty()) emit stateChanged(job->appId);
-            emit jobFinished(job->id, o.ok, o.message);
+            emit jobFinished(job->id, o.reportOk(), o.reportMessage());
         });
     });
     return job->id;
@@ -227,7 +227,7 @@ JobId Core::checkAll() {
                 post([this, j = job->id, id] { emit appFinished(j, id, false, QStringLiteral("not checked: GitHub's rate limit")); });
                 continue;
             }
-            ctx.step(id, QStringLiteral("Checking"), i * 100 / qMax(1, apps.size()));
+            ctx.step(id, QStringLiteral("Checking"), 10);   // this app's own progress; the UI adds up the apps
             const Outcome o = m_engine->check(id, ctx);
             limited = o.rateLimited;
             o.ok ? ok++ : failed++;
@@ -264,30 +264,41 @@ JobId Core::install(const QString& id, const QString& tag) {
 
 JobId Core::updateAll() {
     return startJob(m_installPool, {}, [this](const std::shared_ptr<Job>& job, const JobContext& ctx) {
-        // Fresh check first, then everything with an update that is not a dev build or track only.
+        // What the UI lists as updates (from the last check), then a fresh check, then everything with an update
+        // that is not a dev build or track only. Progress: the check phase is the job's 0-10 (no appId); each
+        // install reports its app's own 0-100.
+        const QStringList listed = m_engine->updatable();
         const QList<AppConfig> apps = m_engine->store().apps();
         for (int i = 0; i < apps.size(); ++i) {
             if (ctx.stop()) return Outcome{false, QStringLiteral("cancelled"), false, true};
-            ctx.step(apps[i].id, QStringLiteral("Checking"), i * 10 / qMax(1, apps.size()));
+            ctx.step({}, QStringLiteral("Checking for updates"), i * 10 / qMax(1, apps.size()));
             const Outcome o = m_engine->check(apps[i].id, ctx);
             post([this, id = apps[i].id] { reloadState(id); });
             if (o.rateLimited) break;
         }
+        ctx.step({}, QStringLiteral("Checking for updates"), 10);
         const QStringList ids = m_engine->updatable();
+        // Listed before, no update now (someone updated it, or the release went away): finished, nothing to do.
+        int skipped = 0;
+        for (const auto& id : listed) {
+            if (ids.contains(id)) continue;
+            skipped++;
+            post([this, j = job->id, id] { emit appFinished(j, id, true, QStringLiteral("skipped: no update after the check")); });
+        }
         QStringList done, failed;
         for (int i = 0; i < ids.size(); ++i) {
             if (ctx.stop()) return Outcome{false, QStringLiteral("cancelled"), false, true};
             const QString id = ids[i];
-            JobContext sub = ctx;
-            const int from = 10 + i * 90 / ids.size(), span = 90 / ids.size();
-            sub.progress = [ctx, from, span](const QString& a, const QString& s, int pc) { ctx.step(a, s, from + pc * span / 100); };
-            const Outcome o = m_engine->install(id, {}, sub);
-            (o.ok ? done : failed) << id;
-            post([this, j = job->id, id, o] { reloadState(id); emit appFinished(j, id, o.ok, o.message); });
+            const Outcome o = m_engine->install(id, {}, ctx);
+            if (o.cancelled && ctx.stop()) return Outcome{false, QStringLiteral("cancelled"), false, true};
+            if (o.skipped) skipped++;
+            else (o.ok ? done : failed) << id;
+            post([this, j = job->id, id, o] { reloadState(id); emit appFinished(j, id, o.reportOk(), o.reportMessage()); });
         }
         ctx.step({}, QStringLiteral("Done"), 100);
-        if (ids.isEmpty()) return Outcome::good(QStringLiteral("everything is up to date"));
+        if (ids.isEmpty() && skipped == 0) return Outcome::good(QStringLiteral("everything is up to date"));
         QString msg = QStringLiteral("%1 updated").arg(done.size());
+        if (skipped) msg += QStringLiteral(", %1 skipped").arg(skipped);
         if (!failed.isEmpty()) msg += QStringLiteral(", %1 failed").arg(failed.size());
         Outcome out = Outcome::good(msg);
         out.ok = failed.isEmpty();

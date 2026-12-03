@@ -219,11 +219,15 @@ private slots:
         qputenv("LD_PRELOAD", "");
         qputenv("STEAM_RUNTIME", "1");
 
-        Asks asks;   // says no
+        Asks asks;   // says no: skipped, not an error
         Outcome o = eng->install("inst", {}, asks.ctx());
         QVERIFY(!o.ok);
-        QVERIFY(o.cancelled);
+        QVERIFY(o.skipped);
+        QVERIFY(o.reportOk());
+        QVERIFY(o.reportMessage().startsWith("skipped: "));
+        QVERIFY(eng->store().state("inst").lastError.isEmpty());
         QCOMPARE(asks.kinds, QList<ConfirmKind>{ConfirmKind::TrustInstaller});
+        QCOMPARE(asks.details[0]["appId"].toString(), QString("inst"));
         QCOMPARE(asks.details[0]["repo"].toString(), QString("o/inst"));
         QCOMPARE(asks.details[0]["scriptPath"].toString(), QString("install.sh"));
         QVERIFY(asks.details[0]["firstLines"].toString().startsWith("#!/bin/bash"));
@@ -363,7 +367,10 @@ private slots:
         const Outcome o = eng->install("run", {}, asks.ctx());
         QVERIFY(!o.ok);
         QVERIFY2(o.message.contains("is running"), qPrintable(o.message));
+        QVERIFY(o.skipped);   // the user said no: skipped, no error marker
+        QVERIFY(eng->store().state("run").lastError.isEmpty());
         QCOMPARE(asks.kinds, QList<ConfirmKind>{ConfirmKind::CloseRunningApp});
+        QCOMPARE(asks.details[0]["appId"].toString(), QString("run"));
         for (int i = before; i < srv->seen.size(); ++i) QVERIFY(!srv->seen[i].path.startsWith("/dl/"));   // nothing downloaded
         p.kill();
         p.waitForFinished();
@@ -411,8 +418,20 @@ private slots:
         repo.add("v1", {{"Res-1-aarch64.AppImage", "x"}});
         const auto r = eng->resolve("https://github.com/o/res", AppOptions{});
         QVERIFY2(r.ok(), qPrintable(r.error));
-        QCOMPARE(r.value->id, QString("res"));
-        QCOMPARE(r.value->options.kind, InstallKind::AppImage);
+        QCOMPARE(r.value->config.id, QString("res"));
+        QCOMPARE(r.value->config.options.kind, InstallKind::AppImage);
+        QCOMPARE(r.value->latestVersion, QString("1"));
+        QCOMPARE(r.value->assetName, QString("Res-1-aarch64.AppImage"));
+        QVERIFY(r.value->installable);
+        // Nothing for the Frame: track only, with the latest version still shown.
+        FakeRepo none(*srv, "o/winonly");
+        none.add("v2.1", {{"w-windows-x64.zip", "x"}});
+        const auto t = eng->resolve("o/winonly", AppOptions{});
+        QVERIFY2(t.ok(), qPrintable(t.error));
+        QVERIFY(!t.value->installable);
+        QVERIFY(t.value->config.options.trackOnly);
+        QCOMPARE(t.value->latestVersion, QString("2.1"));
+        QVERIFY(t.value->assetName.isEmpty());
         QVERIFY(!eng->resolve("not a link", AppOptions{}).ok());
         QVERIFY(!eng->resolve("o/none", AppOptions{}).ok());
     }

@@ -154,15 +154,16 @@ int addApp(ICore& core, const QString& url, QString* idOut) {
     AppOptions o;
     o.includePrereleases = core.settings().prereleasesByDefault;
     o.addToSteam = core.settings().addToSteamByDefault;
-    const Result<AppConfig> r = waitFuture(core.resolveUrl(url, o));
-    if (!r.ok()) { err() << url << ": " << r.error << "\n"; return 1; }
-    core.addApp(*r.value);
-    *idOut = r.value->id;
+    const Result<ResolvedApp> res = waitFuture(core.resolveUrl(url, o));
+    if (!res.ok()) { err() << url << ": " << res.error << "\n"; return 1; }
+    const AppConfig* r = &res.value->config;
+    core.addApp(*r);
+    *idOut = r->id;
     // addApp checks it right away (this adopts an install that is already there).
     for (JobId j : core.runningJobs()) waitJob(core, j, false);
-    const AppState s = core.state(r.value->id);
-    out() << "added " << r.value->id << " (" << r.value->url << ")";
-    if (r.value->options.trackOnly) out() << ": no download for the Frame, track only";
+    const AppState s = core.state(r->id);
+    out() << "added " << r->id << " (" << r->url << ")";
+    if (r->options.trackOnly) out() << ": no download for the Frame, track only";
     else if (!s.installedVersion.isEmpty()) out() << ": installed " << s.installedVersion;
     out() << "\n" << Qt::flush;
     return 0;
@@ -278,7 +279,7 @@ int runCli(ICore& core, const QStringList& args) {
         QString msg;
         const bool ok = waitJob(core, core.install(id), yes, &msg);
         out() << id << ": " << (ok ? "" : "FAILED: ") << msg << "\n" << Qt::flush;
-        return ok ? 0 : 1;
+        return ok && !msg.startsWith(QLatin1String("skipped: ")) ? 0 : 1;   // skipped: nothing was installed
     }
     err() << kUsage;
     return 2;

@@ -20,6 +20,9 @@ class AddAppModel : public QObject {
     Q_PROPERTY(QString previewAuthor READ previewAuthor NOTIFY previewChanged)
     Q_PROPERTY(QString previewUrl READ previewUrl NOTIFY previewChanged)
     Q_PROPERTY(QString previewId READ previewId NOTIFY previewChanged)
+    Q_PROPERTY(QString previewVersion READ previewVersion NOTIFY previewChanged)   // latest release (empty = none)
+    Q_PROPERTY(QString previewAsset READ previewAsset NOTIFY previewChanged)       // the download it would pick
+    Q_PROPERTY(bool previewInstallable READ previewInstallable NOTIFY previewChanged)
     Q_PROPERTY(bool alreadyAdded READ alreadyAdded NOTIFY previewChanged)
     Q_PROPERTY(QString error READ error NOTIFY previewChanged)
     Q_PROPERTY(QVariantMap options READ options NOTIFY optionsChanged)
@@ -32,10 +35,13 @@ public:
     bool searching() const { return m_searching; }
     bool resolving() const { return m_resolving; }
     bool previewOk() const { return m_preview.has_value(); }
-    QString previewName() const { return m_preview ? m_preview->name : QString(); }
-    QString previewAuthor() const { return m_preview ? m_preview->author : QString(); }
-    QString previewUrl() const { return m_preview ? m_preview->url : QString(); }
-    QString previewId() const { return m_preview ? m_preview->id : QString(); }
+    QString previewName() const { return m_preview ? m_preview->config.name : QString(); }
+    QString previewAuthor() const { return m_preview ? m_preview->config.author : QString(); }
+    QString previewUrl() const { return m_preview ? m_preview->config.url : QString(); }
+    QString previewId() const { return m_preview ? m_preview->config.id : QString(); }
+    QString previewVersion() const { return m_preview ? m_preview->latestVersion : QString(); }
+    QString previewAsset() const { return m_preview ? m_preview->assetName : QString(); }
+    bool previewInstallable() const { return m_preview && m_preview->installable; }
     bool alreadyAdded() const;
     QString error() const { return m_error; }
     QVariantMap options() const { return optionsToMap(m_options); }
@@ -62,7 +68,7 @@ private:
     QVariantList m_suggestions;
     bool m_searching = false;
     bool m_resolving = false;
-    std::optional<AppConfig> m_preview;
+    std::optional<ResolvedApp> m_preview;
     QString m_error;
     AppOptions m_options;
     int m_request = 0;
