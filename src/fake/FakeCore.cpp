@@ -126,17 +126,23 @@ bool FakeCore::hasUpdate(const QString& id) const {
 
 // ---- queries ----
 
-QFuture<Result<AppConfig>> FakeCore::resolveUrl(const QString& url, const AppOptions& options) {
-    return later<AppConfig>(this, 600, [url, options]() -> Result<AppConfig> {
+QFuture<Result<ResolvedApp>> FakeCore::resolveUrl(const QString& url, const AppOptions& options) {
+    return later<ResolvedApp>(this, 600, [url, options]() -> Result<ResolvedApp> {
         static const QRegularExpression re(R"(^(?:https?://)?(?:www\.)?(?:github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git)?/?$)");
         const auto m = re.match(url.trimmed());
-        if (!m.hasMatch()) return fail<AppConfig>("Not a GitHub link");
+        if (!m.hasMatch()) return fail<ResolvedApp>("Not a GitHub link");
         QString found;
         for (const auto& p : repoPool()) if (p.compare(m.captured(1) + "/" + m.captured(2), Qt::CaseInsensitive) == 0) found = p;
-        if (found.isEmpty()) return fail<AppConfig>("Repo not found");
+        if (found.isEmpty()) return fail<ResolvedApp>("Repo not found");
         AppConfig c; c.author = found.section('/', 0, 0); c.name = found.section('/', 1); c.id = c.name.toLower();
         c.url = "https://github.com/" + c.author + "/" + c.name; c.options = options;
-        return ok(c);
+        ResolvedApp r;
+        r.installable = !found.endsWith("/frame-eyecal") && !found.endsWith("/frame-yap");
+        r.latestVersion = r.installable ? "1.0.0" : "0.3.0";
+        if (r.installable) r.assetName = c.name.toLower() + "-1.0.0-linux-arm64.tar.gz";
+        else { c.options.trackOnly = true; c.options.kind = InstallKind::TrackOnly; }
+        r.config = c;
+        return ok(r);
     });
 }
 
@@ -169,16 +175,17 @@ QFuture<Result<QList<CatalogEntry>>> FakeCore::catalog(bool) {
     for (const auto& a : m_apps) added << a.id;
     return later<QList<CatalogEntry>>(this, 500, [added]() -> Result<QList<CatalogEntry>> {
         QList<CatalogEntry> es;
-        auto e = [&](QString name, QString author, QString section, bool inst, QString desc, QString origin = "awesome-steam-frame") {
+        auto e = [&](QString name, QString author, QString section, bool inst, QString desc, QString origin = "awesome-steam-frame",
+                     bool checked = true) {
             CatalogEntry c; c.config.name = name; c.config.author = author; c.config.id = name.toLower();
-            c.config.url = "https://github.com/" + author + "/" + name; c.section = section; c.installable = inst;
-            c.checked = true; c.description = desc; c.origin = origin; c.added = added.contains(c.config.id); es << c;
+            c.config.url = "https://github.com/" + author + "/" + name; c.section = section; c.installable = inst && checked;
+            c.checked = checked; c.description = desc; c.origin = origin; c.added = added.contains(c.config.id); es << c;
         };
         e("AzaharVR", "simplysanatori", "Emulators", true, "3DS emulator in VR", "catalog");
         e("AwakeningFrame", "simplysanatori", "Emulators", true, "Link's Awakening in 3D", "catalog");
         e("BaijiVR", "simplysanatori", "Emulators", true, "GameCube and Wii in VR", "catalog");
         e("framemate", "nailuj05", "Companion Apps", true, "Mirror the headset to your phone");
-        e("frametop", "DeeJanuz", "Desktop", true, "Multi-screen KDE Plasma desktop");
+        e("frametop", "DeeJanuz", "Desktop", true, "Multi-screen KDE Plasma desktop", "awesome-steam-frame", false);   // not checked yet
         e("frame-eyecal", "Shark1nat0r", "Calibration", false, "Eye tracking calibration");
         e("framecorder", "someone", "Tools", true, "Record the headset view");
         e("FrameYap", "baketnk", "Tools", false, "Voice chat overlay");
@@ -305,7 +312,9 @@ void FakeCore::advance(JobId id) {
     if (s.confirm && j.tick == 0) {
         j.waiting = true;
         j.timer->stop();
-        emit needsConfirm(id, *s.confirm, s.details);
+        QVariantMap d = s.details;
+        d.insert("appId", s.appId);
+        emit needsConfirm(id, *s.confirm, d);
         return;
     }
     if (s.ticks > 0 && j.tick < s.ticks) {
@@ -322,8 +331,9 @@ void FakeCore::advance(JobId id) {
 
 // Multi-app job: this app failed or was skipped; carry on with the next one.
 void FakeCore::skipApp(Job& j, JobId id, const QString& appId, const QString& error) {
-    j.failures++;
-    emit appFinished(id, appId, false, error);
+    const bool skipped = error.startsWith("skipped: ");   // api.h: a skip is ok
+    if (!skipped) j.failures++;
+    emit appFinished(id, appId, skipped, error);
     while (j.index < j.stages.size() && j.stages[j.index].appId == appId) j.index++;
     j.tick = 0;
     j.waiting = false;
@@ -471,7 +481,8 @@ JobId FakeCore::applyArt(const QString& id, const ArtCandidate&) {
 }
 
 void FakeCore::cancel(JobId job) {
-    if (m_jobs.contains(job)) finishJob(job, false, "Cancelled");
+    // Queued like every job signal (api.h): never inside the call.
+    if (m_jobs.contains(job)) QTimer::singleShot(0, this, [this, job] { if (m_jobs.contains(job)) finishJob(job, false, "Cancelled"); });
 }
 
 void FakeCore::confirm(JobId job, const QString& answer) {
@@ -480,8 +491,15 @@ void FakeCore::confirm(JobId job, const QString& answer) {
     Stage& s = it->stages[it->index];
     if (s.onAnswer) s.onAnswer(answer);
     if (answer == "no" || answer.isEmpty()) {
-        if (it->multi) skipApp(*it, job, s.appId, "Skipped");
-        else { emit appFinished(job, s.appId, false, "Cancelled"); finishJob(job, false, "Cancelled"); }
+        it->waiting = false;
+        const QString app = s.appId;
+        const bool multi = it->multi;
+        QTimer::singleShot(0, this, [this, job, app, multi] {
+            auto j = m_jobs.find(job);
+            if (j == m_jobs.end()) return;
+            if (multi) skipApp(*j, job, app, "skipped: you said no");
+            else { emit appFinished(job, app, true, "skipped: you said no"); finishJob(job, true, "skipped: you said no"); }
+        });
         return;
     }
     it->waiting = false;

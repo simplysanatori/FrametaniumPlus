@@ -129,6 +129,81 @@ private slots:
         disconnect(conn);
     }
 
+    void multiAppSignals() {
+        // updateAll: per-app progress with the app's own 0-100, appFinished per app, a "no" is a skip (ok, "skipped: "),
+        // and nothing fires before the starting call has returned.
+        Repo tool{*srv, "o/tool", {}};
+        tool.add("v1.0.0", {{"tool-1.0.0-linux-arm64.tar.gz", lib("tool-1.0.0")}});
+        Repo inst{*srv, "o/inst", {}};
+        QTemporaryDir d;
+        makeArchive(d.path() + "/a.tar.gz", {{"install.sh", "mkdir -p \"$HOME/y\" && echo 1.0 > \"$HOME/y/VERSION\"\n", true}});
+        inst.add("v1.0", {{"inst-linux-arm64.tar.gz", readBytes(d.path() + "/a.tar.gz")}});
+        Core core;
+        QSignalSpy finished(&core, &ICore::jobFinished);
+        AppConfig a;
+        a.id = "tool";
+        a.url = "https://github.com/o/tool";
+        a.options.addToSteam = false;
+        core.addApp(a);
+        finish(core, core.runningJobs().first(), finished);
+        QVERIFY(finish(core, core.install("tool"), finished).first);
+        AppConfig b;
+        b.id = "inst";
+        b.url = "https://github.com/o/inst";
+        b.options.versionFile = "~/y/VERSION";
+        b.options.addToSteam = false;
+        core.addApp(b);
+        finish(core, core.runningJobs().first(), finished);
+        // Pretend inst 0.9 is installed so it has an update; it asks to trust its installer, and we say no.
+        QDir().mkpath(home->path() + "/y");
+        QFile v(home->path() + "/y/VERSION");
+        QVERIFY(v.open(QIODevice::WriteOnly));
+        v.write("0.9\n");
+        v.close();
+        tool.add("v1.1.0", {{"tool-1.1.0-linux-arm64.tar.gz", lib("tool-1.1.0")}});
+
+        QSignalSpy perApp(&core, &ICore::appFinished);
+        QSignalSpy progress(&core, &ICore::jobProgress);
+        QSignalSpy asks(&core, &ICore::needsConfirm);
+        connect(&core, &ICore::needsConfirm, this, [&](JobId j, ConfirmKind, const QVariantMap&) { core.confirm(j, "no"); });
+        // Unknown app: fails at once on the worker, still nothing before the call returns.
+        const JobId bad = core.install("nope");
+        bool early = false;
+        for (const auto& f : finished) early |= f[0].value<JobId>() == bad;
+        QVERIFY(!early);
+        QVERIFY(!finish(core, bad, finished).first);
+
+        QVERIFY(finish(core, core.checkAll(), finished).first);
+        QCOMPARE(perApp.count(), 2);   // checkAll: one per app
+        QVERIFY(core.state("inst").updateAvailable);
+        perApp.clear();
+        progress.clear();
+        const JobId job = core.updateAll();
+        QVERIFY(progress.isEmpty() && perApp.isEmpty());   // queued: nothing during the call
+        const auto r = finish(core, job, finished);
+        QVERIFY2(r.first, qPrintable(r.second));
+        QVERIFY2(r.second.contains("1 updated") && r.second.contains("1 skipped"), qPrintable(r.second));
+        QCOMPARE(perApp.count(), 2);
+        QHash<QString, QPair<bool, QString>> res;
+        for (const auto& p : perApp) res.insert(p[1].toString(), {p[2].toBool(), p[3].toString()});
+        QVERIFY(res["tool"].first);
+        QVERIFY(!res["tool"].second.startsWith("skipped: "));
+        QVERIFY(res["inst"].first);
+        QVERIFY2(res["inst"].second.startsWith("skipped: "), qPrintable(res["inst"].second));
+        QVERIFY(core.state("inst").lastError.isEmpty());
+        QCOMPARE(asks.count(), 1);
+        QCOMPARE(asks[0][2].toMap()["appId"].toString(), QString("inst"));
+        // tool's own progress reaches 100; the check phase has no appId and stays within 0-10.
+        int toolMax = 0;
+        for (const auto& p : progress) {
+            if (p[0].value<JobId>() != job) continue;
+            if (p[1].toString() == "tool") toolMax = qMax(toolMax, p[3].toInt());
+            if (p[2].toString() == "Checking for updates") { QVERIFY(p[1].toString().isEmpty()); QVERIFY(p[3].toInt() <= 10); }
+        }
+        QCOMPARE(toolMax, 100);
+        QCOMPARE(core.state("tool").installedVersion, QString("1.1.0"));
+    }
+
     void checksAreSingleFlight() {
         Repo repo{*srv, "o/a", {}};
         repo.add("v1", {{"a-linux-arm64.tar.gz", "x"}});

@@ -1,6 +1,10 @@
 // The seam between the core (lane A) and the UI (lane B).
 // Rules: everything that changes state, asks the user or can be cancelled is a job (JobId + signals).
 // Read-only queries return QFuture<Result<T>>. All signals arrive on the GUI thread.
+// Job signals are queued: none fires before the call that starts the job has returned its JobId.
+// Skipped is not failed: an app the user said no to (trust, close it first, pick a download/program) or that had
+// nothing to do comes back with ok = true and a message starting "skipped: " (e.g. "skipped: Foo is running").
+// This holds for appFinished and for jobFinished of a one-app job. A cancelled job is ok = false, "cancelled".
 // Changes to this file: lane A proposes, the overseer merges into both lanes.
 #pragma once
 #include "types.h"
@@ -22,7 +26,8 @@ public:
 
     // ---- read-only queries ----
     // Add App preview: source, name, author, latest release and the asset that would be picked.
-    virtual QFuture<Result<AppConfig>> resolveUrl(const QString& url, const AppOptions& options) = 0;
+    // Also records in Discover's checks whether the repo has a Frame download.
+    virtual QFuture<Result<ResolvedApp>> resolveUrl(const QString& url, const AppOptions& options) = 0;
     virtual QFuture<Result<QList<Release>>> releases(const QString& id) = 0;
     virtual QFuture<Result<QList<CatalogEntry>>> catalog(bool refresh) = 0;
     virtual QFuture<Result<QList<ArtCandidate>>> searchArt(const QString& id, ArtKind kind) = 0;
@@ -57,14 +62,16 @@ signals:
     void appsChanged();
     void stateChanged(const QString& id);
     void settingsChanged();
-    // One per step. percent is 0-100 (always set; the UI shows it next to the bar).
+    // One per step. percent is 0-100 (always set; the UI shows it next to the bar). With an appId it is that app's
+    // own progress (also inside updateAll/checkAll); without one it is the whole job's (updateAll's check phase: 0-10).
     void jobProgress(ftp::JobId job, const QString& appId, const QString& step, int percent);
-    // Per app inside a multi-app job (updateAll, checkAll).
+    // Per app inside a multi-app job: checkAll (every app) and updateAll (every app it installs, and "skipped: "
+    // for an app that had an update before the fresh check and has none after it).
     void appFinished(ftp::JobId job, const QString& appId, bool ok, const QString& message);
     // Once per job.
     void jobFinished(ftp::JobId job, bool ok, const QString& message);
-    // details: TrustInstaller {repo, scriptPath, firstLines}; PickAsset {choices}; PickProgram {choices};
-    // CloseRunningApp {name, process}.
+    // details always has appId. TrustInstaller {repo, scriptPath, firstLines}; PickAsset {choices (QStringList),
+    // release}; PickProgram {choices (QStringList)}; CloseRunningApp {name, process} ("yes" = closed, look again).
     void needsConfirm(ftp::JobId job, ftp::ConfirmKind kind, const QVariantMap& details);
     void rateLimit(int remaining, const QDateTime& reset);
 };

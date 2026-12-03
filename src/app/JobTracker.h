@@ -49,7 +49,7 @@ signals:
     void globalChanged();
     void confirmChanged();
     void appProgressChanged(const QString& appId);
-    // Per app (also inside update all / check all).
+    // Per app (also inside update all / check all). A skip (api.h: ok and "skipped: ...") comes as ok = true.
     void appDone(const QString& appId, bool ok, const QString& message);
     void jobDone(const QString& job, bool ok, const QString& message);
     void message(const QString& text, bool error);
@@ -63,7 +63,8 @@ private:
     void onNeedsConfirm(JobId job, ConfirmKind kind, const QVariantMap& details);
 
     ICore* m_core;
-    struct JobInfo { QString kind; QString appId; QString currentApp; int appsDone = 0; int appsFailed = 0; };
+    struct JobInfo { QString kind; QString appId; QString currentApp; int appsDone = 0; int appsFailed = 0; int appsSkipped = 0;
+                     int finished() const { return appsDone + appsFailed + appsSkipped; } };
     QHash<JobId, JobInfo> m_jobs;
     QHash<QString, Progress> m_progress;
     QSet<JobId> m_cancelled;   // the user said no / cancelled: no error message for these

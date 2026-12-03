@@ -20,7 +20,7 @@ public:
     AppState state(const QString& id) const override { return m_state.value(id); }
     QList<JobId> runningJobs() const override { return m_jobs.keys(); }
 
-    QFuture<Result<AppConfig>> resolveUrl(const QString& url, const AppOptions& options) override;
+    QFuture<Result<ResolvedApp>> resolveUrl(const QString& url, const AppOptions& options) override;
     QFuture<Result<QList<Release>>> releases(const QString& id) override;
     QFuture<Result<QList<CatalogEntry>>> catalog(bool refresh) override;
     QFuture<Result<QList<ArtCandidate>>> searchArt(const QString& id, ArtKind kind) override;

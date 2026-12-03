@@ -72,32 +72,40 @@ Outcome Engine::fail(const QString& id, const QString& msg, bool setError) {
 
 // ---- queries ----
 
-Result<AppConfig> Engine::resolve(const QString& url, const AppOptions& options) {
+Result<ResolvedApp> Engine::resolve(const QString& url, const AppOptions& options) {
     const RepoRef repo = GitHub::parseRepo(url);
     if (!repo.valid()) return {std::nullopt, QStringLiteral("not a GitHub link (github.com/owner/name)")};
     GitHub gh = github();
     QList<Release> rels;
     FetchError err;
     if (!gh.releases(repo, rels, &err)) return {std::nullopt, err.notFound ? QStringLiteral("there is no such repository on GitHub") : err.message};
-    AppConfig c;
+    ResolvedApp r;
+    AppConfig& c = r.config;
     c.name = repo.name;
     c.author = repo.owner;
     c.url = repo.url();
     c.id = m_store.uniqueId(repo.name);
     c.options = options;
+    const picker::Pick p = picker::pick(rels, options);
+    // Discover's "Installable / Link only" comes from here, also for a repo that is already added.
+    rememberInstallable(repo.slug(), p.release.has_value());
     for (const auto& a : m_store.apps())
         if (GitHub::parseRepo(a.url).slug().compare(repo.slug(), Qt::CaseInsensitive) == 0)
             return {std::nullopt, QStringLiteral("%1 is already in the list").arg(a.name)};
-    const picker::Pick p = picker::pick(rels, options);
-    rememberInstallable(repo.slug(), p.release.has_value());
+    r.installable = p.release.has_value();
     if (!p.release) {
         // Nothing for the Frame: it can still be tracked.
         c.options.trackOnly = true;
         c.options.kind = InstallKind::TrackOnly;
-    } else if (c.options.kind == InstallKind::Auto && p.asset() && picker::isAppImage(p.asset()->name)) {
-        c.options.kind = InstallKind::AppImage;
+        const picker::Pick any = picker::pick(rels, options, {}, false);
+        if (any.release) r.latestVersion = version::normalize(any.release->tag);
+    } else {
+        r.latestVersion = version::normalize(p.release->tag);
+        if (p.asset()) r.assetName = p.asset()->name;
+        if (c.options.kind == InstallKind::Auto && p.asset() && picker::isAppImage(p.asset()->name))
+            c.options.kind = InstallKind::AppImage;
     }
-    return {c, {}};
+    return {r, {}};
 }
 
 Result<QList<Release>> Engine::releases(const QString& id) {
@@ -105,7 +113,8 @@ Result<QList<Release>> Engine::releases(const QString& id) {
     if (!app) return {std::nullopt, QStringLiteral("unknown app")};
     QList<Release> rels;
     FetchError err;
-    if (!github().releases(GitHub::parseRepo(app->url), rels, &err)) return {std::nullopt, err.message};
+    // Read-only like a check: the feed first, the API only when something changed.
+    if (!github().releasesFeedFirst(GitHub::parseRepo(app->url), rels, &err)) return {std::nullopt, err.message};
     return {rels, {}};
 }
 
@@ -188,7 +197,7 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
     gh.onRateLimit = ctx.rateLimit;
     QList<Release> rels;
     FetchError err;
-    if (!gh.releases(GitHub::parseRepo(app->url), rels, &err)) {
+    if (!gh.releasesFeedFirst(GitHub::parseRepo(app->url), rels, &err)) {
         // The last good latest version stays.
         m_store.updateState(id, [&](AppState& s) { s.lastError = err.message; s.lastCheck = QDateTime::currentDateTimeUtc(); });
         Outcome o = Outcome::bad(err.message);
@@ -197,6 +206,9 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
     }
     const bool track = app->options.trackOnly || app->options.kind == InstallKind::TrackOnly;
     const picker::Pick p = picker::pick(rels, app->options, {}, !track);
+    // Discover's Installable / Link only follows the latest check too (a track-only app can gain a Frame download).
+    rememberInstallable(GitHub::parseRepo(app->url).slug(), track ? picker::pick(rels, app->options).release.has_value()
+                                                                   : p.release.has_value());
     const AppState before = m_store.state(id);
     const Installed have = detectInstalled(*app, before, rels);
     QString msg;
@@ -256,7 +268,8 @@ Outcome Engine::install(const QString& id, const QString& tag, const JobContext&
         return o;
     }
     Outcome o = installLocked(*app, tag, ctx);
-    if (!o.ok && !o.cancelled) fail(id, o.message);
+    if (!o.ok && !o.cancelled && !o.skipped) fail(id, o.message);
+    else if (o.skipped) log(id, "skipped: " + o.message);
     else if (!o.ok) log(id, "cancelled");
     return o;
 }
@@ -281,9 +294,9 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     if (p.ambiguous) {
         QStringList names;
         for (const auto& a : p.candidates) names << a.name;
-        const QString answer = ctx.ask(ConfirmKind::PickAsset, {{"choices", names}, {"release", rel.tag}});
+        const QString answer = ctx.ask(id, ConfirmKind::PickAsset, {{"choices", names}, {"release", rel.tag}});
         auto it = std::find_if(p.candidates.begin(), p.candidates.end(), [&](const Asset& a) { return a.name == answer; });
-        if (it == p.candidates.end()) return cancelled();
+        if (it == p.candidates.end()) return ctx.stop() ? cancelled() : Outcome::skip(QStringLiteral("no download picked"));
         asset = *it;
     } else {
         asset = *p.asset();
@@ -296,8 +309,11 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         const auto running = procs::find(watchPaths(app, before), app.options.processes);
         if (!running) break;
         if (tries >= 2) return Outcome::bad(QStringLiteral("%1 is running (%2): close it first").arg(app.name, running->name));
-        const QString a = ctx.ask(ConfirmKind::CloseRunningApp, {{"name", app.name}, {"process", running->name}});
-        if (a != "yes") return Outcome::bad(QStringLiteral("%1 is running (%2): close it first").arg(app.name, running->name));
+        const QString a = ctx.ask(id, ConfirmKind::CloseRunningApp, {{"name", app.name}, {"process", running->name}});
+        if (a != "yes") {
+            if (ctx.stop()) return cancelled();
+            return Outcome::skip(QStringLiteral("%1 is running (%2)").arg(app.name, running->name));
+        }
     }
 
     // Download.
@@ -355,14 +371,10 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         if (runScript.isEmpty() || !QFileInfo(runScript).isFile()) return Outcome::bad(QStringLiteral("the release has no install.sh"));
         const QString repo = GitHub::parseRepo(app.url).slug();
         if (!override && !m_store.isTrusted(repo) && !catalog::trustedByCatalog(repo)) {
-            const QString a = ctx.ask(ConfirmKind::TrustInstaller,
+            const QString a = ctx.ask(id, ConfirmKind::TrustInstaller,
                                       {{"repo", repo}, {"scriptPath", QDir(root).relativeFilePath(runScript)},
                                        {"firstLines", install::firstLines(runScript)}});
-            if (a != "yes") {
-                Outcome o = Outcome::bad(QStringLiteral("its installer was not trusted, so nothing was installed"));
-                o.cancelled = true;
-                return o;
-            }
+            if (a != "yes") return ctx.stop() ? cancelled() : Outcome::skip(QStringLiteral("its installer was not trusted, so nothing was installed"));
             m_store.setTrusted(repo, true);
         }
         log(id, "running " + runScript);
@@ -390,8 +402,8 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
             if (found.isEmpty()) return Outcome::bad(QStringLiteral("no program for the Frame found in the download"));
             if (found.size() == 1) program = found.first();
             else {
-                const QString a = ctx.ask(ConfirmKind::PickProgram, {{"choices", found}});
-                if (!found.contains(a)) return cancelled();
+                const QString a = ctx.ask(id, ConfirmKind::PickProgram, {{"choices", found}});
+                if (!found.contains(a)) return ctx.stop() ? cancelled() : Outcome::skip(QStringLiteral("no program picked"));
                 program = a;
             }
             AppConfig changed = app;
@@ -668,6 +680,7 @@ void Engine::rememberInstallable(const QString& slug, bool installable) {
     QByteArray b;
     readFile(f, b);
     QJsonObject o = QJsonDocument::fromJson(b).object();
+    if (o.contains(slug.toLower()) && o[slug.toLower()].toBool() == installable) return;
     o[slug.toLower()] = installable;
     atomicWrite(f, QJsonDocument(o).toJson(QJsonDocument::Compact));
 }

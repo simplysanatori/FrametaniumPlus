@@ -21,7 +21,7 @@ ApplicationWindow {
     property string phase: "checking"
     property int failed: 0
     onPhaseChanged: if (phase === "failed") Qt.callLater(() => closeButton.forceActiveFocus())
-    ListModel { id: rows }   // appId, name, from, to, state (waiting|busy|done|failed), message
+    ListModel { id: rows }   // appId, name, from, to, state (waiting|busy|done|skipped|failed), message
 
     function rowOf(id) { for (let i = 0; i < rows.count; ++i) if (rows.get(i).appId === id) return i; return -1 }
     function finish() {
@@ -58,8 +58,9 @@ ApplicationWindow {
             if (window.phase !== "updating") return
             const i = window.rowOf(appId)
             if (i < 0) return
-            rows.setProperty(i, "state", ok ? "done" : "failed")
-            rows.setProperty(i, "message", message)
+            const skipped = ok && message.startsWith("skipped: ")
+            rows.setProperty(i, "state", skipped ? "skipped" : ok ? "done" : "failed")
+            rows.setProperty(i, "message", skipped ? qsTr("Skipped: %1").arg(message.substring(9)) : message)
             if (!ok) window.failed++
         }
     }
@@ -123,9 +124,9 @@ ApplicationWindow {
                         step: { jobs.updateAllPercent; return r.state === "waiting" ? qsTr("Waiting") : jobs.stepOf(r.appId) }
                     }
                     Label {
-                        visible: r.state === "failed" && r.message !== ""
+                        visible: (r.state === "failed" || r.state === "skipped") && r.message !== ""
                         text: r.message
-                        color: Material.color(Material.Red, Material.Shade300)
+                        color: r.state === "skipped" ? Material.hintTextColor : Material.color(Material.Red, Material.Shade300)
                         wrapMode: Text.Wrap
                         Layout.fillWidth: true
                         font.pixelSize: Theme.small

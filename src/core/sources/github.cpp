@@ -5,19 +5,47 @@
 #include <QDir>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMutex>
 #include <QRegularExpression>
+#include <QSet>
 #include <QUrlQuery>
+#include <QXmlStreamReader>
 
 namespace ftp {
+
+namespace {
+// Once GitHub says the limit is used up, no API request goes out until its reset (per token; "" = none), so the
+// rest of a check runs on the feed alone. Process-wide: every GitHub object is short-lived.
+QMutex g_blockMutex;
+QHash<QByteArray, QDateTime> g_blockedUntil;
+QByteArray tokenKey(const QString& t) { return QCryptographicHash::hash(t.toUtf8(), QCryptographicHash::Sha1); }
+} // namespace
+
+void GitHub::clearRateLimitBlocks() {
+    QMutexLocker l(&g_blockMutex);
+    g_blockedUntil.clear();
+}
 
 QString GitHub::defaultApiBase() {
     const QString env = qEnvironmentVariable("FTPLUS_GITHUB_API");
     return env.isEmpty() ? QStringLiteral("https://api.github.com") : env;
 }
 
-GitHub::GitHub(QString token, QString cacheDir, QString apiBase)
-    : m_token(std::move(token)), m_cacheDir(std::move(cacheDir)), m_api(apiBase.isEmpty() ? defaultApiBase() : apiBase) {
+QString GitHub::defaultWebBase() {
+    const QString env = qEnvironmentVariable("FTPLUS_GITHUB_WEB");
+    return env.isEmpty() ? QStringLiteral("https://github.com") : env;
+}
+
+GitHub::GitHub(QString token, QString cacheDir, QString apiBase, QString webBase)
+    : m_token(std::move(token)), m_cacheDir(std::move(cacheDir)), m_api(apiBase.isEmpty() ? defaultApiBase() : apiBase),
+      m_web(webBase.isEmpty() ? defaultWebBase() : webBase) {
     while (m_api.endsWith('/')) m_api.chop(1);
+    while (m_web.endsWith('/')) m_web.chop(1);
+}
+
+QString GitHub::cacheBase(const QString& url) const {
+    if (m_cacheDir.isEmpty()) return {};
+    return m_cacheDir + "/" + QString::fromLatin1(QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex());
 }
 
 RepoRef GitHub::parseRepo(const QString& in) {
@@ -66,13 +94,28 @@ QList<Release> GitHub::parseReleases(const QByteArray& json) {
 
 bool GitHub::getJson(const QString& path, QByteArray& body, FetchError* err) {
     const QString url = m_api + path;
-    const QString key = QString::fromLatin1(QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex());
-    const QString etagFile = m_cacheDir.isEmpty() ? QString() : m_cacheDir + "/" + key + ".etag";
-    const QString bodyFile = m_cacheDir.isEmpty() ? QString() : m_cacheDir + "/" + key + ".json";
+    const QString base = cacheBase(url);
+    const QString etagFile = base.isEmpty() ? QString() : base + ".etag";
+    const QString bodyFile = base.isEmpty() ? QString() : base + ".json";
     Headers h{{"Accept", "application/vnd.github+json"}, {"X-GitHub-Api-Version", "2022-11-28"}};
     QByteArray etag, cached;
     if (!etagFile.isEmpty() && readFile(etagFile, etag) && readFile(bodyFile, cached) && !etag.trimmed().isEmpty())
         h << qMakePair(QByteArrayLiteral("If-None-Match"), etag.trimmed());
+    auto limitMessage = [this] {
+        const QString when = m_reset.isValid() ? m_reset.toLocalTime().toString("HH:mm") : QString();
+        return when.isEmpty() ? QStringLiteral("GitHub's rate limit is reached; try again later")
+                              : QStringLiteral("GitHub's rate limit is reached; try again after %1").arg(when);
+    };
+    {
+        QMutexLocker l(&g_blockMutex);
+        const QDateTime until = g_blockedUntil.value(tokenKey(m_token));
+        if (until.isValid() && until > QDateTime::currentDateTimeUtc()) {
+            m_remaining = 0;
+            m_reset = until;
+            if (err) { err->rateLimited = true; err->message = limitMessage(); }
+            return false;
+        }
+    }
     const QByteArray auth = m_token.isEmpty() ? QByteArray() : "Bearer " + m_token.toUtf8();
     HttpResponse r = http::get(QUrl(url), h, auth, m_api + "/");
 
@@ -89,9 +132,14 @@ bool GitHub::getJson(const QString& path, QByteArray& body, FetchError* err) {
     if (r.status == 0) return fail(r.error);
     if ((r.status == 403 || r.status == 429) && (m_remaining == 0 || r.headers.contains("retry-after"))) {
         if (err) err->rateLimited = true;
-        const QString when = m_reset.isValid() ? m_reset.toLocalTime().toString("HH:mm") : QString();
-        return fail(when.isEmpty() ? QStringLiteral("GitHub's rate limit is reached; try again later")
-                                   : QStringLiteral("GitHub's rate limit is reached; try again after %1").arg(when));
+        QDateTime until = r.headers.contains("retry-after")
+                              ? QDateTime::currentDateTimeUtc().addSecs(qMax(1, r.headers.value("retry-after").toInt()))
+                              : m_reset;
+        if (until.isValid() && until > QDateTime::currentDateTimeUtc()) {
+            QMutexLocker l(&g_blockMutex);
+            g_blockedUntil.insert(tokenKey(m_token), until);
+        }
+        return fail(limitMessage());
     }
     if (r.status == 404) {
         if (err) err->notFound = true;
@@ -107,14 +155,132 @@ bool GitHub::getJson(const QString& path, QByteArray& body, FetchError* err) {
     return true;
 }
 
+namespace {
+QString releasesPath(const RepoRef& repo) { return "/repos/" + repo.slug() + "/releases?per_page=20"; }
+} // namespace
+
 bool GitHub::releases(const RepoRef& repo, QList<Release>& out, FetchError* err) {
     QByteArray body;
-    if (!getJson("/repos/" + repo.slug() + "/releases?per_page=20", body, err)) return false;
+    if (!getJson(releasesPath(repo), body, err)) return false;
     if (!QJsonDocument::fromJson(body).isArray()) {
         if (err) err->message = QStringLiteral("GitHub sent something unexpected");
         return false;
     }
     out = parseReleases(body);
+    return true;
+}
+
+bool GitHub::parseFeed(const QByteArray& xml, QList<FeedEntry>& out) {
+    // Entry ids look like tag:github.com,2008:Repository/<number>/<tag>; tags can hold '/'.
+    static const QRegularExpression idRe(QStringLiteral("^tag:github\\.com,2008:Repository/\\d+/(.+)$"));
+    QXmlStreamReader r(xml);
+    bool feed = false, inEntry = false;
+    FeedEntry cur;
+    while (!r.atEnd()) {
+        r.readNext();
+        if (r.isStartElement()) {
+            const auto n = r.name();
+            if (n == QLatin1String("feed")) feed = true;
+            else if (n == QLatin1String("entry")) { inEntry = true; cur = {}; }
+            else if (inEntry && n == QLatin1String("id")) {
+                const auto m = idRe.match(r.readElementText().trimmed());
+                if (!m.hasMatch()) return false;
+                cur.tag = m.captured(1);
+            } else if (inEntry && n == QLatin1String("updated")) cur.updated = r.readElementText().trimmed();
+        } else if (r.isEndElement() && r.name() == QLatin1String("entry")) {
+            if (cur.tag.isEmpty()) return false;
+            out << cur;
+            inEntry = false;
+        }
+    }
+    return feed && !r.hasError();
+}
+
+bool GitHub::releasesFeedFirst(const RepoRef& repo, QList<Release>& out, FetchError* err, bool* usedApi) {
+    if (usedApi) *usedApi = true;
+    const QString base = cacheBase(m_api + releasesPath(repo));
+    if (base.isEmpty()) return releases(repo, out, err);
+    // <base>.feed.json: what the feed said when the API was last asked (its ETag, every tag seen then, each entry's
+    // <updated>) and when that was. Written only after a good API answer, so a 304 never hides a tag the API missed.
+    const QString stateFile = base + ".feed.json";
+    QByteArray raw, cached;
+    readFile(stateFile, raw);
+    const QJsonObject st = QJsonDocument::fromJson(raw).object();
+    const bool haveCache = !st.isEmpty() && readFile(base + ".json", cached) && QJsonDocument::fromJson(cached).isArray();
+    const QByteArray oldEtag = st["etag"].toString().toUtf8();
+
+    // The feed is on github.com, not the API: never the token.
+    Headers h{{"Accept", "application/atom+xml"}};
+    if (haveCache && !oldEtag.isEmpty()) h << qMakePair(QByteArrayLiteral("If-None-Match"), oldEtag);
+    const HttpResponse f = http::get(QUrl(m_web + "/" + repo.slug() + "/releases.atom"), h, {}, {}, 15000);
+    QList<FeedEntry> entries;
+    const bool feedSame = f.status == 304 && haveCache && !oldEtag.isEmpty();
+    const bool feedOk = feedSame || (f.status == 200 && parseFeed(f.body, entries));
+
+    // feedSaysSame: nothing new or edited since the last API answer. fresh: that answer can be trusted for assets.
+    bool feedSaysSame = false, fresh = false;
+    QList<Release> rels;
+    if (haveCache && feedOk) {
+        rels = parseReleases(cached);
+        feedSaysSame = true;
+        if (!feedSame) {
+            QSet<QString> seen;
+            for (const auto& v : st["seen"].toArray()) seen.insert(v.toString());
+            const QJsonObject updated = st["updated"].toObject();
+            for (const auto& e : entries) {
+                if (!seen.contains(e.tag)) { feedSaysSame = false; break; }
+                if (updated.contains(e.tag) && updated[e.tag].toString() != e.updated) { feedSaysSame = false; break; }
+            }
+        }
+        const QDateTime apiAt = QDateTime::fromString(st["apiAt"].toString(), Qt::ISODate);
+        const QDateTime nowUtc = QDateTime::currentDateTimeUtc();
+        fresh = apiAt.isValid() && apiAt <= nowUtc.addSecs(300) && apiAt.secsTo(nowUtc) < 24 * 3600;
+        // A release that was new at the last API answer may still have been getting its downloads: ask again.
+        if (fresh && !rels.isEmpty() && rels.first().date.isValid()) {
+            const qint64 age = rels.first().date.secsTo(apiAt);
+            if (age < 3600 || (rels.first().assets.isEmpty() && age < 7 * 24 * 3600)) fresh = false;
+        }
+        if (feedSaysSame && fresh) {
+            // Same tags, same times: this feed means the same; keep its ETag so the next one can be a 304.
+            if (!feedSame && f.headers.contains("etag")) {
+                QJsonObject ns = st;
+                ns["etag"] = QString::fromUtf8(f.headers.value("etag"));
+                atomicWrite(stateFile, QJsonDocument(ns).toJson(QJsonDocument::Compact), 0600);
+            }
+            out = rels;
+            if (usedApi) *usedApi = false;
+            return true;
+        }
+    }
+
+    if (!releases(repo, out, err)) {
+        // Only the extra guards wanted the API, and it can't answer (rate limit, offline): the feed says nothing
+        // is new, so the cached answer stands. The state stays as it was, so the next check asks again.
+        if (feedSaysSame) {
+            out = rels;
+            if (usedApi) *usedApi = false;
+            if (err) *err = {};
+            return true;
+        }
+        return false;
+    }
+    QSet<QString> seen;
+    for (const auto& r : out) seen.insert(r.tag);
+    QJsonObject ns, updated;
+    if (feedSame) {
+        for (const auto& v : st["seen"].toArray()) seen.insert(v.toString());
+        updated = st["updated"].toObject();
+        ns["etag"] = st["etag"];
+    } else if (feedOk) {
+        for (const auto& e : entries) { seen.insert(e.tag); updated[e.tag] = e.updated; }
+        if (f.headers.contains("etag")) ns["etag"] = QString::fromUtf8(f.headers.value("etag"));
+    }   // feed failed: no ETag kept, the next check reads it in full
+    QJsonArray seenArr;
+    for (const auto& t : seen) seenArr.append(t);
+    ns["seen"] = seenArr;
+    ns["updated"] = updated;
+    ns["apiAt"] = QDateTime::currentDateTimeUtc().toString(Qt::ISODate);
+    atomicWrite(stateFile, QJsonDocument(ns).toJson(QJsonDocument::Compact), 0600);
     return true;
 }
 

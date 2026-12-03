@@ -18,7 +18,7 @@ class DiscoverModel : public QAbstractListModel {
     Q_PROPERTY(int count READ rowCount NOTIFY stateChanged)
 public:
     enum Role { NameRole = Qt::UserRole + 1, AuthorRole, DescriptionRole, SectionRole, InstallableRole, CheckedRole,
-                AddedRole, NewRole, HiddenRole, UrlRole, IdRole };
+                AddedRole, NewRole, HiddenRole, UrlRole, IdRole, ResolvingRole };
     explicit DiscoverModel(QObject* parent = nullptr);
 
     int rowCount(const QModelIndex& parent = {}) const override { return parent.isValid() ? 0 : int(m_rows.size()); }
@@ -32,7 +32,9 @@ public:
     int hiddenCount() const;
 
     Q_INVOKABLE void refresh(bool force = false);
-    Q_INVOKABLE QString add(int row, bool install);   // returns the app id
+    // Returns the app id. An entry not checked yet is looked up first (resolveUrl): it is added once that answers
+    // (track only when it has no Frame download) and "" comes back.
+    Q_INVOKABLE QString add(int row, bool install);
     Q_INVOKABLE void setHidden(int row, bool hidden);
 
 signals:
@@ -41,9 +43,11 @@ signals:
 private:
     void rebuild();
     void markAdded();
+    QString addChecked(const CatalogEntry& e, bool install);
+    void rowChanged(const QString& key);
     QList<CatalogEntry> m_all;
     QList<int> m_rows;       // indexes into m_all
-    QSet<QString> m_new, m_hidden, m_added;
+    QSet<QString> m_new, m_hidden, m_added, m_resolving;
     bool m_loading = false;
     bool m_showHidden = false;
     QString m_error;

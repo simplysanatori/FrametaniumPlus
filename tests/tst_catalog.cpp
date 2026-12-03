@@ -84,6 +84,21 @@ private slots:
         QVERIFY(by["fex"].checked);
         QVERIFY(!by["fex"].installable);
         QVERIFY(by["kartframe"].added);
+        // Added as track only, then the repo gets a Frame download: a check records it for Discover.
+        AppConfig fex;
+        fex.id = "fex";
+        fex.url = "https://github.com/FEX-Emu/FEX";
+        fex.options.trackOnly = true;
+        fex.options.kind = InstallKind::TrackOnly;
+        eng.store().putApp(fex);
+        srv.route("/repos/FEX-Emu/FEX/releases?per_page=20",
+                  QJsonDocument(QJsonArray{releaseJson(srv.base(), "v2", {{"fex-linux-arm64.tar.gz", "x"}})}).toJson());
+        QVERIFY(eng.check("fex", {}).ok);
+        r = eng.catalog(false);
+        for (const auto& e : *r.value) by.insert(e.config.id, e);
+        QVERIFY(by["fex"].checked);
+        QVERIFY(by["fex"].installable);
+        QVERIFY(by["fex"].added);
         qunsetenv("FTPLUS_AWESOME_URL");
     }
 

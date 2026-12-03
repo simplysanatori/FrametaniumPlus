@@ -1,9 +1,11 @@
 #include "core/engine.h"
+#include "core/fileutil.h"
 #include "core/http.h"
 #include "core/picker.h"
 #include "core/sources/github.h"
 #include "fakehttp.h"
 #include "testutil.h"
+#include <QCryptographicHash>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QRegularExpression>
@@ -13,6 +15,31 @@ using namespace ftp;
 static QList<Release> rel(const char* slug) {
     QString f = QString(slug).replace('/', "__") + ".releases.json";
     return GitHub::parseReleases(fixture("github/" + f));
+}
+
+// A hand-made releases.atom like github.com's: (tag, updated) per entry, newest first.
+static QByteArray feed(const QList<QPair<QString, QString>>& entries) {
+    QByteArray x = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<feed xmlns=\"http://www.w3.org/2005/Atom\" "
+                   "xmlns:media=\"http://search.yahoo.com/mrss/\" xml:lang=\"en-US\">\n"
+                   "  <id>tag:github.com,2008:https://github.com/o/r/releases</id>\n  <title>Release notes from r</title>\n";
+    for (const auto& e : entries)
+        x += "  <entry>\n    <id>tag:github.com,2008:Repository/42/" + e.first.toUtf8() + "</id>\n    <updated>" + e.second.toUtf8() +
+             "</updated>\n    <title>" + e.first.toUtf8() + "</title>\n    <content type=\"html\">&lt;p&gt;notes&lt;/p&gt;</content>\n  </entry>\n";
+    return x + "</feed>\n";
+}
+
+static int countPath(const FakeHttp& srv, const QByteArray& path) {
+    int n = 0;
+    for (const auto& r : srv.seen) n += r.path == path ? 1 : 0;
+    return n;
+}
+
+// The API answer for one release, published at `when`.
+static QByteArray oneRelease(const QString& tag, const QDateTime& when, bool withAsset = true) {
+    QJsonObject a{{"name", "x-" + tag + "-linux-arm64.tar.gz"}, {"browser_download_url", "https://github.com/o/r/x.tar.gz"}, {"size", 1}};
+    QJsonObject r{{"tag_name", tag}, {"name", tag}, {"draft", false}, {"prerelease", false},
+                  {"published_at", when.toString(Qt::ISODate)}, {"assets", withAsset ? QJsonArray{a} : QJsonArray{}}};
+    return QJsonDocument(QJsonArray{r}).toJson();
 }
 
 class TestGitHub : public QObject { Q_OBJECT
@@ -158,6 +185,236 @@ private slots:
         QCOMPARE(e.store().state("kartframe").installedVersion, QString("1.0.0"));
         QCOMPARE(e.store().state("savagewind").installPath, h.path() + "/Applications/SavageWind/Savage_Wind-aarch64.AppImage");
         QCOMPARE(qint64(e.store().extra("savagewind")["mtime"].toDouble()), qint64(1764500000500));
+    }
+
+    void parsesRecordedFeed() {
+        QList<FeedEntry> e;
+        QVERIFY(GitHub::parseFeed(fixture("github/simplysanatori__BaijiVR.releases.atom"), e));
+        QCOMPARE(e.size(), 10);
+        QCOMPARE(e[0].tag, QString("v0.9.2"));
+        QCOMPARE(e[0].updated, QString("2026-11-27T20:38:06Z"));
+        QCOMPARE(e[3].tag, QString("baiji-v0.2-alpha"));   // tags without a release are in the feed too
+        QList<FeedEntry> slash;
+        QVERIFY(GitHub::parseFeed(feed({{"app/v1.0", "2026-01-01T00:00:00Z"}}), slash));
+        QCOMPARE(slash.value(0).tag, QString("app/v1.0"));
+        QList<FeedEntry> none;
+        QVERIFY(!GitHub::parseFeed("<html>sign in</html>", none));
+        QVERIFY(!GitHub::parseFeed("{\"message\":\"x\"}", none));
+    }
+
+    void feedFirst() {
+        TempHome h;
+        FakeHttp srv;
+        const QByteArray api = "/repos/simplysanatori/BaijiVR/releases?per_page=20";
+        const QByteArray atom = "/simplysanatori/BaijiVR/releases.atom";
+        srv.route(api, fixture("github/simplysanatori__BaijiVR.releases.json"), "\"e1\"");
+        srv.route(atom, fixture("github/simplysanatori__BaijiVR.releases.atom"), "W/\"f1\"");
+        GitHub gh("tok", h.path() + "/cache", srv.base(), srv.base());
+        const RepoRef repo{"simplysanatori", "BaijiVR"};
+        QList<Release> out;
+        FetchError err;
+        bool usedApi = false;
+
+        // Nothing cached: the feed, then the API.
+        QVERIFY2(gh.releasesFeedFirst(repo, out, &err, &usedApi), qPrintable(err.message));
+        QVERIFY(usedApi);
+        QCOMPARE(out.size(), 3);
+        QCOMPARE(countPath(srv, api), 1);
+        QCOMPARE(countPath(srv, atom), 1);
+        for (const auto& r : srv.seen)
+            if (r.path == atom) QVERIFY(!r.headers.contains("authorization"));   // the token is for the API only
+
+        // Feed unchanged (304): no API call, the cached releases.
+        out.clear();
+        QVERIFY(gh.releasesFeedFirst(repo, out, &err, &usedApi));
+        QVERIFY(!usedApi);
+        QCOMPARE(out.size(), 3);
+        QCOMPARE(out[0].tag, QString("v0.9.2"));
+        QCOMPARE(srv.seen.last().path, atom);
+        QCOMPARE(srv.seen.last().headers.value("if-none-match"), QByteArray("W/\"f1\""));
+        QVERIFY(!srv.seen.last().headers.contains("authorization"));
+        QCOMPARE(countPath(srv, api), 1);
+
+        // The feed changed but has no new tag and no edited entry (the plain tags too): still no API call.
+        QByteArray same = fixture("github/simplysanatori__BaijiVR.releases.atom");
+        same.replace("Release notes trimmed", "Notes trimmed");
+        srv.route(atom, same, "W/\"f2\"");
+        QVERIFY(gh.releasesFeedFirst(repo, out, &err, &usedApi));
+        QVERIFY(!usedApi);
+        QCOMPARE(countPath(srv, api), 1);
+        QVERIFY(gh.releasesFeedFirst(repo, out, &err, &usedApi));   // and its ETag was kept
+        QCOMPARE(srv.seen.last().headers.value("if-none-match"), QByteArray("W/\"f2\""));
+        QVERIFY(!usedApi);
+
+        // A new tag: the API (a conditional request).
+        QByteArray newer = same;   // one entry on top
+        newer.insert(newer.indexOf("<entry>"), "<entry>\n    <id>tag:github.com,2008:Repository/1469455025/v0.9.3</id>\n"
+                                               "    <updated>2026-12-01T10:00:00Z</updated>\n  </entry>\n  ");
+        srv.route(atom, newer, "W/\"f3\"");
+        QVERIFY(gh.releasesFeedFirst(repo, out, &err, &usedApi));
+        QVERIFY(usedApi);
+        QCOMPARE(countPath(srv, api), 2);
+        QCOMPARE(srv.seen.last().path, api);
+        QCOMPARE(srv.seen.last().headers.value("if-none-match"), QByteArray("\"e1\""));
+        // ... and the next 304 on the feed needs nothing more (v0.9.3 is now seen, even though the API lacks it).
+        QVERIFY(gh.releasesFeedFirst(repo, out, &err, &usedApi));
+        QVERIFY(!usedApi);
+        QCOMPARE(countPath(srv, api), 2);
+
+        // A new tag while the API is rate limited: it fails, and the next check asks the API again
+        // (the feed's new ETag was not kept, so no 304 hides the tag).
+        QByteArray newest = newer;
+        newest.replace("Repository/1469455025/v0.9.3</id>", "Repository/1469455025/v0.9.4</id>");
+        srv.route(atom, newest, "W/\"f4\"");
+        FakeRoute limited;
+        limited.status = 403;
+        limited.body = "{\"message\":\"API rate limit exceeded\"}";
+        limited.headers = {{"X-RateLimit-Remaining", "0"}, {"X-RateLimit-Reset", "1764800000"}};
+        srv.route(api, limited);
+        FetchError lim;
+        QVERIFY(!gh.releasesFeedFirst(repo, out, &lim, &usedApi));
+        QVERIFY(lim.rateLimited);
+        QCOMPARE(countPath(srv, api), 3);
+        srv.route(api, fixture("github/simplysanatori__BaijiVR.releases.json"), "\"e1\"");
+        QVERIFY(gh.releasesFeedFirst(repo, out, &err, &usedApi));
+        QVERIFY(usedApi);
+        QCOMPARE(countPath(srv, api), 4);
+        QCOMPARE(srv.seen.value(srv.seen.size() - 2).headers.value("if-none-match"), QByteArray("W/\"f3\""));
+
+        // An edited entry (same tag, new <updated>, e.g. a prerelease made a full release): the API.
+        QByteArray edited = newest;
+        edited.replace("2026-11-27T20:38:06Z", "2026-12-02T08:00:00Z");
+        srv.route(atom, edited, "W/\"f5\"");
+        QVERIFY(gh.releasesFeedFirst(repo, out, &err, &usedApi));
+        QVERIFY(usedApi);
+        QCOMPARE(countPath(srv, api), 5);
+
+        // The feed failing (not there, an error page) falls back to the API as before.
+        srv.routes.remove(atom);
+        QVERIFY(gh.releasesFeedFirst(repo, out, &err, &usedApi));
+        QVERIFY(usedApi);
+        QCOMPARE(countPath(srv, api), 6);
+        srv.route(atom, "<html>error</html>", "W/\"f6\"");
+        QVERIFY(gh.releasesFeedFirst(repo, out, &err, &usedApi));
+        QVERIFY(usedApi);
+        QCOMPARE(countPath(srv, api), 7);
+        QCOMPARE(out.size(), 3);
+
+        // No cache dir: always the API.
+        GitHub nocache("", {}, srv.base(), srv.base());
+        QVERIFY(nocache.releasesFeedFirst(repo, out, &err, &usedApi));
+        QVERIFY(usedApi);
+    }
+
+    void feedFirstWaitsForANewRelease() {
+        // A release published minutes before the API answer may still be getting its downloads: the API again.
+        TempHome h;
+        FakeHttp srv;
+        const QByteArray api = "/repos/o/r/releases?per_page=20", atom = "/o/r/releases.atom";
+        srv.route(atom, feed({{"v1", "2026-12-01T10:00:00Z"}}), "W/\"a\"");
+        srv.route(api, oneRelease("v1", QDateTime::currentDateTimeUtc().addSecs(-60)), "\"r1\"");
+        GitHub gh("", h.path() + "/cache", srv.base(), srv.base());
+        QList<Release> out;
+        bool usedApi = false;
+        QVERIFY(gh.releasesFeedFirst({"o", "r"}, out, nullptr, &usedApi));
+        QVERIFY(gh.releasesFeedFirst({"o", "r"}, out, nullptr, &usedApi));
+        QVERIFY(usedApi);
+        QCOMPARE(countPath(srv, api), 2);
+        // Settled (published a day before): the feed is enough.
+        srv.route(api, oneRelease("v1", QDateTime::currentDateTimeUtc().addDays(-1)), "\"r2\"");
+        QVERIFY(gh.releasesFeedFirst({"o", "r"}, out, nullptr, &usedApi));
+        QVERIFY(usedApi);
+        QVERIFY(gh.releasesFeedFirst({"o", "r"}, out, nullptr, &usedApi));
+        QVERIFY(!usedApi);
+        QCOMPARE(countPath(srv, api), 3);
+        // A recent release with no downloads yet: asked again.
+        srv.route(api, oneRelease("v1", QDateTime::currentDateTimeUtc().addDays(-2), false), "\"r3\"");
+        srv.route(atom, feed({{"v1", "2026-12-01T11:00:00Z"}}), "W/\"b\"");   // edited: the API once
+        QVERIFY(gh.releasesFeedFirst({"o", "r"}, out, nullptr, &usedApi));
+        QVERIFY(usedApi);
+        QVERIFY(gh.releasesFeedFirst({"o", "r"}, out, nullptr, &usedApi));
+        QVERIFY(usedApi);
+        QCOMPARE(countPath(srv, api), 5);
+    }
+
+    void checkReadsTheFeedFirst() {
+        // Engine::check end to end: the second check of an unchanged repo makes no API call; installs still do.
+        TempHome h;
+        FakeHttp srv;
+        qputenv("FTPLUS_GITHUB_API", srv.base().toUtf8());
+        qputenv("FTPLUS_GITHUB_WEB", srv.base().toUtf8());
+        const QByteArray api = "/repos/simplysanatori/BaijiVR/releases?per_page=20";
+        srv.route(api, fixture("github/simplysanatori__BaijiVR.releases.json"), "\"e1\"");
+        srv.route("/simplysanatori/BaijiVR/releases.atom", fixture("github/simplysanatori__BaijiVR.releases.atom"), "W/\"f1\"");
+        Engine e(Paths::fromEnvironment());
+        AppConfig c;
+        c.id = "baiji";
+        c.name = "Baiji VR";
+        c.url = "https://github.com/simplysanatori/BaijiVR";
+        e.store().putApp(c);
+        QVERIFY(e.check("baiji", {}).ok);
+        QCOMPARE(e.store().state("baiji").latestVersion, QString("0.9.2"));
+        QVERIFY(e.check("baiji", {}).ok);
+        QVERIFY(e.check("baiji", {}).ok);
+        QCOMPARE(countPath(srv, api), 1);
+        QVERIFY(e.releases("baiji").ok());   // the app page's list too
+        QCOMPARE(countPath(srv, api), 1);
+        qputenv("FTPLUS_GITHUB_API", "http://127.0.0.1:1");
+        qputenv("FTPLUS_GITHUB_WEB", "http://127.0.0.1:1");
+    }
+
+    void rateLimitLeavesTheFeed() {
+        // App A has a new tag and the API is out of requests; app B has nothing new: B still checks fine from the
+        // feed, also when only the 24 h guard wanted the API, and no API request goes out after the limit.
+        TempHome h;
+        FakeHttp srv;
+        qputenv("FTPLUS_GITHUB_API", srv.base().toUtf8());
+        qputenv("FTPLUS_GITHUB_WEB", srv.base().toUtf8());
+        const QDateTime old = QDateTime::currentDateTimeUtc().addDays(-3);
+        const QByteArray apiA = "/repos/o/a/releases?per_page=20", apiB = "/repos/o/b/releases?per_page=20";
+        srv.route(apiA, oneRelease("v1", old), "\"a1\"");
+        srv.route(apiB, oneRelease("v1", old), "\"b1\"");
+        srv.route("/o/a/releases.atom", feed({{"v1", "2026-11-01T00:00:00Z"}}), "W/\"fa1\"");
+        srv.route("/o/b/releases.atom", feed({{"v1", "2026-11-01T00:00:00Z"}}), "W/\"fb1\"");
+        Engine e(Paths::fromEnvironment());
+        for (const char* id : {"a", "b"}) {
+            AppConfig c;
+            c.id = id;
+            c.url = QStringLiteral("https://github.com/o/") + id;
+            e.store().putApp(c);
+            QVERIFY(e.check(id, {}).ok);
+        }
+        srv.route("/o/a/releases.atom", feed({{"v2", "2026-12-03T00:00:00Z"}, {"v1", "2026-11-01T00:00:00Z"}}), "W/\"fa2\"");
+        FakeRoute limited;
+        limited.status = 403;
+        limited.body = "{\"message\":\"API rate limit exceeded\"}";
+        limited.headers = {{"X-RateLimit-Remaining", "0"},
+                           {"X-RateLimit-Reset", QByteArray::number(QDateTime::currentSecsSinceEpoch() + 3600)}};
+        srv.route(apiA, limited);
+        const Outcome oa = e.check("a", {});
+        QVERIFY(!oa.ok);
+        QVERIFY(oa.rateLimited);
+        QCOMPARE(countPath(srv, apiA), 2);
+        const Outcome ob = e.check("b", {});
+        QVERIFY2(ob.ok, qPrintable(ob.message));
+        QCOMPARE(countPath(srv, apiB), 1);
+        // B's API answer is now 2 days old (the 24 h guard wants the API), but the API is blocked until the reset:
+        // the cached answer stands and no request is sent.
+        const QString base = e.paths().httpCacheDir() + "/" +
+            QString::fromLatin1(QCryptographicHash::hash((srv.base() + apiB).toUtf8(), QCryptographicHash::Sha1).toHex());
+        QByteArray raw;
+        QVERIFY(readFile(base + ".feed.json", raw));
+        QJsonObject st = QJsonDocument::fromJson(raw).object();
+        st["apiAt"] = QDateTime::currentDateTimeUtc().addDays(-2).toString(Qt::ISODate);
+        QVERIFY(atomicWrite(base + ".feed.json", QJsonDocument(st).toJson()));
+        const int before = srv.seen.size();
+        QVERIFY(e.check("b", {}).ok);
+        QVERIFY(e.check("a", {}).rateLimited);   // A again: blocked without a request
+        for (int i = before; i < srv.seen.size(); ++i) QVERIFY2(!srv.seen[i].path.startsWith("/repos/"), srv.seen[i].path.constData());
+        QCOMPARE(e.store().state("b").latestVersion, QString("1"));
+        GitHub::clearRateLimitBlocks();
+        qputenv("FTPLUS_GITHUB_API", "http://127.0.0.1:1");
+        qputenv("FTPLUS_GITHUB_WEB", "http://127.0.0.1:1");
     }
 
     void etagTokenAndRateLimit() {

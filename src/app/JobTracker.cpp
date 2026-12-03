@@ -2,6 +2,10 @@
 
 namespace ftp {
 
+namespace {
+bool isSkip(bool ok, const QString& msg) { return ok && msg.startsWith(QLatin1String("skipped: ")); }
+} // namespace
+
 JobTracker::JobTracker(ICore* core, QObject* parent) : QObject(parent), m_core(core) {
     connect(core, &ICore::jobProgress, this, &JobTracker::onProgress);
     connect(core, &ICore::appFinished, this, &JobTracker::onAppFinished);
@@ -73,20 +77,21 @@ void JobTracker::onProgress(JobId job, const QString& appId, const QString& step
     if (job == m_checkJob) {
         // checkAll reports per app; overall = apps done + this app's share.
         const int n = qMax(1, int(m_core->apps().size()));
-        const int done = it != m_jobs.end() ? it->appsDone + it->appsFailed : 0;
+        const int done = it != m_jobs.end() ? it->finished() : 0;
         m_checkPercent = appId.isEmpty() ? percent : qMin(100, (done * 100 + percent) / n);
         emit globalChanged();
     } else if (job == m_updateAllJob) {
+        // The fresh check is the job's own 0-10 (no appId); then each install's 0-100 share of the other 90.
         const int n = qMax(1, m_updateAllTotal);
-        const int done = it != m_jobs.end() ? it->appsDone + it->appsFailed : 0;
-        m_updateAllPercent = appId.isEmpty() ? percent : qMin(100, (done * 100 + percent) / n);
+        const int done = it != m_jobs.end() ? it->finished() : 0;
+        m_updateAllPercent = appId.isEmpty() ? percent : qMin(100, 10 + (done * 100 + percent) * 90 / (100 * n));
         emit globalChanged();
     }
 }
 
 void JobTracker::onAppFinished(JobId job, const QString& appId, bool ok, const QString& msg) {
     auto it = m_jobs.find(job);
-    if (it != m_jobs.end()) (ok ? it->appsDone : it->appsFailed)++;
+    if (it != m_jobs.end()) (isSkip(ok, msg) ? it->appsSkipped : ok ? it->appsDone : it->appsFailed)++;
     if (m_progress.value(appId).job == job) {
         m_progress.remove(appId);
         emit appProgressChanged(appId);
@@ -115,7 +120,10 @@ void JobTracker::onJobFinished(JobId job, bool ok, const QString& msg) {
         m_updateAllJob = 0;
         emit globalChanged();
         if (info.appsFailed) emit message(tr("Updated %1, %2 failed").arg(info.appsDone).arg(info.appsFailed), true);
+        else if (info.appsSkipped) emit message(tr("Updated %1, skipped %2").arg(info.appsDone).arg(info.appsSkipped), false);
         else emit message(info.appsDone == 1 ? tr("Updated 1 app") : tr("Updated %1 apps").arg(info.appsDone), false);
+    } else if (isSkip(ok, msg)) {
+        // The user said no (or there was nothing to do): no message.
     } else if (!ok && !cancelled) {
         const QString name = info.appId.isEmpty() ? QString() : nameOf(info.appId);
         emit message(name.isEmpty() ? msg : QString("%1: %2").arg(name, msg), true);
@@ -129,7 +137,7 @@ void JobTracker::onJobFinished(JobId job, bool ok, const QString& msg) {
 }
 
 void JobTracker::onNeedsConfirm(JobId job, ConfirmKind kind, const QVariantMap& details) {
-    QString appId = m_jobs.value(job).currentApp;
+    const QString appId = details.value("appId", m_jobs.value(job).currentApp).toString();
     m_asks << Ask{job, kind, details, appId};
     emit confirmChanged();
 }
@@ -140,8 +148,8 @@ QVariantMap JobTracker::pendingConfirm() const {
     QVariantMap m = a.details;
     m["job"] = jobIdString(a.job);
     m["kind"] = confirmKindToString(a.kind);
-    m["appId"] = a.appId;
-    m["appName"] = a.details.value("name", nameOf(a.appId));
+    m["appId"] = a.details.value("appId", a.appId).toString();
+    m["appName"] = a.details.value("name", nameOf(m["appId"].toString()));
     // Make sure "choices" is a plain string list for QML.
     if (m.contains("choices")) m["choices"] = m["choices"].toStringList();
     return m;

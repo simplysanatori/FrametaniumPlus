@@ -75,6 +75,14 @@ struct AppState {
     QString lastError;             // empty = fine; shown as an error marker
 };
 
+// resolveUrl's answer: the config to add plus what the Add App preview shows.
+struct ResolvedApp {
+    AppConfig config;              // ready to add (track only when nothing fits the Frame)
+    QString latestVersion;         // newest release that counts (normalized, like AppState::latestVersion)
+    QString assetName;             // the download that would be picked; empty = none, or several to choose from
+    bool installable = false;      // has an arm64 Linux download
+};
+
 struct ArtCandidate { ArtKind kind = ArtKind::Portrait; QString id; QString thumbUrl; QString url; QString mime; QString author; };
 
 struct CatalogEntry {
@@ -111,6 +119,7 @@ template <typename T> struct Result {
 } // namespace ftp
 
 Q_DECLARE_METATYPE(ftp::AppConfig)
+Q_DECLARE_METATYPE(ftp::ResolvedApp)
 Q_DECLARE_METATYPE(ftp::AppState)
 Q_DECLARE_METATYPE(ftp::Release)
 Q_DECLARE_METATYPE(ftp::CatalogEntry)

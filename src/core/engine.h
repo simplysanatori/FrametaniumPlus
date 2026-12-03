@@ -19,7 +19,11 @@ struct JobContext {
     std::function<void(int remaining, const QDateTime& reset)> rateLimit;
 
     void step(const QString& id, const QString& s, int pc) const { if (progress) progress(id, s, qBound(0, pc, 100)); }
-    QString ask(ConfirmKind k, const QVariantMap& d) const { return confirm ? confirm(k, d) : QStringLiteral("no"); }
+    // details get the appId (the UI needs it inside multi-app jobs).
+    QString ask(const QString& appId, ConfirmKind k, QVariantMap d) const {
+        d.insert(QStringLiteral("appId"), appId);
+        return confirm ? confirm(k, d) : QStringLiteral("no");
+    }
     bool stop() const { return cancelled && cancelled(); }
 };
 
@@ -28,8 +32,13 @@ struct Outcome {
     QString message;
     bool rateLimited = false;
     bool cancelled = false;
+    bool skipped = false;      // the user said no to a question, or nothing to do: not an error (api.h "skipped: ")
     static Outcome good(const QString& m = {}) { return {true, m}; }
     static Outcome bad(const QString& m) { return {false, m}; }
+    static Outcome skip(const QString& m) { Outcome o{false, m}; o.skipped = true; return o; }
+    // What the signals carry: skipped counts as ok, with "skipped: " in front of the message.
+    bool reportOk() const { return ok || skipped; }
+    QString reportMessage() const { return skipped ? QStringLiteral("skipped: ") + message : message; }
 };
 
 class Engine {
@@ -43,7 +52,7 @@ public:
     SteamLibrary* steam() const { return m_steam; }
 
     // ---- queries ----
-    Result<AppConfig> resolve(const QString& url, const AppOptions& options);
+    Result<ResolvedApp> resolve(const QString& url, const AppOptions& options);
     Result<QList<Release>> releases(const QString& id);
     Result<QList<AppConfig>> searchGithub(const QString& query);
     Result<QList<CatalogEntry>> catalog(bool refresh);
