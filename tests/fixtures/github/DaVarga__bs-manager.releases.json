@@ -1,0 +1,434 @@
+[
+  {
+    "tag_name": "v1.6.0-frame.10",
+    "name": "BSManager v1.6.0-frame.10 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-30T17:40:49Z",
+    "published_at": "2026-11-30T17:45:40Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.10",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- BSIPA installs on ARM64 Proton (IPA runs as x86)\n- **ARM64 tab** for Beat Saber 1.40.9 through 1.44.1: installs the native ARM64 build\n  from [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nInstall or update (menu entry, BeatSaver OneClick links):\n```sh\ncurl -fsSL https://github.com/DaVarga/bs-manager/releases/latest/d",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.10-arm64.AppImage",
+        "size": 125226338,
+        "digest": "sha256:b45186f316bbed30d778cf2a26b43dbe142d764ed014801fb2d1b3dd96a3e559",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-11-30T17:45:39Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.10/BSManager-1.6.0-frame.10-arm64.AppImage"
+      },
+      {
+        "name": "install.sh",
+        "size": 5043,
+        "digest": "sha256:591e664373646ec5933191e3c846652b38d69d85af833edfafc934fdb91170d4",
+        "content_type": "application/x-shellscript",
+        "updated_at": "2026-11-30T17:45:32Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.10/install.sh"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 409,
+        "digest": "sha256:2f767fb4ff018f9ecb5e7ac2af957d7335105df6ecc7737babe42385718656da",
+        "content_type": "application/yaml",
+        "updated_at": "2026-11-30T17:45:32Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.10/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 183,
+        "digest": "sha256:17853920ef8a2392f49c42b250055eb14f7653bc5b807dd7f1e30bbf83acdeb2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T17:45:32Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.10/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.6.0-frame.9",
+    "name": "BSManager v1.6.0-frame.9 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-15T00:07:10Z",
+    "published_at": "2026-11-15T00:15:03Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.9",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- BSIPA installs on ARM64 Proton (IPA runs as x86)\n- **ARM64 tab** for Beat Saber 1.40.9 through 1.44.1: installs the native ARM64 build\n  from [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nInstall or update (menu entry, BeatSaver OneClick links):\n```sh\ncurl -fsSL https://github.com/DaVarga/bs-manager/releases/latest/d",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.9-arm64.AppImage",
+        "size": 125226328,
+        "digest": "sha256:dce7ad728d12cf376354c50eb67c1cf79b75cedfb32da41d4ccba5c533628635",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-11-15T00:15:02Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.9/BSManager-1.6.0-frame.9-arm64.AppImage"
+      },
+      {
+        "name": "install.sh",
+        "size": 5043,
+        "digest": "sha256:591e664373646ec5933191e3c846652b38d69d85af833edfafc934fdb91170d4",
+        "content_type": "application/x-shellscript",
+        "updated_at": "2026-11-15T00:15:00Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.9/install.sh"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 406,
+        "digest": "sha256:0eae860964019e12cd882bd59ed1314d94382e76acd2ebd2058b94c07066056b",
+        "content_type": "application/yaml",
+        "updated_at": "2026-11-15T00:15:00Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.9/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 182,
+        "digest": "sha256:2e2bc64477f84682adb37c4afccd24bc0d30313718514965733451bbec0c9a2d",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-15T00:15:00Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.9/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.6.0-frame.8",
+    "name": "BSManager v1.6.0-frame.8 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-20T17:25:55Z",
+    "published_at": "2026-10-20T18:35:02Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.8",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- BSIPA installs on ARM64 Proton (IPA runs as x86)\n- **ARM64 tab** for Beat Saber 1.40.9 through 1.44.1: installs the native ARM64 build\n  from [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nInstall or update (menu entry, BeatSaver OneClick links):\n```sh\ncurl -fsSL https://github.com/DaVarga/bs-manager/releases/latest/d",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.8-arm64.AppImage",
+        "size": 135177401,
+        "digest": "sha256:724bf8045286f97b87f2211507865efbe7471931dc5e75bbaaafdfd776226595",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-10-20T18:35:02Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.8/BSManager-1.6.0-frame.8-arm64.AppImage"
+      },
+      {
+        "name": "install.sh",
+        "size": 5043,
+        "digest": "sha256:591e664373646ec5933191e3c846652b38d69d85af833edfafc934fdb91170d4",
+        "content_type": "application/x-shellscript",
+        "updated_at": "2026-10-20T18:34:53Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.8/install.sh"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 406,
+        "digest": "sha256:5e37faa3f9150e6684a5337c767bf29fcf1b5b8dde0a1296270fc64c8535ab47",
+        "content_type": "application/yaml",
+        "updated_at": "2026-10-20T18:34:53Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.8/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 182,
+        "digest": "sha256:63267b7faed2a1c9387fe0e48c835302507a534f175134768a71ded2a26944ed",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-20T18:34:53Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.8/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.6.0-frame.7",
+    "name": "BSManager v1.6.0-frame.7 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-10T12:09:34Z",
+    "published_at": "2026-10-10T12:24:14Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.7",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- ARM64 Proton support (IPA as x86, ARM64 Steam client, launch tracking)\n- **ARM64 tab** for Beat Saber 1.44.1: installs the native ARM64 build from\n  [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nInstall or update (menu entry, BeatSaver OneClick links):\n```sh\ncurl -fsSL https://github.com/DaVarga/bs-manager/releases/l",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.7-arm64.AppImage",
+        "size": 135218017,
+        "digest": "sha256:e70ff00d6c4ae3897a83c9e51d0a0cd55c713146bbfd3b49afe6ca3ced8c11fd",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-10-10T12:24:13Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.7/BSManager-1.6.0-frame.7-arm64.AppImage"
+      },
+      {
+        "name": "install.sh",
+        "size": 5043,
+        "digest": "sha256:591e664373646ec5933191e3c846652b38d69d85af833edfafc934fdb91170d4",
+        "content_type": "application/x-shellscript",
+        "updated_at": "2026-10-10T12:24:08Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.7/install.sh"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 406,
+        "digest": "sha256:d9e6972c1ec0760881c08eeb2c30f0694e146253457f430381dc61243b087c51",
+        "content_type": "application/yaml",
+        "updated_at": "2026-10-10T12:24:08Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.7/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 182,
+        "digest": "sha256:762b1a6fd090181481433404333f856c9e082f52b97a71484d1c236cbd668f5a",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-10T12:24:08Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.7/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.6.0-frame.6",
+    "name": "BSManager v1.6.0-frame.6 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-04T16:44:10Z",
+    "published_at": "2026-10-04T17:21:20Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.6",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- ARM64 Proton support (IPA as x86, ARM64 Steam client, launch tracking)\n- **ARM64 tab** for Beat Saber 1.44.1: installs the native ARM64 build from\n  [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nInstall or update (menu entry, BeatSaver OneClick links):\n```sh\ncurl -fsSL https://github.com/DaVarga/bs-manager/releases/l",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.6-arm64.AppImage",
+        "size": 135218278,
+        "digest": "sha256:ea4d53b8dedeebd44ec4feae3a96daf396ed8025c5997b7513225ece3d23c425",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-10-04T17:21:20Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.6/BSManager-1.6.0-frame.6-arm64.AppImage"
+      },
+      {
+        "name": "install.sh",
+        "size": 5043,
+        "digest": "sha256:591e664373646ec5933191e3c846652b38d69d85af833edfafc934fdb91170d4",
+        "content_type": "application/x-shellscript",
+        "updated_at": "2026-10-04T17:21:16Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.6/install.sh"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 406,
+        "digest": "sha256:d28e712763570acec160ca08be38c47967d1079e63ff0307b223b373eb9e28b4",
+        "content_type": "application/yaml",
+        "updated_at": "2026-10-04T17:21:16Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.6/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 182,
+        "digest": "sha256:2140ae51eaf64b3571ba0e9e214f8050846efc8e85a97f21c1006579f281ebc2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-04T17:21:16Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.6/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.6.0-frame.5",
+    "name": "BSManager v1.6.0-frame.5 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-09-29T23:09:34Z",
+    "published_at": "2026-09-30T00:06:18Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.5",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- ARM64 Proton support (IPA as x86, ARM64 Steam client, launch tracking)\n- **ARM64 tab** for Beat Saber 1.44.1: installs the native ARM64 build from\n  [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nInstall or update (menu entry, BeatSaver OneClick links):\n```sh\ncurl -fsSL https://github.com/DaVarga/bs-manager/releases/l",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.5-arm64.AppImage",
+        "size": 135152552,
+        "digest": "sha256:c706f0abf8234c39e81c098e3acfa697bdf301dcf98bc7c0593ff88bcd6dead3",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-09-30T00:06:18Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.5/BSManager-1.6.0-frame.5-arm64.AppImage"
+      },
+      {
+        "name": "install.sh",
+        "size": 5043,
+        "digest": "sha256:591e664373646ec5933191e3c846652b38d69d85af833edfafc934fdb91170d4",
+        "content_type": "application/x-shellscript",
+        "updated_at": "2026-09-30T00:06:13Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.5/install.sh"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 406,
+        "digest": "sha256:48f9c3194babe112ac8a26d087ca8632ca6961d308408861cfe2fa0accb5b691",
+        "content_type": "application/yaml",
+        "updated_at": "2026-09-30T00:06:13Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.5/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 182,
+        "digest": "sha256:818f22958cc1809ffc7b4429b2a2ef824ad8fec59ed9c0a5d0e81b22f8249411",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-09-30T00:06:13Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.5/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.6.0-frame.4",
+    "name": "BSManager v1.6.0-frame.4 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-09-29T22:16:54Z",
+    "published_at": "2026-09-29T22:21:29Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.4",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- ARM64 Proton support (IPA as x86, ARM64 Steam client, launch tracking)\n- **ARM64 tab** for Beat Saber 1.44.1: installs the native ARM64 build from\n  [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nInstall or update (menu entry, BeatSaver OneClick links):\n```sh\ncurl -fsSL https://github.com/DaVarga/bs-manager/releases/l",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.4-arm64.AppImage",
+        "size": 135152833,
+        "digest": "sha256:2ad9f39f07f5e6baf7e9463ab21e01ea4c0d1be434dbae4931cbea911b0a8fad",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-09-29T22:21:28Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.4/BSManager-1.6.0-frame.4-arm64.AppImage"
+      },
+      {
+        "name": "install.sh",
+        "size": 5043,
+        "digest": "sha256:591e664373646ec5933191e3c846652b38d69d85af833edfafc934fdb91170d4",
+        "content_type": "application/x-shellscript",
+        "updated_at": "2026-09-29T22:21:25Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.4/install.sh"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 406,
+        "digest": "sha256:0ff1d2cac82e943eb9b6cdfb013d43d51ca8cfd59caf12740d12689042908cec",
+        "content_type": "application/yaml",
+        "updated_at": "2026-09-29T22:21:25Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.4/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 182,
+        "digest": "sha256:88f399b894fe2ebbd7d7fda6de0fabad7bfb9a06c297188ec802a3a1f4bbeb0a",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-09-29T22:21:25Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.4/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.6.0-frame.3",
+    "name": "BSManager v1.6.0-frame.3 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-09-27T20:20:53Z",
+    "published_at": "2026-09-27T20:52:03Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.3",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- ARM64 Proton support (IPA as x86, ARM64 Steam client, launch tracking)\n- **ARM64 tab** for Beat Saber 1.44.1: installs the native ARM64 build from\n  [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nInstall or update (menu entry, BeatSaver OneClick links):\n```sh\ncurl -fsSL https://github.com/DaVarga/bs-manager/releases/l",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.3-arm64.AppImage",
+        "size": 135148728,
+        "digest": "sha256:0e2389e8ed0939fa531296b3c44d90dc271af908fa608880b4727ad48c67668c",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-09-27T20:52:02Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.3/BSManager-1.6.0-frame.3-arm64.AppImage"
+      },
+      {
+        "name": "install.sh",
+        "size": 5043,
+        "digest": "sha256:591e664373646ec5933191e3c846652b38d69d85af833edfafc934fdb91170d4",
+        "content_type": "application/x-shellscript",
+        "updated_at": "2026-09-27T20:51:59Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.3/install.sh"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 406,
+        "digest": "sha256:87c966ab3f144183e22fe4c87968da812256e8a264601f471071c9b9ec416fb3",
+        "content_type": "application/yaml",
+        "updated_at": "2026-09-27T20:51:59Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.3/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 182,
+        "digest": "sha256:6c2062e6631ff67279ed5d68e0f89d9e535a9a68e41e49e21803a23e4e138bc4",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-09-27T20:51:59Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.3/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.6.0-frame.2",
+    "name": "BSManager v1.6.0-frame.2 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-09-26T21:17:03Z",
+    "published_at": "2026-09-26T21:29:29Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.2",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- ARM64 Proton support (IPA as x86, ARM64 Steam client, launch tracking)\n- **ARM64 tab** for Beat Saber 1.44.1: installs the native ARM64 build from\n  [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nInstall or update (menu entry, BeatSaver OneClick links):\n```sh\ncurl -fsSL https://github.com/DaVarga/bs-manager/releases/l",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.2-arm64.AppImage",
+        "size": 135148759,
+        "digest": "sha256:b27c8b699ec0b870322dc0622091acff65f9f771e9ff77398c4dbf4bc15fbb14",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-09-26T21:29:29Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.2/BSManager-1.6.0-frame.2-arm64.AppImage"
+      },
+      {
+        "name": "install.sh",
+        "size": 5043,
+        "digest": "sha256:591e664373646ec5933191e3c846652b38d69d85af833edfafc934fdb91170d4",
+        "content_type": "application/x-shellscript",
+        "updated_at": "2026-09-26T21:29:25Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.2/install.sh"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 406,
+        "digest": "sha256:bef866d3eef43457e6e123aa03e9875881103660ef2d295aff504330381bd74b",
+        "content_type": "application/yaml",
+        "updated_at": "2026-09-26T21:29:25Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.2/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 182,
+        "digest": "sha256:fea90478b3339c0f8e33f0d6feae5473b70d503842b98b142500090e5a82aeea",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-09-26T21:29:25Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.2/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.6.0-frame.1",
+    "name": "BSManager v1.6.0-frame.1 (ARM64 / Steam Frame)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-09-26T17:27:09Z",
+    "published_at": "2026-09-26T20:22:10Z",
+    "html_url": "https://github.com/DaVarga/bs-manager/releases/tag/v1.6.0-frame.1",
+    "body": "BSManager for ARM64 Linux (Steam Frame), with:\n\n- ARM64 Proton support (IPA as x86, ARM64 Steam client, launch tracking)\n- **ARM64 tab** for Beat Saber 1.44.1: installs the native ARM64 build from\n  [bs-arm64](https://github.com/DaVarga/bs-arm64), with or without mod support\n\nRun it: `chmod +x BSManager-*-arm64.AppImage && ./BSManager-*-arm64.AppImage`\n\nUnofficial fork of [BSManager](https://githu",
+    "assets": [
+      {
+        "name": "BSManager-1.6.0-frame.1-arm64.AppImage",
+        "size": 135148758,
+        "digest": "sha256:ca42a1ad3db2f4e593ae75c120dd00fd97b77724cfc5352efed85b500589ac20",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-09-26T20:22:09Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.1/BSManager-1.6.0-frame.1-arm64.AppImage"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 406,
+        "digest": "sha256:40911775321cc7a8dd1af4f6bc3be4a8a89826fb6f3f127322a8fa6693e18c68",
+        "content_type": "application/yaml",
+        "updated_at": "2026-09-26T20:22:05Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.1/latest-linux-arm64.yml"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 105,
+        "digest": "sha256:0c703630c7553b212a3af5d5fc1657e4e57d63a8e1280848c2bc17a06e44226f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-09-26T20:22:05Z",
+        "browser_download_url": "https://github.com/DaVarga/bs-manager/releases/download/v1.6.0-frame.1/SHA256SUMS"
+      }
+    ]
+  }
+]

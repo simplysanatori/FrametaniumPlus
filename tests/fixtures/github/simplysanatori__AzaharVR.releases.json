@@ -1,0 +1,586 @@
+[
+  {
+    "tag_name": "xre-test-1",
+    "name": "XR Elite test 1 (passthrough)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-12-03T20:20:17Z",
+    "published_at": "2026-12-03T20:20:57Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/xre-test-1",
+    "body": "Test build for the XR Elite passthrough crash ([#9](https://github.com/simplysanatori/AzaharVR/issues/9)). It installs over 1.5.2, and your settings and saves stay.\n\n## What changed\n\n- A saved **Passthrough** goes back to **Black** at start, so Azahar VR always opens.\n- Passthrough starts about a second after you pick it.\n- A transparent layer now goes over the headset's passthrough, as other apps",
+    "assets": [
+      {
+        "name": "azahar-vr-1.5.3-test1-xr-elite.apk",
+        "size": 39756034,
+        "digest": "sha256:cc855ae0e08a88dd8310c76c000a6ad736cd1c38239fedd95c04bb6cf20ac2c5",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-12-03T20:20:56Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/xre-test-1/azahar-vr-1.5.3-test1-xr-elite.apk"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 101,
+        "digest": "sha256:1d6de5238c2e555d2bc28ddaf352254cf6b6f09470ff826b09b1859d72eb1951",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-03T20:20:55Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/xre-test-1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.5.2",
+    "name": "Azahar VR 1.5.2",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-12-02T13:50:38Z",
+    "published_at": "2026-12-02T15:23:48Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/v1.5.2",
+    "body": "# Azahar VR 1.5.2\n\nGamepad control of Azahar's windows, XR Elite fixes, and triggers as L and R on Quest, XR Elite and Index controllers.\n\n## Quest, XR Elite and Index controllers\n\n- The triggers are now L and R, and the grips ZL and ZR. The grips keep their hotkeys.\n- In Angel's Aim with **Aiming** on, the triggers follow **Trigger Layout**.\n- Quest and XR Elite: the **Controls** tab and the in-g",
+    "assets": [
+      {
+        "name": "azahar-vr-1.5.2-linux-x86_64.tar.gz",
+        "size": 33416763,
+        "digest": "sha256:9c90dfb151cda6f03ee3d65c4dbdd6fa1d1f51808495c7d771032583c3dcf6c5",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-12-02T15:23:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.2/azahar-vr-1.5.2-linux-x86_64.tar.gz"
+      },
+      {
+        "name": "azahar-vr-1.5.2-quest.apk",
+        "size": 39751938,
+        "digest": "sha256:e3d5aaf9c265e14ec4d14707e0ed145b7f1e28f2e64e10da33a61fb9fb2d23ec",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-12-02T15:23:44Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.2/azahar-vr-1.5.2-quest.apk"
+      },
+      {
+        "name": "azahar-vr-1.5.2-windows-x86_64.zip",
+        "size": 53036980,
+        "digest": "sha256:152c22efedb15b5b29fa9285312d511a48e9aa19c6a9beafd73dab1cb7501021",
+        "content_type": "application/zip",
+        "updated_at": "2026-12-02T15:23:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.2/azahar-vr-1.5.2-windows-x86_64.zip"
+      },
+      {
+        "name": "azahar-vr-1.5.2-xr-elite.apk",
+        "size": 39751938,
+        "digest": "sha256:c919a6cd4e3fa18b3998e7ec852f423232acfb351a9bd0778a87392806e3616a",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-12-02T15:23:46Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.2/azahar-vr-1.5.2-xr-elite.apk"
+      },
+      {
+        "name": "azaharframe-1.5.2-framedrop-linux-arm64.zip",
+        "size": 61081523,
+        "digest": "sha256:ab56ead2b3f2af53262aff1c799cda1ec8de32ff27cfb6d25ad02562cd308f5f",
+        "content_type": "application/zip",
+        "updated_at": "2026-12-02T15:23:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.2/azaharframe-1.5.2-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "azaharframe-1.5.2-linux-arm64.tar.gz",
+        "size": 61145866,
+        "digest": "sha256:aebc038b88d2997026b3a38125e8b5ca8100a088a77cefa6d8a82416dd8b0b26",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-12-02T15:23:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.2/azaharframe-1.5.2-linux-arm64.tar.gz"
+      },
+      {
+        "name": "azaharframe.framedrop.json",
+        "size": 313,
+        "digest": "sha256:1729b9d5606f89d591f767ba5daaebf203cf0efa10d2a527f6a0de052f11219f",
+        "content_type": "application/json",
+        "updated_at": "2026-12-02T15:23:41Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.2/azaharframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 696,
+        "digest": "sha256:a1c2834399f0d2fb81d5048f308302dd0e3784520370502f626732e2e0af03f6",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-02T15:23:46Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.2/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.5.1",
+    "name": "Azahar VR 1.5.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-12-02T04:13:08Z",
+    "published_at": "2026-12-02T05:10:53Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/v1.5.1",
+    "body": "Additional Secondary Screen placement on the wrist, improved Quest, XR Elite and Index controls, and Kid Icarus: Uprising (Angel's Aim) updates.\n\n## Screens\n\n- **Screen Layout**: **Wrist**.\n- Options to change **Secondary Screen Size**, **Secondary Screen Opacity**, **Wrist Angle** and **Arm Position** on the **Position** tab.\n- By default in Immersive Mode, the Secondary Screen is on your wrist.\n",
+    "assets": [
+      {
+        "name": "azahar-vr-1.5.1-linux-x86_64.tar.gz",
+        "size": 32773601,
+        "digest": "sha256:ba8b5448953c58c481be6ed2f8f612b894efaea386521a9d6d1ee35e895a7c90",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-12-02T05:49:27Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.1/azahar-vr-1.5.1-linux-x86_64.tar.gz"
+      },
+      {
+        "name": "azahar-vr-1.5.1-quest.apk",
+        "size": 39178498,
+        "digest": "sha256:4285dbe6251810a400922eed3d80cc2346a5fac5382b0b220c25b9c57e848799",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-12-02T05:10:51Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.1/azahar-vr-1.5.1-quest.apk"
+      },
+      {
+        "name": "azahar-vr-1.5.1-windows-x86_64.zip",
+        "size": 52471394,
+        "digest": "sha256:ac97e780ef82cb957f36131a772605083499d47a2d9a43c6972c0325b3ecb341",
+        "content_type": "application/zip",
+        "updated_at": "2026-12-02T05:49:28Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.1/azahar-vr-1.5.1-windows-x86_64.zip"
+      },
+      {
+        "name": "azahar-vr-1.5.1-xr-elite.apk",
+        "size": 39182594,
+        "digest": "sha256:67644e38559025d62e287cce4edf50d9de1efdcce9ee16a858e8de917a5ff29b",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-12-02T05:10:51Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.1/azahar-vr-1.5.1-xr-elite.apk"
+      },
+      {
+        "name": "azaharframe-1.5.1-framedrop-linux-arm64.zip",
+        "size": 60958261,
+        "digest": "sha256:c4b7c80014246f50e804eb60f0979ffbdb615ed7a3626b577c91a81dc1cebd68",
+        "content_type": "application/zip",
+        "updated_at": "2026-12-02T05:10:52Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.1/azaharframe-1.5.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "azaharframe-1.5.1-linux-arm64.tar.gz",
+        "size": 61025370,
+        "digest": "sha256:9077a323a3ae6ad0572961d3e9a3d87c9717895c6d6b9247985682ba6feea71b",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-12-02T05:10:53Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.1/azaharframe-1.5.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "azaharframe.framedrop.json",
+        "size": 313,
+        "digest": "sha256:11c4e41ea26bef113beaba5f7218553a12e9e99a99b5287be7858342b13097ff",
+        "content_type": "application/json",
+        "updated_at": "2026-12-02T05:10:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.1/azaharframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 696,
+        "digest": "sha256:4a6673ca5980f0598fcc087a9a34630fef6893b5d1b49e82b12f6e90912bf40f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-02T05:49:29Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.5.0",
+    "name": "Azahar VR 1.5.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-30T13:59:50Z",
+    "published_at": "2026-11-30T16:38:49Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/v1.5.0",
+    "body": "Quest and XR Elite builds now available.\n\n## Quest and XR Elite\n\n- Standalone APKs with complete functionality: 3DS, DS, GBA and GB/GBC games.\n- **Foveated Rendering** support in Immersive Mode, **Low** by default.\n- Custom refresh rates: 72, 90 or 120 Hz (90 by default), which can change per game. **Settings** > **Graphics** > **Refresh Rate**.\n- **Optimize for Quest** (**Optimize for XR Elite** ",
+    "assets": [
+      {
+        "name": "azahar-vr-1.5.0-linux-x86_64.tar.gz",
+        "size": 32647399,
+        "digest": "sha256:b9e684afefa677c8ce0d84ca347e3360f5ebe204c00efde41b6f4f1280fdc0e1",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-30T16:38:46Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.0/azahar-vr-1.5.0-linux-x86_64.tar.gz"
+      },
+      {
+        "name": "azahar-vr-1.5.0-quest.apk",
+        "size": 39084290,
+        "digest": "sha256:1214c6eb2b6de4ebc1a4ba9f599d18d142547b208aaf0c8faf633416d135c24e",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-11-30T16:38:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.0/azahar-vr-1.5.0-quest.apk"
+      },
+      {
+        "name": "azahar-vr-1.5.0-windows-x86_64.zip",
+        "size": 52399959,
+        "digest": "sha256:18e66066001fb1fa2b6a6fbc550a5941c94c8edae03cfd7fbae3b4ad54c2cc37",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-30T16:38:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.0/azahar-vr-1.5.0-windows-x86_64.zip"
+      },
+      {
+        "name": "azahar-vr-1.5.0-xr-elite.apk",
+        "size": 39084290,
+        "digest": "sha256:bb8fe60204b723b4112960fdf7c2506cd1973a64f1f64d2f94ff537b434ff168",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-11-30T16:38:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.0/azahar-vr-1.5.0-xr-elite.apk"
+      },
+      {
+        "name": "azaharframe-1.5.0-framedrop-linux-arm64.zip",
+        "size": 60850803,
+        "digest": "sha256:73ced69f2f53ace2f4ce18cf62cff9426f42fe50afa2b2790a71ca3e8cfa3477",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-30T16:38:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.0/azaharframe-1.5.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "azaharframe-1.5.0-linux-arm64.tar.gz",
+        "size": 60909505,
+        "digest": "sha256:3f287a1c8d8d21a4b6b76f0ed04fcce28dbbb02a8c0c949e54071e03004889ea",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-30T16:38:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.0/azaharframe-1.5.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "azaharframe.framedrop.json",
+        "size": 313,
+        "digest": "sha256:fcf4b01d740ce308ede3268824c8e2e526a3627b1601b105e934b04b74f34af4",
+        "content_type": "application/json",
+        "updated_at": "2026-11-30T16:38:43Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.0/azaharframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 696,
+        "digest": "sha256:24d15e775c9345ebc7b4f8b45f48c897c9d811971cb0b14341fd8b76d78b0dce",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T16:38:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.5.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.4.2",
+    "name": "Azahar VR 1.4.2",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-28T23:31:36Z",
+    "published_at": "2026-11-29T01:30:27Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/v1.4.2",
+    "body": "Passthrough now works correctly on the Steam Frame. Improved 3D **Layer Depth** with more customization, and quick, accessible side-by-side (SBS) 3D, Half and Full, for flat-screen windows. GBA games get widescreen patches and more Two Screens games.\n\n## Passthrough and Chroma Key\n\n- **Passthrough** now works correctly on the Steam Frame.\n- You can now use **Chroma Key** as the **Background**, wit",
+    "assets": [
+      {
+        "name": "azahar-vr-1.4.2-linux-x86_64.tar.gz",
+        "size": 32594293,
+        "digest": "sha256:42679e9050c5cef88bc699a3eee0081a2478a437d49593431c48c0ab841076ef",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-29T01:30:18Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.2/azahar-vr-1.4.2-linux-x86_64.tar.gz"
+      },
+      {
+        "name": "azahar-vr-1.4.2-windows-x86_64.zip",
+        "size": 52384171,
+        "digest": "sha256:e0a0a8d7b4c16902a53993760965fb1ab5a55bb83b43035e1bfe8c237bce8ca7",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-29T01:30:27Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.2/azahar-vr-1.4.2-windows-x86_64.zip"
+      },
+      {
+        "name": "azaharframe-1.4.2-framedrop-linux-arm64.zip",
+        "size": 60811531,
+        "digest": "sha256:9e360a6c4273bb3093fb831bd7aa3920cdd4e8e73737f8332ebc1ea57552f8c4",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-29T01:30:20Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.2/azaharframe-1.4.2-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "azaharframe-1.4.2-linux-arm64.tar.gz",
+        "size": 60881345,
+        "digest": "sha256:b4b3893778ee7b410cc56bd116b8750c2bb4659cdef30b0e88bbd121c1beab96",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-29T01:30:19Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.2/azaharframe-1.4.2-linux-arm64.tar.gz"
+      },
+      {
+        "name": "azaharframe.framedrop.json",
+        "size": 313,
+        "digest": "sha256:8eabb72160b18d9da5ed169e099c0688e5960955bb8b883b5ed6dc066b9c744f",
+        "content_type": "application/json",
+        "updated_at": "2026-11-29T01:30:15Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.2/azaharframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 509,
+        "digest": "sha256:6551d9528fece2c502c9c99677c5b12dd1d24186d0c431678af8ddf16206311f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-29T01:30:15Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.2/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.4.1",
+    "name": "Azahar VR 1.4.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-28T04:31:42Z",
+    "published_at": "2026-11-28T06:09:19Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/v1.4.1",
+    "body": "Eye-tracked **Foveated Rendering**, and fixes for Vive XR Elite, Touch and Index controllers.\n\n## Foveated Rendering (New, Experimental)\n\n- Draws the game at full resolution where you look and lower further out, in **Full**, **Full with Follow** and **Angel's Aim** Immersive Modes.\n- **Off**, **Low**, **Medium** or **High**, per game: in the in-game menu under **Settings** > **Immersive**, and for",
+    "assets": [
+      {
+        "name": "azahar-vr-1.4.1-linux-x86_64.tar.gz",
+        "size": 32501843,
+        "digest": "sha256:063eaf27bdd92980ff80b4a5024e79b9983fc9c47aaa689306695f4505198c6d",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-28T06:09:18Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.1/azahar-vr-1.4.1-linux-x86_64.tar.gz"
+      },
+      {
+        "name": "azahar-vr-1.4.1-windows-x86_64.zip",
+        "size": 52360693,
+        "digest": "sha256:1fa9db1a3de15ce154c1868a5155e3acfe2cf0dfc1774f7c744c7038025a7389",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-28T06:09:18Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.1/azahar-vr-1.4.1-windows-x86_64.zip"
+      },
+      {
+        "name": "azaharframe-1.4.1-framedrop-linux-arm64.zip",
+        "size": 60732955,
+        "digest": "sha256:1583f45eba95255503ddfb34c208f0935cc7505defeec76584aa9ee804fccf81",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-28T06:09:19Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.1/azaharframe-1.4.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "azaharframe-1.4.1-linux-arm64.tar.gz",
+        "size": 60793185,
+        "digest": "sha256:da6320eee386d5b71937a99faa94b4dd76b31d688be039b4acde59d0bd1a8379",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-28T06:09:19Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.1/azaharframe-1.4.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "azaharframe.framedrop.json",
+        "size": 313,
+        "digest": "sha256:e5f0ed7d6f4e151e90d848719ac8c20d8ff023021578254d943ac48581752a5e",
+        "content_type": "application/json",
+        "updated_at": "2026-11-28T06:09:15Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.1/azaharframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 509,
+        "digest": "sha256:beefa11bc79c2910f731528e36b11bdf8221bbfc1f01cf7256f837cdb540ffa0",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-28T06:09:15Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.4.0",
+    "name": "Azahar VR 1.4.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-27T00:04:07Z",
+    "published_at": "2026-11-27T01:32:28Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/v1.4.0",
+    "body": "DS, GBA and GB/GBC games now play in Azahar VR, in both the Steam Frame and PC VR builds, with 3D depth from **Layer Depth** (Experimental). Angel's Aim gets a slew of updates: a **Power Menu** in the HUD, a redesigned and fixed HUD, **Character Portraits**, and more ways to customize how you play, the biggest being **60 FPS** mode.\n\n## DS, GBA and GB/GBC Emulation (New)\n\n- Add a folder with `.nds",
+    "assets": [
+      {
+        "name": "azahar-vr-1.4.0-linux-x86_64.tar.gz",
+        "size": 32419216,
+        "digest": "sha256:8b7cc3cdba1a62141fb332cef41da0689433650f3ed87beaa9e961467753e627",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-27T01:32:25Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.0/azahar-vr-1.4.0-linux-x86_64.tar.gz"
+      },
+      {
+        "name": "azahar-vr-1.4.0-windows-x86_64.zip",
+        "size": 52305174,
+        "digest": "sha256:039ac2a20e56399738e51f67598884071676f60f59cb2ccc9f3ac9ff2b0a1c60",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-27T01:32:27Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.0/azahar-vr-1.4.0-windows-x86_64.zip"
+      },
+      {
+        "name": "azaharframe-1.4.0-framedrop-linux-arm64.zip",
+        "size": 60670939,
+        "digest": "sha256:c305b88cd5783649208bae0c6cb5ce79a7765088462d4d66f66261251582054a",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-27T01:32:27Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.0/azaharframe-1.4.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "azaharframe-1.4.0-linux-arm64.tar.gz",
+        "size": 60737017,
+        "digest": "sha256:9308b4a3277e4ce89b40c9913fb72025493f5453dba79d4ae497f0b03eb5c92f",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-27T01:32:27Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.0/azaharframe-1.4.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "azaharframe.framedrop.json",
+        "size": 313,
+        "digest": "sha256:a994682ea3559bdd39965d3d8d3cd4fd9c9c4f425eb91e587fd7ffa59d03680a",
+        "content_type": "application/json",
+        "updated_at": "2026-11-27T01:32:23Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.0/azaharframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 509,
+        "digest": "sha256:1b9ec730ab624c6ff9315e8dea11a5c767628bc12684c9e32311e006f602d9ee",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-27T01:32:23Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.4.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.3.0",
+    "name": "Azahar VR 1.3.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-22T22:53:03Z",
+    "published_at": "2026-11-23T00:25:35Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/v1.3.0",
+    "body": "Azahar for Frame is now **Azahar VR**: the same app, now also for Windows and Linux PCs with SteamVR. On the Steam Frame it is still called Azahar for Frame. The repository is now `simplysanatori/AzaharVR`; old links redirect.\n\n## Kid Icarus: Uprising: Angel's Aim\n\n- New Immersive Mode **Full (6DoF): Kid Icarus: Uprising / Angel's Aim**, recommended for the game.\n- New **Turning** options: **Smoot",
+    "assets": [
+      {
+        "name": "azahar-vr-1.3.0-linux-x86_64.tar.gz",
+        "size": 25255320,
+        "digest": "sha256:3ca61944f3568fc9f9cb98c40732a6bcf53522209d5662dc53842e0e33c62ed1",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-23T00:25:33Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.3.0/azahar-vr-1.3.0-linux-x86_64.tar.gz"
+      },
+      {
+        "name": "azahar-vr-1.3.0-windows-x86_64.zip",
+        "size": 47278600,
+        "digest": "sha256:4ea97baf937808c8a7d9f8755e3bfee193d37330613ec42521b8399c29623adf",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-23T00:25:34Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.3.0/azahar-vr-1.3.0-windows-x86_64.zip"
+      },
+      {
+        "name": "azaharframe-1.3.0-framedrop-linux-arm64.zip",
+        "size": 54247591,
+        "digest": "sha256:1305b838617d145aae0fa32f6f9ccbfcc4e0e57cdbd5f42a454b0e4b3155e1b1",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-23T00:25:34Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.3.0/azaharframe-1.3.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "azaharframe-1.3.0-linux-arm64.tar.gz",
+        "size": 54308436,
+        "digest": "sha256:a759c7c29044bf82da225adcb9b4328ad21aadeecfc30a81ecd85bf93e1b757e",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-23T00:25:34Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.3.0/azaharframe-1.3.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "azaharframe.framedrop.json",
+        "size": 313,
+        "digest": "sha256:87966225087d6b769438b8ab38fbf9d11bf17079bc71870d9bb9f9529cb3f890",
+        "content_type": "application/json",
+        "updated_at": "2026-11-23T00:25:30Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.3.0/azaharframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 509,
+        "digest": "sha256:96bd9e4a2bf841c91f1fe83873f37789f828e9fe71d589c2d263e1b9b1af07f8",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-23T00:25:31Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.3.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.2.1",
+    "name": "Azahar for Frame 1.2.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-17T19:49:41Z",
+    "published_at": "2026-11-17T20:13:48Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/v1.2.1",
+    "body": "# Azahar for Frame 1.2.1\n\nA fix for a crash in 1.2.0.\n\n- Fixed a crash when starting a game that has save states from an earlier version. In 1.2.0, such a game closed as soon as it started.\n\n## Download\n\n- `azaharframe-1.2.1-linux-arm64.tar.gz`: the release, for `install.sh` and Frametanium\n- `azaharframe-1.2.1-framedrop-linux-arm64.zip` and `azaharframe.framedrop.json`: the same release, for Fram",
+    "assets": [
+      {
+        "name": "azaharframe-1.2.1-framedrop-linux-arm64.zip",
+        "size": 54089643,
+        "digest": "sha256:bcf474e7a30a30b31cdf0e65e22ee6cb0c4df86363b7d149dbc8db4852a15735",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-17T20:13:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.2.1/azaharframe-1.2.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "azaharframe-1.2.1-linux-arm64.tar.gz",
+        "size": 54149839,
+        "digest": "sha256:bf38011cec3fffe9c7e483115de702cfe48fe3b81d7dd8304384950b5c78589a",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-17T20:13:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.2.1/azaharframe-1.2.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "azaharframe.framedrop.json",
+        "size": 313,
+        "digest": "sha256:5a6a88687e903d3afa55dccfffeee5d4f573db494a0f6341c780116075298445",
+        "content_type": "application/json",
+        "updated_at": "2026-11-17T20:13:44Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.2.1/azaharframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 306,
+        "digest": "sha256:819d31e05f03652436d867f7ee986ee68443a73a14770a435dfc2bebdb8710d6",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-17T20:13:44Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.2.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.2.0",
+    "name": "Azahar for Frame 1.2.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-15T14:42:18Z",
+    "published_at": "2026-11-15T15:08:07Z",
+    "html_url": "https://github.com/simplysanatori/AzaharVR/releases/tag/v1.2.0",
+    "body": "The biggest update yet, and maybe the biggest there will ever be.\n\nA Mods tab, controls you can edit for any controller, mouse and pointer controls, screens you can detach, a keyboard in the headset, autosave and crash protection.\n\n### What's Different From 1.1\n\n- A complete redesign of every in-game menu, with **Per-Game** and **Global** settings and a new **Position** tab.\n- **Settings** is in t",
+    "assets": [
+      {
+        "name": "azaharframe-1.2.0-framedrop-linux-arm64.zip",
+        "size": 54092515,
+        "digest": "sha256:5bed076e7b18f7c8abdbfe12e92d516eba20c03ebf78b18ae4530060ba73682b",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-15T15:08:13Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.2.0/azaharframe-1.2.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "azaharframe-1.2.0-linux-arm64.tar.gz",
+        "size": 54152706,
+        "digest": "sha256:c49b8f7a6fcf7afe185c879ce8d78945e57ecef466231e728e3112a76a36f7ea",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-15T15:08:10Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.2.0/azaharframe-1.2.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "azaharframe.framedrop.json",
+        "size": 313,
+        "digest": "sha256:25fd9f0c4f124ff2cd31dc63dc2064dafad33772f06a4bf88372d2843c1d9a73",
+        "content_type": "application/json",
+        "updated_at": "2026-11-15T15:08:14Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.2.0/azaharframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 306,
+        "digest": "sha256:93b1c6c9dd056d275812a0507a24f1c6119889f0a17b7ebec8ee0a370b6d5b83",
+        "content_type": "text/plain",
+        "updated_at": "2026-11-15T15:08:15Z",
+        "browser_download_url": "https://github.com/simplysanatori/AzaharVR/releases/download/v1.2.0/SHA256SUMS"
+      }
+    ]
+  }
+]

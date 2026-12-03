@@ -16,6 +16,7 @@ file(GLOB_RECURSE CORE_SOURCES CONFIGURE_DEPENDS src/core/*.cpp src/core/*.h src
 add_library(ftcore STATIC ${CORE_SOURCES})
 target_link_libraries(ftcore PUBLIC Qt6::Core Qt6::Network PRIVATE PkgConfig::LIBARCHIVE)
 target_include_directories(ftcore PUBLIC src)
+qt_add_resources(ftcore "ftcatalog" PREFIX "/ftplus" FILES catalog/apps.json)
 
 # ---- fake core (lane B) ----
 add_library(ftfake STATIC src/fake/FakeCore.cpp src/fake/FakeCore.h)
@@ -35,6 +36,10 @@ file(GLOB TEST_SOURCES CONFIGURE_DEPENDS tests/tst_*.cpp)
 foreach(t ${TEST_SOURCES})
     get_filename_component(name ${t} NAME_WE)
     qt_add_executable(${name} ${t})
-    target_link_libraries(${name} PRIVATE ftcore Qt6::Test)
+    target_link_libraries(${name} PRIVATE ftcore Qt6::Test PkgConfig::LIBARCHIVE)
+    target_include_directories(${name} PRIVATE tests)
+    target_compile_definitions(${name} PRIVATE FTPLUS_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
     add_test(NAME ${name} COMMAND ${name})
+    # Never the real home: every test gets an empty FTPLUS_HOME unless it sets its own, and no real Steam.
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "FTPLUS_HOME=${CMAKE_CURRENT_BINARY_DIR}/test-home-${name};STEAM_CEF_PORT=1;FTPLUS_GITHUB_API=http://127.0.0.1:1;FTPLUS_SGDB_API=http://127.0.0.1:1;FTPLUS_AWESOME_URL=http://127.0.0.1:1/README.md;QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
 endforeach()

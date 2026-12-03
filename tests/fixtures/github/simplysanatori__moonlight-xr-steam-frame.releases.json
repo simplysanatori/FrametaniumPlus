@@ -1,0 +1,466 @@
+[
+  {
+    "tag_name": "v1.3.4",
+    "name": "Moonlight XR for Frame 1.3.4",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-25T11:30:54Z",
+    "published_at": "2026-11-25T11:31:14Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.3.4",
+    "body": "# Moonlight XR for Frame 1.3.4\n\nI rearranged the headset menu, added a new glow and a Foveated rendering setting, and made passthrough lighter on the GPU.\n\n### Added\n\n- **Foveated rendering:** a switch on the Picture tab and the Settings page. It's off by default.\n- **Turning, tilting and resizing what you hold:** while you hold the screen, the keyboard or the stats, use the other hand's thumbstic",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.3.4-framedrop-linux-arm64.zip",
+        "size": 114500785,
+        "digest": "sha256:0f7c66a19da862fb947828d5cb747190a0870e1279e57415ea52478602d27a16",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-25T11:31:05Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.4/moonlight-xr-steam-frame-1.3.4-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.4-linux-arm64.tar.gz",
+        "size": 114026695,
+        "digest": "sha256:f88d11a0953cfc4d9cc1418051816cc6c0adf69060a22d417afd5fd0996659f8",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-25T11:31:05Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.4/moonlight-xr-steam-frame-1.3.4-linux-arm64.tar.gz"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.4-linux-arm64.zip",
+        "size": 114246431,
+        "digest": "sha256:5fd5d03e1d92a65f311ff0dcf02b7cecafb85ef6b16fa7ebd540b7b9d8b53a23",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-25T11:31:05Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.4/moonlight-xr-steam-frame-1.3.4-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame.framedrop.json",
+        "size": 345,
+        "digest": "sha256:2f46060b26109f55729e4601b7ac4958dd4875070b8e0e97fa11acc09d8f2476",
+        "content_type": "application/json",
+        "updated_at": "2026-11-25T11:30:57Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.4/moonlight-xr-steam-frame.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 458,
+        "digest": "sha256:5acaf6075a700df204ea30e448e949319bbe658e17725435a08ff21097900205",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-25T11:31:13Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.4/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.3.3",
+    "name": "Moonlight XR for Frame 1.3.3",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-15T10:03:20Z",
+    "published_at": "2026-11-15T10:03:55Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.3.3",
+    "body": "# Moonlight XR for Frame 1.3.3\n\nI added an Aspect ratio setting and a heat guard, made 3D much lighter on the CPU and rooms lighter on the GPU, and fixed the refresh rate and the screen and panels around rooms.\n\n### Added\n\n- **Aspect ratio** (Settings page): 4:3, 16:9, 16:10, 21:9 and 32:9. Video resolution lists real monitor sizes for each, such as 3440x1440 for 21:9.\n- With Full-size SBS on, a 3",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.3.3-framedrop-linux-arm64.zip",
+        "size": 114462912,
+        "digest": "sha256:9ecbfceaab99a7af1546c6f0af5bfcb26f0c0e709440d82706a2625e332f9041",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-15T10:03:35Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.3/moonlight-xr-steam-frame-1.3.3-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.3-linux-arm64.tar.gz",
+        "size": 113988195,
+        "digest": "sha256:b15e1eb02308d1a597436ca90bebef0f3461f7d14b7164a52193bf417a486c2a",
+        "content_type": "application/gzip",
+        "updated_at": "2026-11-15T10:03:41Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.3/moonlight-xr-steam-frame-1.3.3-linux-arm64.tar.gz"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.3-linux-arm64.zip",
+        "size": 114209398,
+        "digest": "sha256:a671c7f83fa8361cc7c54c9a2fe5b60abcfb6aa04e93d6d844b00ae544ad4283",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-15T10:03:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.3/moonlight-xr-steam-frame-1.3.3-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame.framedrop.json",
+        "size": 345,
+        "digest": "sha256:948dcde5adc6b1047ffb94c34f248cf5ecf0050a717ed6ba6dee68eef60a178d",
+        "content_type": "application/json",
+        "updated_at": "2026-11-15T10:03:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.3/moonlight-xr-steam-frame.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 458,
+        "digest": "sha256:42f1a8ac25409914da1a2a398b7030d096492722859401e199d0d413ad49af5f",
+        "content_type": "text/plain",
+        "updated_at": "2026-11-15T10:03:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.3/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.3.2",
+    "name": "Moonlight XR for Frame 1.3.2",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-13T15:02:31Z",
+    "published_at": "2026-11-13T15:03:02Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.3.2",
+    "body": "# Moonlight XR for Frame 1.3.2\n\nA quick fix for the pointer's beam flashing up through the screen, the known issue in 1.3.1.\n\n### Fixed\n\n- The pointer's beam no longer flashes up through the screen for one frame as it moves onto or off something, worst on the keyboard. SteamVR keeps track of each thing the app draws by its place in a list. When a hover ring under the pointer disappeared, the beam ",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.3.2-framedrop-linux-arm64.zip",
+        "size": 114433921,
+        "digest": "sha256:634f0415a77bf5d320e13f1e181623e7cc718399c109f8902e39383cbeacaf32",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T15:03:00Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.2/moonlight-xr-steam-frame-1.3.2-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.2-linux-arm64.tar.gz",
+        "size": 113958504,
+        "digest": "sha256:00677dc3851ddb98a5dfedf1a9e8950f39376196bf589e74f1676695b4019ebe",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T15:02:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.2/moonlight-xr-steam-frame-1.3.2-linux-arm64.tar.gz"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.2-linux-arm64.zip",
+        "size": 114180531,
+        "digest": "sha256:8a0f106afed1bea781cfe729e6c73d4d974ceb02cb165e3db49939a48e2b502e",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T15:02:55Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.2/moonlight-xr-steam-frame-1.3.2-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame.framedrop.json",
+        "size": 345,
+        "digest": "sha256:9e80c989ddaa40ebaf0359c92dc565ce794c0e27f69783383064d31de23d587c",
+        "content_type": "application/json",
+        "updated_at": "2026-11-13T15:03:00Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.2/moonlight-xr-steam-frame.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 458,
+        "digest": "sha256:d080a03038e61754be01337daffa19431d06538285ee058af997ffb10a866abc",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T15:03:01Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.2/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.3.1",
+    "name": "Moonlight XR for Frame 1.3.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-13T07:29:39Z",
+    "published_at": "2026-11-13T07:30:47Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.3.1",
+    "body": "# Moonlight XR for Frame 1.3.1\n\nA quick fix for tearing and stutter when you turn your head in 1.2.0 and 1.3.0, worst at 144 Hz and high stream resolutions (#5, thanks Liberato116).\n\n1.2.0 tried to stop the pointer's beam flashing up through the screen as it moved onto or off something. It was worst on the keyboard and never happened in gamepad mode. To stop it, the app sent SteamVR a stack of inv",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.3.1-framedrop-linux-arm64.zip",
+        "size": 114429892,
+        "digest": "sha256:0cd913ca6390f128e746e8ed75f75b5d51d0258ff2898eee99d2bd2385044001",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T07:30:24Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.1/moonlight-xr-steam-frame-1.3.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.1-linux-arm64.tar.gz",
+        "size": 113955526,
+        "digest": "sha256:d60b71decc68ca9afed93148606320131c52e93528180011c4000e188ccbea6f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T07:30:28Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.1/moonlight-xr-steam-frame-1.3.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.1-linux-arm64.zip",
+        "size": 114176027,
+        "digest": "sha256:25029328228218614d41ede35bd367ddb68ec6d19714eea4a4af41eef4e19c1d",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T07:30:33Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.1/moonlight-xr-steam-frame-1.3.1-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame.framedrop.json",
+        "size": 345,
+        "digest": "sha256:1666ff047fa1d531c523f0b74a39b6721d8013f571accd0643ccc28f3d25adb6",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T07:30:34Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.1/moonlight-xr-steam-frame.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 458,
+        "digest": "sha256:42e7655655445e0be7be902ce16869acfa5c3f644b482fd9e3276af651a8f36b",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T07:30:19Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.3.0",
+    "name": "Moonlight XR for Frame 1.3.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-11T08:14:04Z",
+    "published_at": "2026-11-11T08:14:48Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.3.0",
+    "body": "I made the Glow edge borderless, encrypted the clipboard sync, and fixed a picture that froze after a decoder error.\n\n### Changed\n\n- **Glow edge** (Picture tab) now makes the screen borderless, after Lobs1994's fork of Moonlight XR. The picture's edge fades out, and the glow behind it carries the edge colours outward at the picture's brightness. There's no seam between the picture and the glow. It",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.3.0-framedrop-linux-arm64.zip",
+        "size": 114428938,
+        "digest": "sha256:6bcc133365d65d0584c0d9bc0a305df00b66ca5dbd6ab5fc94260d59aa066fe3",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T08:14:33Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.0/moonlight-xr-steam-frame-1.3.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.0-linux-arm64.tar.gz",
+        "size": 113952727,
+        "digest": "sha256:12304e3d0a99144bea33a5a3dd90866ac730dd02cd275bbe731b97a78d3f7cef",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T08:14:23Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.0/moonlight-xr-steam-frame-1.3.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.3.0-linux-arm64.zip",
+        "size": 114175020,
+        "digest": "sha256:6341eb28666703af5b0b3c0c439fe9e97b5e393176753b43fd43394ac1472dd4",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T08:14:28Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.0/moonlight-xr-steam-frame-1.3.0-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame.framedrop.json",
+        "size": 345,
+        "digest": "sha256:cc05b2f6ce70822ab8e69656012b55ccedc071093232bf6035015a0174f58c80",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T08:14:34Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.0/moonlight-xr-steam-frame.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 458,
+        "digest": "sha256:109c3350d0fe3b78b444e9b8fbac271a281e1aa2ff98bff80a703b07bcbaabc8",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T08:14:34Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.3.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.2.0",
+    "name": "Moonlight XR for Frame 1.2.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-05T21:37:12Z",
+    "published_at": "2026-11-05T21:37:51Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.2.0",
+    "body": "In 1.2.0 I added an eye calibration for the Eyes pointer, fixed the white streak that flashed across the view while pointing at the keyboard, made the trigger grab the screen's move pill and corners, fixed stats that read 0 during a stream, and tidied the text in the headset and the flat window.\n\n### Added\n\n- Eye calibration, on the cog's Accessibility tab. Press **Start** and look at each of 12 d",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.2.0-framedrop-linux-arm64.zip",
+        "size": 114426007,
+        "digest": "sha256:b8e04190ef2fa195e395ff60ab1de7c9cf289c67fcdc9ac2a60d0fb7db6c332f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T21:37:49Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.2.0/moonlight-xr-steam-frame-1.2.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.2.0-linux-arm64.tar.gz",
+        "size": 113947655,
+        "digest": "sha256:f31d73a508351e5b4a6a730fcea504e862841d853f5e2b0be93e5b0a2885c4e2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T21:37:32Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.2.0/moonlight-xr-steam-frame-1.2.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.2.0-linux-arm64.zip",
+        "size": 114172207,
+        "digest": "sha256:be053d696e7c5636cb3707fc6a49590c61ac1def111b0a51a893ad5e2c0acb25",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T21:37:40Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.2.0/moonlight-xr-steam-frame-1.2.0-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame.framedrop.json",
+        "size": 345,
+        "digest": "sha256:ed0f3ab3295676602e11852ae138309176d9f2187f1bf194c8cb1ec8400b5ccb",
+        "content_type": "application/json",
+        "updated_at": "2026-11-05T21:37:50Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.2.0/moonlight-xr-steam-frame.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 458,
+        "digest": "sha256:1b7b18159efb41679085a74e8d9f974267ee1d0877716ab5b6bca6e6bf9f98b9",
+        "content_type": "text/plain",
+        "updated_at": "2026-11-05T21:37:50Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.2.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.1.2",
+    "name": "Moonlight XR for Frame 1.1.2",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-01T19:08:57Z",
+    "published_at": "2026-11-01T19:11:04Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.1.2",
+    "body": "# Moonlight XR for Frame 1.1.2\n\n1.1.2 makes the flat launcher start again after the SteamOS update to build 20261020. Everything else is as in [1.1.1](https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.1.1).\n\n### Fixed\n\n- The flat launcher (the Moonlight window with your PCs, apps and Settings) closed as soon as it started on SteamOS build 20261020 (`libSDL2_ttf-2.0.so.0: c",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.1.2-framedrop-linux-arm64.zip",
+        "size": 114409933,
+        "digest": "sha256:83dfb4bb78a7874824adc5da9655203021144cfc5f36823da1756d5906858cb6",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:39Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.2/moonlight-xr-steam-frame-1.1.2-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.1.2-linux-arm64.tar.gz",
+        "size": 113931463,
+        "digest": "sha256:cb84780d1fc3313a4eed48135fb39c746dbf64ba6e7bdaa8972f24a6c85d518a",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-01T19:11:11Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.2/moonlight-xr-steam-frame-1.1.2-linux-arm64.tar.gz"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.1.2-linux-arm64.zip",
+        "size": 114156143,
+        "digest": "sha256:4d2f449ab9fe75efbe76534c2c147f5e9fb7b4ab6afb04eb9405eb9b6685c659",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-01T19:11:19Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.2/moonlight-xr-steam-frame-1.1.2-linux-arm64.zip"
+      },
+      {
+        "name": "moonlight-xr-steam-frame.framedrop.json",
+        "size": 345,
+        "digest": "sha256:519e8bf827580124f7cde61c60670b107e46142f4aab707ba3856f85da7ab70d",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:41Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.2/moonlight-xr-steam-frame.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 458,
+        "digest": "sha256:97581e5895acb918129060b86950420d58686b75d92978dcaf6b1692b0daa3e5",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:42Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.2/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.1.1",
+    "name": "Moonlight XR for Frame 1.1.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-01T00:32:00Z",
+    "published_at": "2026-11-01T00:32:01Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.1.1",
+    "body": "# Moonlight XR for Frame 1.1.1\n\n1.1.1 makes the app start on the Steam Frame OS Preview again and puts the flat launcher back in the download. Everything else is as in [1.1.0](https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.1.0).\n\n### Fixed\n\n- The app closed as soon as it started on SteamOS versions with FFmpeg 8, such as the Steam Frame OS Preview (`error while loading ",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.1.1-linux-arm64.tar.gz",
+        "size": 77140563,
+        "digest": "sha256:3faac429d688527e559a2b54dffcab6466631e493ac16a6b92c73bc2885a8d65",
+        "content_type": "application/gzip",
+        "updated_at": "2026-11-01T00:32:08Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.1/moonlight-xr-steam-frame-1.1.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.1.1-linux-arm64.zip",
+        "size": 77172805,
+        "digest": "sha256:dec527eb6f9d165f16075de1f3557e5267c94fec25d17176cfefdf959f49706a",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-01T00:32:18Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.1/moonlight-xr-steam-frame-1.1.1-linux-arm64.zip"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 229,
+        "digest": "sha256:ff4f88f2b0fbd7108dd4ec4acd07d3291e97ea1dcc8ffb4aeb7c57ab4d4bfeb5",
+        "content_type": "text/plain",
+        "updated_at": "2026-11-01T00:32:22Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.1.0",
+    "name": "Moonlight XR for Frame 1.1.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-31T16:47:03Z",
+    "published_at": "2026-10-31T16:48:34Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.1.0",
+    "body": "**Replaced by [1.1.1](https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.1.1):** these files do not start on SteamOS with FFmpeg 8 (the Steam Frame OS Preview) and lack the flat launcher. Download 1.1.1 instead.\n\n# Moonlight XR for Frame 1.1.0\n\n1.1.0 is the largest update so far. Every controller button can now be changed in `bindings.ini`, and there is a Gun model with lig",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.1.0-linux-arm64.tar.gz",
+        "size": 73504003,
+        "digest": "sha256:73c99bd71785935c0d5f6709d3786bb4354d2d037a6270d8e1b9eeae2ddc0ce3",
+        "content_type": "application/gzip",
+        "updated_at": "2026-10-31T16:48:26Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.0/moonlight-xr-steam-frame-1.1.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "moonlight-xr-steam-frame-1.1.0-linux-arm64.zip",
+        "size": 73537012,
+        "digest": "sha256:9edae120cd9c7674a4058f0ca79cbdb57b94bf2694687d9d78fdaf3b2c5af50c",
+        "content_type": "application/zip",
+        "updated_at": "2026-10-31T16:48:32Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.0/moonlight-xr-steam-frame-1.1.0-linux-arm64.zip"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 229,
+        "digest": "sha256:f80bad752b7b8a3d64710d1927df6731ba45c1d87650401b5efb9bf8df01a2fb",
+        "content_type": "text/plain",
+        "updated_at": "2026-10-31T16:48:33Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.1.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.1",
+    "name": "Moonlight XR for Frame 1.0.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-27T12:58:00Z",
+    "published_at": "2026-10-27T13:03:44Z",
+    "html_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/tag/v1.0.1",
+    "body": "# Moonlight XR for Frame 1.0.1\n\nA fix for the volume-button crash. Nothing else changed since 1.0.0.\n\n### Fixed\n\n- Pressing a volume button on the headset during a stream crashed SteamOS and rebooted the Frame. The launcher hid its window for the stream, which left the compositor with nothing to give keyboard focus to when the volume key arrived. The window now stays open but invisible. `MLXR_LAUN",
+    "assets": [
+      {
+        "name": "moonlight-xr-steam-frame-1.0.1-linux-arm64.tar.gz",
+        "size": 72926211,
+        "digest": "sha256:4531bffd67474a91817c88e2a423dc6108e07cccf55b935fe0d3dbbce8e7e118",
+        "content_type": "application/x-tar",
+        "updated_at": "2026-10-27T13:03:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.0.1/moonlight-xr-steam-frame-1.0.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 235,
+        "digest": "sha256:50e43f097634997c6553def82aca18f3936bdf44dcfc021e6bcc8aa0cff8cd44",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-27T13:03:49Z",
+        "browser_download_url": "https://github.com/simplysanatori/moonlight-xr-steam-frame/releases/download/v1.0.1/SHA256SUMS"
+      }
+    ]
+  }
+]

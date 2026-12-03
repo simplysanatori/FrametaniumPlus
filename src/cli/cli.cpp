@@ -1,14 +1,234 @@
+// Headless modes for scripts and SSH. Progress goes to stderr, results to stdout.
 #include "cli.h"
 #include "../core/api.h"
+#include <QEventLoop>
+#include <QFutureWatcher>
+#include <QHash>
+#include <QRegularExpression>
 #include <QTextStream>
+#include <cstdio>
+#include <unistd.h>
+
 namespace ftp {
+
+namespace {
+
+QTextStream& out() { static QTextStream s(stdout); return s; }
+QTextStream& err() { static QTextStream s(stderr); return s; }
+
+const char* const kUsage =
+    "usage: frametanium-plus --list\n"
+    "       frametanium-plus --check\n"
+    "       frametanium-plus --update-all --yes\n"
+    "       frametanium-plus --add <github link or owner/name>\n"
+    "       frametanium-plus --install <github link, owner/name or id>\n";
+
+bool interactive() { return ::isatty(0) && ::isatty(2); }
+
+QString askLine(const QString& prompt) {
+    err() << prompt << Qt::flush;
+    char buf[512];
+    if (!std::fgets(buf, sizeof buf, stdin)) return {};
+    return QString::fromLocal8Bit(buf).trimmed();
+}
+
+QString statusOf(const AppConfig& a, const AppState& s) {
+    if (a.options.trackOnly || a.options.kind == InstallKind::TrackOnly)
+        return a.options.note.isEmpty() ? QStringLiteral("track only") : a.options.note;
+    if (!s.lastError.isEmpty()) return "error: " + s.lastError;
+    if (s.installedVersion.isEmpty()) return QStringLiteral("not installed");
+    if (s.devBuild) return QStringLiteral("dev build: not updated");
+    if (s.updateAvailable) return QStringLiteral("update");
+    return QStringLiteral("up to date");
+}
+
+void printTable(ICore& core) {
+    const QList<AppConfig> apps = core.apps();
+    int w = 4;
+    for (const auto& a : apps) w = qMax(w, int(a.id.size()));
+    for (const auto& a : apps) {
+        const AppState s = core.state(a.id);
+        out() << a.id.leftJustified(w + 2) << (s.installedVersion.isEmpty() ? "-" : s.installedVersion).leftJustified(22)
+              << (s.latestVersion.isEmpty() ? "-" : s.latestVersion).leftJustified(18) << statusOf(a, s) << "\n";
+    }
+    out().flush();
+}
+
+// Runs the event loop until `job` finishes; answers questions; prints progress. Returns ok.
+bool waitJob(ICore& core, JobId job, bool yes, QString* message = nullptr) {
+    QEventLoop loop;
+    bool ok = false;
+    QHash<QString, QPair<QString, int>> last;   // app -> (step, percent/10)
+    QList<QMetaObject::Connection> cs;
+    cs << QObject::connect(&core, &ICore::jobProgress, &loop, [&](JobId j, const QString& app, const QString& step, int pc) {
+        if (j != job) return;
+        const auto key = qMakePair(step, pc / 10);
+        if (last.value(app) == key && pc != 100) return;
+        last[app] = key;
+        err() << QString::number(pc).rightJustified(4) << "%  " << step << (app.isEmpty() ? "" : " " + app) << "\n" << Qt::flush;
+    });
+    cs << QObject::connect(&core, &ICore::appFinished, &loop, [&](JobId j, const QString& app, bool good, const QString& msg) {
+        if (j != job) return;
+        out() << app << ": " << (good ? "" : "FAILED: ") << msg << "\n" << Qt::flush;
+    });
+    cs << QObject::connect(&core, &ICore::needsConfirm, &loop, [&](JobId j, ConfirmKind kind, const QVariantMap& d) {
+        if (j != job) return;
+        QString answer = "no";
+        switch (kind) {
+        case ConfirmKind::TrustInstaller:
+            // --yes never trusts an installer: that needs a person.
+            if (interactive()) {
+                err() << "\n" << d["repo"].toString() << " installs with its own script, " << d["scriptPath"].toString()
+                      << ". Its first lines:\n\n" << d["firstLines"].toString() << "\n\n"
+                      << "Later updates of this app run its installer without asking again.\n";
+                const QString a = askLine("Trust and install? [y/N] ");
+                if (a.startsWith('y', Qt::CaseInsensitive)) answer = "yes";
+            } else {
+                err() << d["repo"].toString() << ": its installer is not trusted yet; install it once from the app or a terminal\n";
+            }
+            break;
+        case ConfirmKind::PickAsset:
+        case ConfirmKind::PickProgram: {
+            const QStringList choices = d["choices"].toStringList();
+            if (interactive()) {
+                err() << (kind == ConfirmKind::PickAsset ? "Which download?\n" : "Which program starts it?\n");
+                for (int i = 0; i < choices.size(); ++i) err() << "  " << (i + 1) << ") " << choices[i] << "\n";
+                const int n = askLine("Number: ").toInt();
+                if (n >= 1 && n <= choices.size()) answer = choices[n - 1];
+            } else {
+                err() << "more than one choice (" << choices.join(", ") << "); run it in a terminal to pick\n";
+            }
+            break;
+        }
+        case ConfirmKind::CloseRunningApp:
+            err() << d["name"].toString() << " is running (" << d["process"].toString() << ")\n";
+            if (interactive() && !yes) {
+                const QString a = askLine("Close it, then press Enter to go on (or n to stop): ");
+                if (!a.startsWith('n', Qt::CaseInsensitive)) answer = "yes";
+            }
+            break;
+        }
+        core.confirm(j, answer);
+    });
+    cs << QObject::connect(&core, &ICore::jobFinished, &loop, [&](JobId j, bool good, const QString& msg) {
+        if (j != job) return;
+        ok = good;
+        if (message) *message = msg;
+        loop.quit();
+    });
+    cs << QObject::connect(&core, &ICore::rateLimit, &loop, [&](int remaining, const QDateTime& reset) {
+        if (remaining == 0) err() << "GitHub's rate limit is used up until " << reset.toLocalTime().toString("HH:mm") << "\n" << Qt::flush;
+    });
+    if (core.runningJobs().contains(job)) loop.exec();
+    for (const auto& c : cs) QObject::disconnect(c);
+    return ok;
+}
+
+template <typename T> T waitFuture(QFuture<T> f) {
+    QFutureWatcher<T> w;
+    QEventLoop loop;
+    QObject::connect(&w, &QFutureWatcher<T>::finished, &loop, &QEventLoop::quit);
+    w.setFuture(f);
+    if (!f.isFinished()) loop.exec();
+    return f.result();
+}
+
+// The id for an existing app, by id or by its GitHub link.
+QString findApp(ICore& core, const QString& arg) {
+    for (const auto& a : core.apps()) if (a.id == arg) return a.id;
+    QString slug = arg.trimmed();
+    slug.remove(QRegularExpression("^(https?://)?(www\\.)?github\\.com/", QRegularExpression::CaseInsensitiveOption));
+    slug = slug.section('/', 0, 1);
+    if (slug.endsWith(".git")) slug.chop(4);
+    for (const auto& a : core.apps())
+        if (a.url.section("github.com/", 1).section('/', 0, 1).compare(slug, Qt::CaseInsensitive) == 0) return a.id;
+    return {};
+}
+
+int addApp(ICore& core, const QString& url, QString* idOut) {
+    AppOptions o;
+    o.includePrereleases = core.settings().prereleasesByDefault;
+    o.addToSteam = core.settings().addToSteamByDefault;
+    const Result<AppConfig> r = waitFuture(core.resolveUrl(url, o));
+    if (!r.ok()) { err() << url << ": " << r.error << "\n"; return 1; }
+    core.addApp(*r.value);
+    *idOut = r.value->id;
+    // addApp checks it right away (this adopts an install that is already there).
+    for (JobId j : core.runningJobs()) waitJob(core, j, false);
+    const AppState s = core.state(r.value->id);
+    out() << "added " << r.value->id << " (" << r.value->url << ")";
+    if (r.value->options.trackOnly) out() << ": no download for the Frame, track only";
+    else if (!s.installedVersion.isEmpty()) out() << ": installed " << s.installedVersion;
+    out() << "\n" << Qt::flush;
+    return 0;
+}
+
+} // namespace
+
 bool isCliMode(const QStringList& args) {
     for (const auto& a : args)
         if (a == "--check" || a == "--add" || a == "--install" || a == "--list" || a == "--yes") return true;
+    // --update-all with no display: headless.
+    if (args.contains("--update-all") && qEnvironmentVariableIsEmpty("DISPLAY") && qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY"))
+        return true;
     return false;
 }
-int runCli(ICore&, const QStringList&) {
-    QTextStream(stderr) << "not built yet\n";
+
+int runCli(ICore& core, const QStringList& args) {
+    const bool yes = args.contains("--yes");
+    auto value = [&](const QString& flag) {
+        const int i = args.indexOf(flag);
+        return i >= 0 && i + 1 < args.size() ? args[i + 1] : QString();
+    };
+
+    if (args.contains("--list")) {
+        printTable(core);
+        return 0;
+    }
+    if (args.contains("--check")) {
+        const bool ok = waitJob(core, core.checkAll(), yes);
+        printTable(core);
+        return ok ? 0 : 1;
+    }
+    if (args.contains("--update-all")) {
+        if (!yes) {
+            if (!interactive()) { err() << "add --yes to install the updates without asking\n"; return 2; }
+            waitJob(core, core.checkAll(), false);
+            QStringList ids;
+            for (const auto& a : core.apps()) {
+                const AppState s = core.state(a.id);
+                if (s.updateAvailable && !s.devBuild && !a.options.trackOnly && a.options.kind != InstallKind::TrackOnly) {
+                    ids << a.id;
+                    err() << "  " << a.id << " " << s.installedVersion << " -> " << s.latestVersion << "\n";
+                }
+            }
+            if (ids.isEmpty()) { out() << "everything is up to date\n"; return 0; }
+            if (!askLine("Install these updates? [y/N] ").startsWith('y', Qt::CaseInsensitive)) return 0;
+        }
+        QString msg;
+        const bool ok = waitJob(core, core.updateAll(), yes, &msg);
+        out() << msg << "\n" << Qt::flush;
+        return ok ? 0 : 1;
+    }
+    if (args.contains("--add")) {
+        const QString url = value("--add");
+        if (url.isEmpty()) { err() << kUsage; return 2; }
+        if (const QString have = findApp(core, url); !have.isEmpty()) { out() << have << " is already in the list\n"; return 0; }
+        QString id;
+        return addApp(core, url, &id);
+    }
+    if (args.contains("--install")) {
+        const QString what = value("--install");
+        if (what.isEmpty()) { err() << kUsage; return 2; }
+        QString id = findApp(core, what);
+        if (id.isEmpty() && addApp(core, what, &id) != 0) return 1;
+        QString msg;
+        const bool ok = waitJob(core, core.install(id), yes, &msg);
+        out() << id << ": " << (ok ? "" : "FAILED: ") << msg << "\n" << Qt::flush;
+        return ok ? 0 : 1;
+    }
+    err() << kUsage;
     return 2;
 }
-}
+
+} // namespace ftp

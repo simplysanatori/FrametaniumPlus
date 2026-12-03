@@ -1,0 +1,335 @@
+#include "core.h"
+#include "steam/cefsteam.h"
+#include <QPromise>
+#include <QThread>
+
+namespace ftp {
+
+Core::Core(QObject* parent, const Paths& paths) : ICore(parent), m_engine(std::make_unique<Engine>(paths)) {
+    m_installPool.setMaxThreadCount(1);
+    m_checkPool.setMaxThreadCount(1);
+    m_persistPool.setMaxThreadCount(1);
+    m_queryPool.setMaxThreadCount(4);
+    m_steam = std::make_unique<CefSteam>();
+    m_engine->setSteam(m_steam.get());
+    reload();
+}
+
+Core::~Core() {
+    for (const auto& j : m_jobs) { j->cancelled = true; j->cv.wakeAll(); }
+    waitForIdle();
+}
+
+void Core::waitForIdle() {
+    m_persistPool.waitForDone();
+    m_checkPool.waitForDone();
+    m_installPool.waitForDone();
+    m_queryPool.waitForDone();
+}
+
+void Core::post(std::function<void()> f) {
+    QMetaObject::invokeMethod(this, std::move(f), Qt::QueuedConnection);
+}
+
+void Core::reload() {
+    if (m_pendingWrites > 0) { m_reloadWanted = true; return; }
+    m_apps = m_engine->store().apps();
+    m_states = m_engine->store().states();
+    m_settings = m_engine->store().settings();
+}
+
+void Core::reloadState(const QString& id) {
+    m_states.insert(id, m_engine->store().state(id));
+    emit stateChanged(id);
+}
+
+void Core::persist(std::function<void(Store&)> write) {
+    m_pendingWrites++;
+    Engine* e = m_engine.get();
+    m_persistPool.start([this, e, write] {
+        write(e->store());
+        post([this] {
+            if (--m_pendingWrites == 0 && m_reloadWanted) {
+                m_reloadWanted = false;
+                reload();
+                emit appsChanged();
+            }
+        });
+    });
+}
+
+template <typename T> QFuture<Result<T>> Core::query(std::function<Result<T>()> f) {
+    auto promise = std::make_shared<QPromise<Result<T>>>();
+    QFuture<Result<T>> fut = promise->future();
+    promise->start();
+    m_queryPool.start([promise, f] {
+        promise->addResult(f());
+        promise->finish();
+    });
+    return fut;
+}
+
+// ---- queries ----
+
+QFuture<Result<AppConfig>> Core::resolveUrl(const QString& url, const AppOptions& options) {
+    Engine* e = m_engine.get();
+    return query<AppConfig>([e, url, options] { return e->resolve(url, options); });
+}
+
+QFuture<Result<QList<Release>>> Core::releases(const QString& id) {
+    Engine* e = m_engine.get();
+    return query<QList<Release>>([e, id] { return e->releases(id); });
+}
+
+QFuture<Result<QList<CatalogEntry>>> Core::catalog(bool refresh) {
+    Engine* e = m_engine.get();
+    return query<QList<CatalogEntry>>([e, refresh] { return e->catalog(refresh); });
+}
+
+QFuture<Result<QList<ArtCandidate>>> Core::searchArt(const QString& id, ArtKind kind) {
+    Engine* e = m_engine.get();
+    return query<QList<ArtCandidate>>([e, id, kind] { return e->searchArt(id, kind); });
+}
+
+QFuture<Result<QList<AppConfig>>> Core::searchGithub(const QString& q) {
+    Engine* e = m_engine.get();
+    return query<QList<AppConfig>>([e, q] { return e->searchGithub(q); });
+}
+
+// ---- config ----
+
+void Core::addApp(const AppConfig& in) {
+    AppConfig c = in;
+    if (c.id.isEmpty()) c.id = m_engine->store().uniqueId(c.name.isEmpty() ? GitHub::parseRepo(c.url).name : c.name);
+    if (c.name.isEmpty()) c.name = c.id;
+    bool replaced = false;
+    for (auto& a : m_apps) if (a.id == c.id) { a = c; replaced = true; }
+    if (!replaced) m_apps << c;
+    persist([c](Store& s) { s.putApp(c); });
+    emit appsChanged();
+    check(c.id);   // adopts an existing install
+}
+
+void Core::updateApp(const AppConfig& c) {
+    for (auto& a : m_apps) if (a.id == c.id) a = c;
+    persist([c](Store& s) { s.putApp(c); });
+    emit appsChanged();
+}
+
+void Core::markUpdated(const QString& id) {
+    AppState& st = m_states[id];
+    if (!st.latestVersion.isEmpty()) st.installedVersion = st.latestVersion;
+    st.updateAvailable = false;
+    const QString v = st.installedVersion;
+    persist([id, v](Store& s) {
+        s.updateState(id, [&](AppState& x) { if (!v.isEmpty()) x.installedVersion = v; x.updateAvailable = false; x.devBuild = false; });
+    });
+    emit stateChanged(id);
+}
+
+void Core::setSettings(const Settings& s) {
+    const bool tok = m_settings.hasGithubToken, key = m_settings.hasSteamGridDbKey;
+    m_settings = s;
+    m_settings.hasGithubToken = tok;
+    m_settings.hasSteamGridDbKey = key;
+    persist([s](Store& st) { st.putSettings(s); });
+    emit settingsChanged();
+}
+
+void Core::setGithubToken(const QString& token) {
+    m_settings.hasGithubToken = !token.trimmed().isEmpty();
+    persist([token](Store& s) { s.setGithubToken(token); });
+    emit settingsChanged();
+}
+
+void Core::setSteamGridDbKey(const QString& key) {
+    m_settings.hasSteamGridDbKey = !key.trimmed().isEmpty() || !m_engine->store().steamGridDbKey().isEmpty();
+    persist([key](Store& s) { s.setSteamGridDbKey(key); });
+    emit settingsChanged();
+}
+
+QByteArray Core::exportJson() const {
+    m_persistPool.waitForDone();
+    return m_engine->exportJson();
+}
+
+ImportReport Core::importJson(const QByteArray& data) {
+    m_persistPool.waitForDone();
+    const ImportReport r = m_engine->importJson(data);
+    reload();
+    emit appsChanged();
+    for (auto it = m_states.begin(); it != m_states.end(); ++it) emit stateChanged(it.key());
+    return r;
+}
+
+// ---- jobs ----
+
+JobContext Core::contextFor(const std::shared_ptr<Job>& job) {
+    JobContext c;
+    const JobId id = job->id;
+    c.progress = [this, id](const QString& appId, const QString& step, int pc) {
+        post([this, id, appId, step, pc] { emit jobProgress(id, appId, step, pc); });
+    };
+    c.cancelled = [job] { return job->cancelled.load(); };
+    c.rateLimit = [this](int remaining, const QDateTime& reset) { post([this, remaining, reset] { emit rateLimit(remaining, reset); }); };
+    c.confirm = [this, job](ConfirmKind kind, const QVariantMap& details) -> QString {
+        {
+            QMutexLocker l(&job->m);
+            job->answer.reset();
+        }
+        const JobId id = job->id;
+        post([this, id, kind, details] { emit needsConfirm(id, kind, details); });
+        QMutexLocker l(&job->m);
+        while (!job->answer && !job->cancelled) job->cv.wait(&job->m, 200);
+        if (job->cancelled || !job->answer) return QStringLiteral("no");
+        return *job->answer;
+    };
+    return c;
+}
+
+JobId Core::startJob(QThreadPool& pool, const QString& appId, Work work) {
+    auto job = std::make_shared<Job>();
+    job->id = m_next++;
+    job->appId = appId;
+    m_jobs.insert(job->id, job);
+    const JobContext ctx = contextFor(job);
+    QThreadPool* writes = &m_persistPool;
+    pool.start([this, job, ctx, work, writes] {
+        writes->waitForDone();   // config written by addApp & co. is on disk first
+        Outcome o;
+        try {
+            o = work(job, ctx);
+        } catch (const std::exception& e) {
+            o = Outcome::bad(QString::fromLocal8Bit(e.what()));
+        }
+        post([this, job, o] {
+            m_jobs.remove(job->id);
+            if (job->id == m_checkAllJob) m_checkAllJob = 0;
+            reload();
+            emit appsChanged();
+            if (!job->appId.isEmpty()) emit stateChanged(job->appId);
+            emit jobFinished(job->id, o.ok, o.message);
+        });
+    });
+    return job->id;
+}
+
+JobId Core::checkAll() {
+    if (m_checkAllJob) return m_checkAllJob;
+    m_checkAllJob = startJob(m_checkPool, {}, [this](const std::shared_ptr<Job>& job, const JobContext& ctx) {
+        const QList<AppConfig> apps = m_engine->store().apps();
+        int ok = 0, updates = 0, failed = 0;
+        bool limited = false;
+        for (int i = 0; i < apps.size(); ++i) {
+            const QString id = apps[i].id;
+            if (ctx.stop()) return Outcome{false, QStringLiteral("cancelled"), false, true};
+            if (limited) {
+                post([this, j = job->id, id] { emit appFinished(j, id, false, QStringLiteral("not checked: GitHub's rate limit")); });
+                continue;
+            }
+            ctx.step(id, QStringLiteral("Checking"), i * 100 / qMax(1, apps.size()));
+            const Outcome o = m_engine->check(id, ctx);
+            limited = o.rateLimited;
+            o.ok ? ok++ : failed++;
+            const AppState st = m_engine->store().state(id);
+            if (st.updateAvailable && !st.devBuild) updates++;
+            post([this, j = job->id, id, o] { reloadState(id); emit appFinished(j, id, o.ok, o.message); });
+        }
+        if (!apps.isEmpty()) ctx.step({}, QStringLiteral("Done"), 100);
+        QString msg = updates == 1 ? QStringLiteral("1 update") : QStringLiteral("%1 updates").arg(updates);
+        if (failed) msg += QStringLiteral(", %1 could not be checked").arg(failed);
+        if (limited) msg += QStringLiteral(" (GitHub's rate limit)");
+        Outcome out = Outcome::good(msg);
+        out.ok = failed == 0;
+        return out;
+    });
+    return m_checkAllJob;
+}
+
+JobId Core::check(const QString& id) {
+    if (m_checkAllJob) return m_checkAllJob;   // single-flight: the full check covers it
+    return startJob(m_checkPool, id, [this, id](const std::shared_ptr<Job>&, const JobContext& ctx) {
+        ctx.step(id, QStringLiteral("Checking"), 10);
+        const Outcome o = m_engine->check(id, ctx);
+        ctx.step(id, QStringLiteral("Done"), 100);
+        return o;
+    });
+}
+
+JobId Core::install(const QString& id, const QString& tag) {
+    return startJob(m_installPool, id, [this, id, tag](const std::shared_ptr<Job>&, const JobContext& ctx) {
+        return m_engine->install(id, tag, ctx);
+    });
+}
+
+JobId Core::updateAll() {
+    return startJob(m_installPool, {}, [this](const std::shared_ptr<Job>& job, const JobContext& ctx) {
+        // Fresh check first, then everything with an update that is not a dev build or track only.
+        const QList<AppConfig> apps = m_engine->store().apps();
+        for (int i = 0; i < apps.size(); ++i) {
+            if (ctx.stop()) return Outcome{false, QStringLiteral("cancelled"), false, true};
+            ctx.step(apps[i].id, QStringLiteral("Checking"), i * 10 / qMax(1, apps.size()));
+            const Outcome o = m_engine->check(apps[i].id, ctx);
+            post([this, id = apps[i].id] { reloadState(id); });
+            if (o.rateLimited) break;
+        }
+        const QStringList ids = m_engine->updatable();
+        QStringList done, failed;
+        for (int i = 0; i < ids.size(); ++i) {
+            if (ctx.stop()) return Outcome{false, QStringLiteral("cancelled"), false, true};
+            const QString id = ids[i];
+            JobContext sub = ctx;
+            const int from = 10 + i * 90 / ids.size(), span = 90 / ids.size();
+            sub.progress = [ctx, from, span](const QString& a, const QString& s, int pc) { ctx.step(a, s, from + pc * span / 100); };
+            const Outcome o = m_engine->install(id, {}, sub);
+            (o.ok ? done : failed) << id;
+            post([this, j = job->id, id, o] { reloadState(id); emit appFinished(j, id, o.ok, o.message); });
+        }
+        ctx.step({}, QStringLiteral("Done"), 100);
+        if (ids.isEmpty()) return Outcome::good(QStringLiteral("everything is up to date"));
+        QString msg = QStringLiteral("%1 updated").arg(done.size());
+        if (!failed.isEmpty()) msg += QStringLiteral(", %1 failed").arg(failed.size());
+        Outcome out = Outcome::good(msg);
+        out.ok = failed.isEmpty();
+        return out;
+    });
+}
+
+JobId Core::rollback(const QString& id) {
+    return startJob(m_installPool, id, [this, id](const std::shared_ptr<Job>&, const JobContext& ctx) { return m_engine->rollback(id, ctx); });
+}
+
+JobId Core::removeApp(const QString& id, bool runUninstaller) {
+    return startJob(m_installPool, id, [this, id, runUninstaller](const std::shared_ptr<Job>&, const JobContext& ctx) {
+        return m_engine->remove(id, runUninstaller, ctx);
+    });
+}
+
+JobId Core::addToSteam(const QString& id) {
+    return startJob(m_installPool, id, [this, id](const std::shared_ptr<Job>&, const JobContext& ctx) { return m_engine->addToSteam(id, ctx); });
+}
+
+JobId Core::removeFromSteam(const QString& id) {
+    return startJob(m_installPool, id, [this, id](const std::shared_ptr<Job>&, const JobContext& ctx) { return m_engine->removeFromSteam(id, ctx); });
+}
+
+JobId Core::applyArt(const QString& id, const ArtCandidate& art) {
+    return startJob(m_installPool, id, [this, id, art](const std::shared_ptr<Job>&, const JobContext& ctx) { return m_engine->applyArt(id, art, ctx); });
+}
+
+void Core::cancel(JobId id) {
+    if (auto j = m_jobs.value(id)) {
+        j->cancelled = true;
+        j->cv.wakeAll();
+    }
+}
+
+void Core::confirm(JobId id, const QString& answer) {
+    if (auto j = m_jobs.value(id)) {
+        QMutexLocker l(&j->m);
+        j->answer = answer;
+        j->cv.wakeAll();
+    }
+}
+
+} // namespace ftp

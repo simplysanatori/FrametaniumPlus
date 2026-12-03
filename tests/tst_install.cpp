@@ -1,0 +1,422 @@
+// End to end on the engine: a fake GitHub serving releases built here, installs into a temp home.
+#include "core/engine.h"
+#include "core/install/extract.h"
+#include "core/install/kinds.h"
+#include "core/install/procs.h"
+#include "fakehttp.h"
+#include "testutil.h"
+#include <QtTest>
+#include <sys/stat.h>
+using namespace ftp;
+
+// Releases of one repo on the fake server, newest first.
+struct FakeRepo {
+    FakeHttp& srv;
+    QString slug;
+    QJsonArray releases;
+    FakeRepo(FakeHttp& s, QString sl) : srv(s), slug(std::move(sl)) { publish(); }
+    void add(const QString& tag, const QList<FakeAsset>& assets, bool pre = false) {
+        releases.prepend(releaseJson(srv.base(), tag, assets, pre));
+        for (const auto& a : assets) srv.route(("/dl/" + tag + "/" + a.name).toUtf8(), a.data);
+        publish();
+    }
+    void publish() {
+        // A new ETag per change, like GitHub.
+        const QByteArray body = QJsonDocument(releases).toJson();
+        srv.route(("/repos/" + slug + "/releases?per_page=20").toUtf8(), body, "\"" + QByteArray::number(qHash(body)) + "\"");
+    }
+};
+
+static QByteArray tarGz(const QList<Member>& m) {
+    QTemporaryDir d;
+    const QString f = d.path() + "/a.tar.gz";
+    makeArchive(f, m);
+    return readBytes(f);
+}
+
+struct Asks {
+    QList<ConfirmKind> kinds;
+    QList<QVariantMap> details;
+    std::function<QString(ConfirmKind, const QVariantMap&)> answer = [](ConfirmKind, const QVariantMap&) { return QString("no"); };
+    JobContext ctx() {
+        JobContext c;
+        c.confirm = [this](ConfirmKind k, const QVariantMap& d) { kinds << k; details << d; return answer(k, d); };
+        c.progress = [this](const QString&, const QString&, int pc) { percents << pc; };
+        return c;
+    }
+    QList<int> percents;
+};
+
+class TestInstall : public QObject { Q_OBJECT
+    QScopedPointer<TempHome> home;
+    QScopedPointer<FakeHttp> srv;
+    QScopedPointer<Engine> eng;
+
+    AppConfig addApp(const QString& id, const QString& slug, InstallKind kind = InstallKind::Auto) {
+        AppConfig c;
+        c.id = id;
+        c.name = id;
+        c.url = "https://github.com/" + slug;
+        c.options.kind = kind;
+        c.options.addToSteam = false;
+        eng->store().putApp(c);
+        return c;
+    }
+    QString H(const QString& rel) const { return home->path() + "/" + rel; }
+
+private slots:
+    void init() {
+        home.reset(new TempHome);
+        srv.reset(new FakeHttp);
+        qputenv("FTPLUS_GITHUB_API", srv->base().toUtf8());
+        eng.reset(new Engine(Paths::fromEnvironment()));
+    }
+    void cleanup() { eng.reset(); srv.reset(); home.reset(); }
+
+    // ---- extraction ----
+    void extractRefusesEscapes_data() {
+        QTest::addColumn<QList<Member>>("members");
+        QTest::newRow("dotdot") << QList<Member>{{"../evil", "x"}};
+        QTest::newRow("absolute") << QList<Member>{{"/tmp/ftplus-evil", "x"}};
+        QTest::newRow("link-out") << QList<Member>{{"a/l", {}, false, false, "../../etc"}};
+        QTest::newRow("link-abs") << QList<Member>{{"l", {}, false, false, "/etc/passwd"}};
+        QTest::newRow("F5-chain") << QList<Member>{{"a/b/up", {}, false, false, ".."}, {"a/b/up/../../x", "x"}};
+        QTest::newRow("link-through-link") << QList<Member>{{"d/up", {}, false, false, ".."}, {"d/x", {}, false, false, "up/.."}};
+        QTest::newRow("write-through-link") << QList<Member>{{"l", {}, false, false, "."}, {"l/f", "x"}};
+        QTest::newRow("hardlink-out") << QList<Member>{{"h", {}, false, false, {}, "../../etc/passwd"}};
+    }
+    void extractRefusesEscapes() {
+        QFETCH(QList<Member>, members);
+        QTemporaryDir d;
+        const QString a = d.path() + "/x.tar.gz";
+        QVERIFY(makeArchive(a, members));
+        QString err;
+        QVERIFY(!archive::extract(a, d.path() + "/out/inner", &err));
+        QVERIFY(!err.isEmpty());
+        QVERIFY(!QFile::exists(d.path() + "/evil"));
+        QVERIFY(!QFile::exists(d.path() + "/out/x"));
+        QVERIFY(!QFile::exists("/tmp/ftplus-evil"));
+    }
+    void extractNormalAndUnderSymlinkedParent() {
+        QTemporaryDir d;
+        QDir().mkpath(d.path() + "/real");
+        QVERIFY(QFile::link(d.path() + "/real", d.path() + "/linked"));
+        const QString z = d.path() + "/z.zip";
+        QVERIFY(makeArchive(z, {{"app/run.sh", "#!/bin/sh\n", true}}));
+        QString zerr;
+        QVERIFY2(archive::extract(z, d.path() + "/zip", &zerr), qPrintable(zerr));
+        QVERIFY(QFileInfo(d.path() + "/zip/app/run.sh").isExecutable());
+        const QString a = d.path() + "/x.tar.gz";
+        QVERIFY(makeArchive(a, {{"top/", {}, false, true}, {"top/bin/tool", fakeAarch64Elf(), true}, {"top/lib/libx.so.1", "lib"},
+                                {"top/lib/libx.so", {}, false, false, "libx.so.1"}, {"top/hard", {}, false, false, {}, "top/lib/libx.so.1"}}));
+        QString err;
+        QVERIFY2(archive::extract(a, d.path() + "/linked/out", &err), qPrintable(err));
+        const QString root = archive::contentRoot(d.path() + "/linked/out");
+        QCOMPARE(QFileInfo(root).fileName(), QString("top"));
+        QVERIFY(QFileInfo(root + "/bin/tool").isExecutable());
+        QCOMPARE(readBytes(root + "/lib/libx.so"), QByteArray("lib"));
+        QCOMPARE(readBytes(root + "/hard"), QByteArray("lib"));
+        QCOMPARE(install::findPrograms(root), QStringList{"bin/tool"});
+    }
+
+    // ---- library app: install, update with user files, rollback ----
+    void libraryApp() {
+        FakeRepo repo(*srv, "o/tool");
+        repo.add("v1.0.0", {{"tool-1.0.0-linux-arm64.tar.gz", tarGz({{"tool-1.0.0/bin/tool", fakeAarch64Elf(), true},
+                                                                       {"tool-1.0.0/data.txt", "one"}})}});
+        addApp("tool", "o/tool");
+        Asks asks;
+        Outcome o = eng->install("tool", {}, asks.ctx());
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QVERIFY(asks.kinds.isEmpty());
+        QVERIFY(asks.percents.contains(100));
+        QVERIFY(std::is_sorted(asks.percents.begin(), asks.percents.end()));
+        AppState st = eng->store().state("tool");
+        QCOMPARE(st.installedVersion, QString("1.0.0"));
+        QCOMPARE(st.kind, InstallKind::LibraryApp);
+        QVERIFY(st.verified);
+        QCOMPARE(QFileInfo(H("Applications/tool/current")).symLinkTarget(), H("Applications/tool/1.0.0"));
+        const QByteArray run = readBytes(H("Applications/tool/run.sh"));
+        QVERIFY(run.contains("cd \"$D\"/'bin'"));
+        QVERIFY(run.contains("exec ./'tool'"));
+        QVERIFY(QFileInfo(H("Applications/tool/run.sh")).isExecutable());
+        QCOMPARE(eng->store().app("tool")->options.program, QString("bin/tool"));
+        // The user puts a save in the install folder.
+        writeText(H("Applications/tool/current/saves/game.sav"), "mine");
+
+        repo.add("v1.1.0", {{"tool-1.1.0-linux-arm64.tar.gz", tarGz({{"tool-1.1.0/bin/tool", fakeAarch64Elf(), true},
+                                                                       {"tool-1.1.0/data.txt", "two"}})}});
+        QVERIFY(eng->check("tool", {}).ok);
+        st = eng->store().state("tool");
+        QVERIFY(st.updateAvailable);
+        QCOMPARE(eng->updatable(), QStringList{"tool"});
+        o = eng->install("tool", {}, asks.ctx());
+        QVERIFY2(o.ok, qPrintable(o.message));
+        st = eng->store().state("tool");
+        QCOMPARE(st.installedVersion, QString("1.1.0"));
+        QCOMPARE(st.previousVersion, QString("1.0.0"));
+        QVERIFY(!st.updateAvailable);
+        QCOMPARE(readBytes(H("Applications/tool/current/data.txt")), QByteArray("two"));
+        QCOMPARE(readBytes(H("Applications/tool/current/saves/game.sav")), QByteArray("mine"));
+        QVERIFY(QFileInfo(H("Applications/tool/1.0.0")).isDir());
+
+        o = eng->rollback("tool", asks.ctx());
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QCOMPARE(eng->store().state("tool").installedVersion, QString("1.0.0"));
+        QCOMPARE(readBytes(H("Applications/tool/current/data.txt")), QByteArray("one"));
+        // A fresh check sees the symlink: 1.0.0 with an update.
+        QVERIFY(eng->check("tool", {}).ok);
+        QVERIFY(eng->store().state("tool").updateAvailable);
+
+        // Reinstall the same version keeps the save.
+        writeText(H("Applications/tool/current/saves/two.sav"), "again");
+        o = eng->install("tool", "v1.0.0", asks.ctx());
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QCOMPARE(readBytes(H("Applications/tool/current/saves/two.sav")), QByteArray("again"));
+        QCOMPARE(QFileInfo(H("Applications/tool/current")).symLinkTarget(), H("Applications/tool/1.0.0"));
+        QVERIFY(!QFileInfo::exists(H("Applications/tool/1.0.0.reinstall")));
+        // Reinstalling the current one keeps the version to roll back to.
+        QCOMPARE(eng->store().state("tool").previousVersion, QString("1.1.0"));
+        QVERIFY(QFileInfo(H("Applications/tool/1.1.0")).isDir());
+    }
+
+    void libraryAppPicksProgram() {
+        FakeRepo repo(*srv, "o/two");
+        repo.add("v2", {{"two-linux-arm64.tar.gz", tarGz({{"bin/a", fakeAarch64Elf(), true}, {"bin/b", fakeAarch64Elf(), true}})}});
+        addApp("two", "o/two");
+        Asks asks;
+        asks.answer = [](ConfirmKind k, const QVariantMap& d) { return k == ConfirmKind::PickProgram ? d["choices"].toStringList().last() : QString("no"); };
+        const Outcome o = eng->install("two", {}, asks.ctx());
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QCOMPARE(asks.kinds, QList<ConfirmKind>{ConfirmKind::PickProgram});
+        QCOMPARE(eng->store().app("two")->options.program, QString("bin/b"));
+    }
+
+    void runShQuoting() {
+        QVERIFY(!install::validProgram("../x"));
+        QVERIFY(!install::validProgram("a/../../x"));
+        QVERIFY(!install::validProgram("/bin/sh"));
+        QVERIFY(!install::validProgram("a\nb"));
+        const QByteArray s = install::launcherScript("odd dir/it's $(x)");
+        QVERIFY(s.contains("cd \"$D\"/'odd dir'"));
+        QVERIFY(s.contains("exec ./'it'\\''s $(x)'"));
+    }
+
+    // ---- its installer ----
+    void installerApp() {
+        // Writes VERSION into $HOME and records what it saw.
+        const QByteArray script =
+            "#!/bin/bash\nset -e\nmkdir -p \"$HOME/Games/inst/app\"\n"
+            "cp \"$FRAME_UPDATES_SRC/VERSION\" \"$HOME/Games/inst/app/VERSION\"\n"
+            "{ echo \"plus=$FRAMETANIUM_PLUS\"; echo \"src=$FRAME_UPDATES_SRC\"; echo \"preload=${LD_PRELOAD:-none}\";"
+            " echo \"rt=${STEAM_RUNTIME:-none}\"; if read -t 1 x; then echo stdin=open; else echo stdin=closed; fi; } > \"$HOME/Games/inst/seen\"\n"
+            "echo installer-output\n";
+        FakeRepo repo(*srv, "o/inst");
+        repo.add("v1.2.0", {{"inst-1.2.0-linux-arm64.tar.gz", tarGz({{"inst/install.sh", script, true}, {"inst/VERSION", "inst 1.2.0-7-gabcdef12\n"}})}});
+        AppConfig c = addApp("inst", "o/inst");
+        c.options.versionFile = "~/Games/inst/app/VERSION";
+        eng->store().putApp(c);
+        qputenv("LD_PRELOAD", "");
+        qputenv("STEAM_RUNTIME", "1");
+
+        Asks asks;   // says no
+        Outcome o = eng->install("inst", {}, asks.ctx());
+        QVERIFY(!o.ok);
+        QVERIFY(o.cancelled);
+        QCOMPARE(asks.kinds, QList<ConfirmKind>{ConfirmKind::TrustInstaller});
+        QCOMPARE(asks.details[0]["repo"].toString(), QString("o/inst"));
+        QCOMPARE(asks.details[0]["scriptPath"].toString(), QString("install.sh"));
+        QVERIFY(asks.details[0]["firstLines"].toString().startsWith("#!/bin/bash"));
+        QVERIFY(!QFile::exists(H("Games/inst/app/VERSION")));
+
+        asks.answer = [](ConfirmKind, const QVariantMap&) { return QString("yes"); };
+        o = eng->install("inst", {}, asks.ctx());
+        qunsetenv("STEAM_RUNTIME");
+        qunsetenv("LD_PRELOAD");
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QVERIFY(eng->store().isTrusted("o/inst"));
+        const AppState st = eng->store().state("inst");
+        QCOMPARE(st.kind, InstallKind::Installer);
+        QCOMPARE(st.installedVersion, QString("1.2.0-7-gabcdef12"));   // read back from its VERSION file
+        QVERIFY(st.devBuild);
+        const QByteArray seen = readBytes(H("Games/inst/seen"));
+        QVERIFY2(seen.contains("plus=1"), seen.constData());
+        QVERIFY(seen.contains("preload=none"));
+        QVERIFY(seen.contains("rt=none"));
+        QVERIFY(seen.contains("stdin=closed"));
+        QVERIFY(seen.contains("src=" + eng->paths().workDir().toUtf8()));
+        QVERIFY(readBytes(eng->logFile("inst")).contains("installer-output"));
+        // Trusted now: no question the second time. Dev build: never in Update All.
+        const int asked = asks.kinds.size();
+        o = eng->install("inst", {}, asks.ctx());
+        QVERIFY(o.ok);
+        QCOMPARE(asks.kinds.size(), asked);
+        QVERIFY(eng->check("inst", {}).ok);
+        QVERIFY(eng->updatable().isEmpty());
+        // Work folders are cleaned up.
+        QVERIFY(QDir(eng->paths().workDir()).entryList(QDir::NoDotAndDotDot | QDir::AllEntries).isEmpty());
+    }
+
+    void installerTimeoutKillsGroup() {
+        FakeRepo repo(*srv, "o/slow");
+        repo.add("v1", {{"slow-linux-arm64.tar.gz", tarGz({{"install.sh", "sleep 30 &\necho $! > \"$HOME/child\"\nsleep 30\n", true}})}});
+        addApp("slow", "o/slow");
+        eng->store().setTrusted("o/slow", true);
+        eng->installerTimeoutMs = 700;
+        QElapsedTimer t;
+        t.start();
+        const Outcome o = eng->install("slow", {}, JobContext{});
+        QVERIFY(!o.ok);
+        QVERIFY2(o.message.contains("too long"), qPrintable(o.message));
+        QVERIFY(t.elapsed() < 10000);
+        const int child = readBytes(H("child")).trimmed().toInt();
+        QVERIFY(child > 0);
+        QTRY_VERIFY_WITH_TIMEOUT(!QFileInfo::exists(QString("/proc/%1/cmdline").arg(child)) ||
+                                     readBytes(QString("/proc/%1/stat").arg(child)).contains(" Z "), 3000);
+        QVERIFY(!eng->store().state("slow").lastError.isEmpty());
+        QVERIFY(eng->store().state("slow").installedVersion.isEmpty());
+    }
+
+    // ---- AppImage ----
+    void appImageSwapAndRollback() {
+        FakeRepo repo(*srv, "o/thing");
+        repo.add("v1", {{"Thing-1-aarch64.AppImage", "image-one"}, {"Thing-1-x86_64.AppImage", "x86"}});
+        addApp("thing", "o/thing");
+        QVERIFY(eng->install("thing", {}, JobContext{}).ok);
+        const QString p = H("Applications/thing/thing.AppImage");
+        QCOMPARE(readBytes(p), QByteArray("image-one"));
+        QVERIFY(QFileInfo(p).isExecutable());
+        QCOMPARE(eng->store().state("thing").kind, InstallKind::AppImage);
+        repo.add("v2", {{"Thing-2-aarch64.AppImage", "image-two"}});
+        QVERIFY(eng->install("thing", {}, JobContext{}).ok);
+        QCOMPARE(readBytes(p), QByteArray("image-two"));
+        QCOMPARE(readBytes(p + ".old"), QByteArray("image-one"));
+        QVERIFY(eng->rollback("thing", JobContext{}).ok);
+        QCOMPARE(readBytes(p), QByteArray("image-one"));
+        QCOMPARE(eng->store().state("thing").installedVersion, QString("1"));
+        QCOMPARE(eng->store().state("thing").previousVersion, QString("2"));
+    }
+
+    void adoptsExistingAppImageBySha256() {
+        FakeRepo repo(*srv, "o/bs");
+        repo.add("v1.0", {{"BS-1.0-arm64.AppImage", "old-image"}});
+        repo.add("v1.1", {{"BS-1.1-arm64.AppImage", "new-image"}});
+        writeText(H("Applications/BS.AppImage"), "old-image", true);
+        AppConfig c = addApp("bs", "o/bs", InstallKind::AppImage);
+        c.options.appImagePath = "~/Applications/BS.AppImage";
+        eng->store().putApp(c);
+        QVERIFY(eng->check("bs", {}).ok);
+        AppState st = eng->store().state("bs");
+        QCOMPARE(st.installedVersion, QString("1.0"));
+        QVERIFY(st.updateAvailable);
+        QVERIFY(eng->install("bs", {}, JobContext{}).ok);
+        QCOMPARE(readBytes(H("Applications/BS.AppImage")), QByteArray("new-image"));   // existing path kept
+        QVERIFY(eng->check("bs", {}).ok);
+        QCOMPARE(eng->store().state("bs").installedVersion, QString("1.1"));
+    }
+
+    // ---- verification ----
+    void digestMismatchStops() {
+        FakeRepo repo(*srv, "o/bad");
+        repo.add("v1", {{"bad-linux-arm64.tar.gz", tarGz({{"bin/x", fakeAarch64Elf(), true}}), true, QString(64, 'a')}});
+        addApp("bad", "o/bad");
+        const Outcome o = eng->install("bad", {}, JobContext{});
+        QVERIFY(!o.ok);
+        QVERIFY(o.message.contains("checksum"));
+        QVERIFY(!QFileInfo::exists(H("Applications/bad")));
+        QCOMPARE(eng->store().state("bad").lastError, o.message);
+    }
+    void noDigestIsNotVerified() {
+        FakeRepo repo(*srv, "o/nd");
+        repo.add("v1", {{"nd-linux-arm64.tar.gz", tarGz({{"bin/x", fakeAarch64Elf(), true}}), false}});
+        addApp("nd", "o/nd");
+        const Outcome o = eng->install("nd", {}, JobContext{});
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QVERIFY(o.message.contains("not verified"));
+        QVERIFY(!eng->store().state("nd").verified);
+        QVERIFY(readBytes(eng->logFile("nd")).contains("not verified"));
+    }
+
+    // ---- running apps ----
+    void runningAppBlocksBeforeDownload() {
+        FakeRepo repo(*srv, "o/run");
+        repo.add("v1", {{"run-linux-arm64.tar.gz", tarGz({{"bin/x", fakeAarch64Elf(), true}})}});
+        addApp("run", "o/run");
+        QVERIFY(eng->install("run", {}, JobContext{}).ok);
+        // A program started from the install folder (a copy of sleep with a long name).
+        const QString prog = H("Applications/run/current/bin/a-very-long-process-name");
+        QVERIFY(QFile::copy("/usr/bin/sleep", prog));
+        QFile::setPermissions(prog, QFileDevice::ReadOwner | QFileDevice::ExeOwner);
+        QProcess p;
+        p.start(prog, {"30"});
+        QVERIFY(p.waitForStarted());
+        auto found = procs::find({H("Applications/run")}, {});
+        QVERIFY(found);
+        QCOMPARE(found->pid, int(p.processId()));
+        // By name only (comm is cut to 15 characters).
+        QVERIFY(procs::find({}, {"a-very-long-process-name"}));
+        QVERIFY(!procs::find({H("Applications/nothing")}, {"no-such-process-name"}));
+
+        repo.add("v2", {{"run2-linux-arm64.tar.gz", tarGz({{"bin/x", fakeAarch64Elf(), true}})}});
+        const int before = srv->seen.size();
+        Asks asks;
+        const Outcome o = eng->install("run", {}, asks.ctx());
+        QVERIFY(!o.ok);
+        QVERIFY2(o.message.contains("is running"), qPrintable(o.message));
+        QCOMPARE(asks.kinds, QList<ConfirmKind>{ConfirmKind::CloseRunningApp});
+        for (int i = before; i < srv->seen.size(); ++i) QVERIFY(!srv->seen[i].path.startsWith("/dl/"));   // nothing downloaded
+        p.kill();
+        p.waitForFinished();
+        QVERIFY(eng->install("run", {}, JobContext{}).ok);
+    }
+
+    void trackOnlyAndRemove() {
+        FakeRepo repo(*srv, "o/tr");
+        repo.add("v3", {{"tr-windows.zip", "w"}});
+        AppConfig c = addApp("tr", "o/tr", InstallKind::TrackOnly);
+        c.options.trackOnly = true;
+        eng->store().putApp(c);
+        QVERIFY(eng->check("tr", {}).ok);
+        QCOMPARE(eng->store().state("tr").latestVersion, QString("3"));
+        QVERIFY(!eng->install("tr", {}, JobContext{}).ok);
+        QVERIFY(eng->remove("tr", false, JobContext{}).ok);
+        QVERIFY(!eng->store().app("tr"));
+    }
+
+    void removeLibraryApp() {
+        FakeRepo repo(*srv, "o/rm");
+        repo.add("v1", {{"rm-linux-arm64.tar.gz", tarGz({{"bin/x", fakeAarch64Elf(), true}})}});
+        addApp("rm", "o/rm");
+        QVERIFY(eng->install("rm", {}, JobContext{}).ok);
+        QVERIFY(eng->remove("rm", true, JobContext{}).ok);
+        QVERIFY(!QFileInfo::exists(H("Applications/rm")));
+        QVERIFY(eng->store().state("rm").installedVersion.isEmpty());
+    }
+
+    void failedCheckKeepsLatest() {
+        FakeRepo repo(*srv, "o/k");
+        repo.add("v1", {{"k-linux-arm64.tar.gz", "x"}});
+        addApp("k", "o/k");
+        QVERIFY(eng->check("k", {}).ok);
+        srv->routes.remove("/repos/o/k/releases?per_page=20");
+        QDir(eng->paths().httpCacheDir()).removeRecursively();
+        QVERIFY(!eng->check("k", {}).ok);
+        const AppState st = eng->store().state("k");
+        QCOMPARE(st.latestVersion, QString("1"));
+        QVERIFY(!st.lastError.isEmpty());
+    }
+
+    void resolveUrl() {
+        FakeRepo repo(*srv, "o/res");
+        repo.add("v1", {{"Res-1-aarch64.AppImage", "x"}});
+        const auto r = eng->resolve("https://github.com/o/res", AppOptions{});
+        QVERIFY2(r.ok(), qPrintable(r.error));
+        QCOMPARE(r.value->id, QString("res"));
+        QCOMPARE(r.value->options.kind, InstallKind::AppImage);
+        QVERIFY(!eng->resolve("not a link", AppOptions{}).ok());
+        QVERIFY(!eng->resolve("o/none", AppOptions{}).ok());
+    }
+};
+
+QTEST_GUILESS_MAIN(TestInstall)
+#include "tst_install.moc"

@@ -1,0 +1,210 @@
+[
+  {
+    "tag_name": "v0.2.1",
+    "name": "AwakeningFrame 0.2.1",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-22T12:23:15Z",
+    "published_at": "2026-11-22T12:50:31Z",
+    "html_url": "https://github.com/simplysanatori/AwakeningFrame/releases/tag/v0.2.1",
+    "body": "Pre-release. A small fix for the PC VR builds after their first test on Windows.\n\n## What changed\n\n- PC VR: the game no longer crashes when it builds the game code while you're in VR. This happened on the first start after setting up the game files.\n- I've now run the Windows build once, with a Steam Frame over Steam Link. It works, but treat it as a test build. The Linux build still hasn't been t",
+    "assets": [
+      {
+        "name": "AwakeningFrame-0.2.1-framedrop-linux-arm64.zip",
+        "size": 97046358,
+        "digest": "sha256:dad18376990bf049a3c72117fbb46d2da3d7238fa4e29938d077cb96f374ed6f",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-22T12:50:30Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.1/AwakeningFrame-0.2.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "awakeningframe-0.2.1-linux-arm64.tar.gz",
+        "size": 95219012,
+        "digest": "sha256:8b42a7ccb36f73a2ea41595f6a20b4bf5532fb615de5d1f96830e7303bcb34d7",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-22T12:50:29Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.1/awakeningframe-0.2.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "AwakeningFrame-0.2.1-linux-x86_64-pcvr.AppImage",
+        "size": 113859064,
+        "digest": "sha256:5f19f9990e5d579767de45d07d1db8d89607f7ae989e7288e0eeaf859a8382a2",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-11-22T12:50:30Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.1/AwakeningFrame-0.2.1-linux-x86_64-pcvr.AppImage"
+      },
+      {
+        "name": "AwakeningFrame-0.2.1-windows-x64-pcvr.zip",
+        "size": 101861785,
+        "digest": "sha256:2cb3e3bce30d9abc829c11c06bbf1b114f9154d56580384344b817cb6971670f",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-22T12:50:30Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.1/AwakeningFrame-0.2.1-windows-x64-pcvr.zip"
+      },
+      {
+        "name": "awakeningframe.framedrop.json",
+        "size": 317,
+        "digest": "sha256:d228950a215225734a111c9fb2ad39a8c6a6263a2f3aa40aaa861e5f632e8765",
+        "content_type": "application/json",
+        "updated_at": "2026-11-22T12:50:22Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.1/awakeningframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 537,
+        "digest": "sha256:a644ec6943d6fee6c51f858cbcfda595d77fa6525e37b0bd24ea9c340338785d",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-22T12:50:23Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.2.0",
+    "name": "AwakeningFrame 0.2.0",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-22T06:05:30Z",
+    "published_at": "2026-11-22T06:50:46Z",
+    "html_url": "https://github.com/simplysanatori/AwakeningFrame/releases/tag/v0.2.0",
+    "body": "Pre-release. This one moves AwakeningFrame onto LAS Recomp 0.6 and adds a lot of new VR work. Most of the new picture options are experimental and start off. It also has the first PC VR builds for Linux and Windows. Nobody has tried those with a headset yet.\n\n## What changed\n\n- AwakeningFrame now builds on LAS Recomp 0.6, with the VR mode carried over.\n- The table now has its own culling camera, a",
+    "assets": [
+      {
+        "name": "AwakeningFrame-0.2.0-framedrop-linux-arm64.zip",
+        "size": 97044105,
+        "digest": "sha256:d606780749801ff13afa0ebba064b14da447991db9ad7cf0fa203a50198276fe",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-22T06:50:45Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.0/AwakeningFrame-0.2.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "awakeningframe-0.2.0-linux-arm64.tar.gz",
+        "size": 95220179,
+        "digest": "sha256:f669250aaad2e5a67af8a8c949e50cf220720a84008e030e38fb79c4a5f7a02f",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-22T06:50:44Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.0/awakeningframe-0.2.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "AwakeningFrame-0.2.0-linux-x86_64-pcvr.AppImage",
+        "size": 113859064,
+        "digest": "sha256:a7df5b167a9f95e9e54c1157068b62a52110dbbc5a5c78e5bcb8edd6705806a5",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-11-22T06:50:45Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.0/AwakeningFrame-0.2.0-linux-x86_64-pcvr.AppImage"
+      },
+      {
+        "name": "AwakeningFrame-0.2.0-windows-x64-pcvr.zip",
+        "size": 101861757,
+        "digest": "sha256:0bdbf79e641c3003a0ba2ed1d144a9060eb6df28ce3ca814e6d34ce202dba3d1",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-22T06:50:45Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.0/AwakeningFrame-0.2.0-windows-x64-pcvr.zip"
+      },
+      {
+        "name": "awakeningframe.framedrop.json",
+        "size": 317,
+        "digest": "sha256:82ae1c44c6329dca59ef4dbfb1c0be23f6283895e75f7c68ab72ba28fdc13983",
+        "content_type": "application/json",
+        "updated_at": "2026-11-22T06:50:37Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.0/awakeningframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 537,
+        "digest": "sha256:e9403445e3532f7afdf45516136942b12f4c64fff629ec068f5384f07e2f9038",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-22T06:50:37Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.2.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.1",
+    "name": "AwakeningFrame 0.1.1",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-10T19:05:51Z",
+    "published_at": "2026-11-10T19:06:06Z",
+    "html_url": "https://github.com/simplysanatori/AwakeningFrame/releases/tag/v0.1.1",
+    "body": "Pre-release. This one is about getting AwakeningFrame to start on every SteamOS channel the Steam Frame has: Stable, Beta and Preview. I built 0.1.0 on the SteamOS Beta, and it took SDL3 and FFmpeg from the system. The older system libraries on the other channels don't include those.\n\n## What changed\n\n- SDL3 and the video libraries for the game's movies now come with AwakeningFrame instead of from",
+    "assets": [
+      {
+        "name": "AwakeningFrame-0.1.1-framedrop-linux-arm64.zip",
+        "size": 97558535,
+        "digest": "sha256:94e7955614cc39a14b1f7201174221f417950df9cca40adbf97b7538f7c3d53f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:05:59Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.1.1/AwakeningFrame-0.1.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "awakeningframe-0.1.1-linux-arm64.tar.gz",
+        "size": 95731976,
+        "digest": "sha256:05e4de7741097430a0c0f091ff12bdc7c230e6d2ef43d6af31dd8efdaa7dd2e3",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:06:04Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.1.1/awakeningframe-0.1.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "awakeningframe.framedrop.json",
+        "size": 317,
+        "digest": "sha256:9c79f9b686aafaa90c9de7bf32691a208e880a2619a125fb419973b8062f7ff4",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:06:05Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.1.1/awakeningframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 315,
+        "digest": "sha256:81e2b057dcbc67636f81a53229121093be877cb88ec55948d07ab5dc2eec8c90",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:06:06Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.1.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.0",
+    "name": "AwakeningFrame 0.1.0",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-07T01:38:02Z",
+    "published_at": "2026-11-07T01:55:20Z",
+    "html_url": "https://github.com/simplysanatori/AwakeningFrame/releases/tag/v0.1.0",
+    "body": "First pre-release. Link's Awakening as a VR tabletop diorama, running natively on the Steam Frame. Based on peiikai's LAS Recomp.\n\n## Features\n\n- Native Linux Arm64 build in SteamVR. No emulator, Proton or PC.\n- The game code is built on the Frame from your own game files.\n- The island sits on a table in front of you. Link is about 10 cm tall.\n- The table holds still in rooms and follows Link outd",
+    "assets": [
+      {
+        "name": "AwakeningFrame-0.1.0-framedrop-linux-arm64.zip",
+        "size": 94064692,
+        "digest": "sha256:814e29086fd250de28c4d9a594b0c0c83eec3f44896c69ac2da57c3a9c6b20e1",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-07T01:55:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.1.0/AwakeningFrame-0.1.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "awakeningframe-0.1.0-linux-arm64.tar.gz",
+        "size": 92226005,
+        "digest": "sha256:1a83eef3e36930b6729428d41b7f87c13dd4744e826eb9029e04c16516634c9b",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-07T01:55:43Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.1.0/awakeningframe-0.1.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "awakeningframe.framedrop.json",
+        "size": 317,
+        "digest": "sha256:466b35e6b518e268952dc1f118ed91064df33d4c074824f61d5e1806802ae6b2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-07T01:55:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.1.0/awakeningframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 315,
+        "digest": "sha256:b57be285a26add5602257c1c13b4c53b141f9a09e6112a6d62528d4745d84c8f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-07T01:55:29Z",
+        "browser_download_url": "https://github.com/simplysanatori/AwakeningFrame/releases/download/v0.1.0/SHA256SUMS"
+      }
+    ]
+  }
+]

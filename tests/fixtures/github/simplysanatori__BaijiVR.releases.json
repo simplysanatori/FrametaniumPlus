@@ -1,0 +1,134 @@
+[
+  {
+    "tag_name": "v0.9.2",
+    "name": "Baiji VR 0.9.2 (beta)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-27T20:31:55Z",
+    "published_at": "2026-11-27T20:38:06Z",
+    "html_url": "https://github.com/simplysanatori/BaijiVR/releases/tag/v0.9.2",
+    "body": "## New\n\nNew from dolphinXR, all off until you turn them on. Each setting has a description in the VR menu and a tooltip in the window.\n\n- **VR Patches** in the Mods tab and in a game's **Properties**: the arm cannon, gun or sword follows a VR controller, or a first-person view, in\n  - Metroid Prime, Metroid Prime 2: Echoes, Metroid Prime 3: Corruption and Metroid Prime Trilogy\n  - Red Steel and Re",
+    "assets": [
+      {
+        "name": "baijivr-0.9.2-framedrop-linux-arm64.zip",
+        "size": 92322998,
+        "digest": "sha256:6580a87a7ebfe9c2360bfd9ac2720b9bab23a33b7f3e11ffcc54ca601d23abb8",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-27T20:38:06Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.2/baijivr-0.9.2-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "baijivr-0.9.2-linux-arm64.tar.gz",
+        "size": 91576925,
+        "digest": "sha256:59373467c28102f49db141cd6c0f7bae4d361fa9579bcf703e055a4567869cae",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-27T20:38:04Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.2/baijivr-0.9.2-linux-arm64.tar.gz"
+      },
+      {
+        "name": "baijivr.framedrop.json",
+        "size": 297,
+        "digest": "sha256:ecc4883fcf2d3411b73157f9be28bda6a486c5b79e843a2cd217dc2a17efbcc7",
+        "content_type": "application/json",
+        "updated_at": "2026-11-27T20:37:59Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.2/baijivr.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 294,
+        "digest": "sha256:a1e3b7bfee2d70f920a1ea03eb513b6ac263f8e8c449f80aa1884b69eb74d0ca",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-27T20:37:59Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.2/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.9.1",
+    "name": "Baiji VR 0.9.1 (beta)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-25T19:02:47Z",
+    "published_at": "2026-11-25T19:04:35Z",
+    "html_url": "https://github.com/simplysanatori/BaijiVR/releases/tag/v0.9.1",
+    "body": "## New\n\n- **Report a Problem**, in the Help menu and in the VR menu (**Settings** > **General**). **Send Report** sends it to the developer, **Save Report** saves a zip, and **See What's Sent** shows everything in it. Nothing is sent unless you press **Send Report**\n- After a crash, the next start offers a report\n- The logs of the last 8 runs are kept\n\n## Download\n\n- `baijivr-0.9.1-linux-arm64.tar",
+    "assets": [
+      {
+        "name": "baijivr-0.9.1-framedrop-linux-arm64.zip",
+        "size": 90891628,
+        "digest": "sha256:26c6d39455267b2fb30d353df7ac328e779c558ff4c2cd97a155f4a0c0d292ca",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-25T19:04:35Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.1/baijivr-0.9.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "baijivr-0.9.1-linux-arm64.tar.gz",
+        "size": 90180077,
+        "digest": "sha256:194a9fe1ac8e46605089f0e419d4683f7fc7166e4c1d6b962c4bff22ccea72fe",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-25T19:04:33Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.1/baijivr-0.9.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "baijivr.framedrop.json",
+        "size": 297,
+        "digest": "sha256:f3ae0f48179d832b7f864f6a62868ddf83e8c812a7b6cb8bedbfdf0812cf1c3b",
+        "content_type": "application/json",
+        "updated_at": "2026-11-25T19:04:29Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.1/baijivr.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 294,
+        "digest": "sha256:38c806ad62378df479907c17c2c7de4d1a287e705a2a7a4ec618d403f27fad7f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-25T19:04:29Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.9.0",
+    "name": "Baiji VR 0.9.0 (beta)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-25T17:10:42Z",
+    "published_at": "2026-11-25T17:29:14Z",
+    "html_url": "https://github.com/simplysanatori/BaijiVR/releases/tag/v0.9.0",
+    "body": "Baiji VR is a GameCube and Wii emulator for the Steam Frame. Thanks to thejerf for [Baiji](https://github.com/thejerf/baijiSteamVR) and to iChris4 for [dolphinXR](https://github.com/iChris4/dolphinXR), which it is built on.\n\n## Highlights\n\n- Redesigned VR menu with a Material Design UI\n- Start another GameCube or Wii game without leaving VR\n- Stereoscopic 3D and Immersive 3D, with natural 3D match",
+    "assets": [
+      {
+        "name": "baijivr-0.9.0-framedrop-linux-arm64.zip",
+        "size": 90763142,
+        "digest": "sha256:7964ce833ecd957a0ca8d0a3f77482e684b7fa9e7d448ad37fcb2565a8947564",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-25T17:29:13Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.0/baijivr-0.9.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "baijivr-0.9.0-linux-arm64.tar.gz",
+        "size": 90048752,
+        "digest": "sha256:f31aba5bc5a09585a9066c637ab1a64fea8c7d6c19854090954e1c70502248b7",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-25T17:29:13Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.0/baijivr-0.9.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "baijivr.framedrop.json",
+        "size": 297,
+        "digest": "sha256:444b2b566e0957dda610ea0a207bc7a94b3edbe81f3ac2bd65655c8b0900d75c",
+        "content_type": "application/json",
+        "updated_at": "2026-11-25T17:29:09Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.0/baijivr.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 294,
+        "digest": "sha256:754a96faf9aedc0d4fafc6aae9f0c34c4c200d989afd7979bfff2b08303b22e0",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-25T17:29:09Z",
+        "browser_download_url": "https://github.com/simplysanatori/BaijiVR/releases/download/v0.9.0/SHA256SUMS"
+      }
+    ]
+  }
+]

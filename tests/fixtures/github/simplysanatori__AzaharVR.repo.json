@@ -1,0 +1,10 @@
+{
+  "full_name": "simplysanatori/AzaharVR",
+  "name": "AzaharVR",
+  "description": "Azahar 3DS (DS, GBA, and GB/GBC) emulator with improved CitraVR's 6DoF VR modes, running natively on the Steam Frame (with PCVR and Quest support)",
+  "html_url": "https://github.com/simplysanatori/AzaharVR",
+  "owner": {
+    "login": "simplysanatori"
+  },
+  "default_branch": "steam-frame"
+}

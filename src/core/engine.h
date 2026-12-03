@@ -1,0 +1,93 @@
+// The synchronous core: check, install, roll back, remove, adopt, import. No threads here;
+// Core runs these on worker threads and turns the callbacks into signals.
+#pragma once
+#include "paths.h"
+#include "sources/github.h"
+#include "store.h"
+#include "types.h"
+#include <functional>
+
+namespace ftp {
+
+class SteamLibrary;
+
+struct JobContext {
+    std::function<void(const QString& appId, const QString& step, int percent)> progress;
+    // Blocks until answered. Missing = "no".
+    std::function<QString(ConfirmKind, const QVariantMap&)> confirm;
+    std::function<bool()> cancelled;
+    std::function<void(int remaining, const QDateTime& reset)> rateLimit;
+
+    void step(const QString& id, const QString& s, int pc) const { if (progress) progress(id, s, qBound(0, pc, 100)); }
+    QString ask(ConfirmKind k, const QVariantMap& d) const { return confirm ? confirm(k, d) : QStringLiteral("no"); }
+    bool stop() const { return cancelled && cancelled(); }
+};
+
+struct Outcome {
+    bool ok = false;
+    QString message;
+    bool rateLimited = false;
+    bool cancelled = false;
+    static Outcome good(const QString& m = {}) { return {true, m}; }
+    static Outcome bad(const QString& m) { return {false, m}; }
+};
+
+class Engine {
+public:
+    explicit Engine(Paths paths);
+    Store& store() { return m_store; }
+    const Paths& paths() const { return m_store.paths(); }
+    GitHub github() const;
+    // Steam is optional (tests leave it unset; Core sets the CEF one).
+    void setSteam(SteamLibrary* steam) { m_steam = steam; }
+    SteamLibrary* steam() const { return m_steam; }
+
+    // ---- queries ----
+    Result<AppConfig> resolve(const QString& url, const AppOptions& options);
+    Result<QList<Release>> releases(const QString& id);
+    Result<QList<AppConfig>> searchGithub(const QString& query);
+    Result<QList<CatalogEntry>> catalog(bool refresh);
+    Result<QList<ArtCandidate>> searchArt(const QString& id, ArtKind kind);
+
+    // ---- jobs ----
+    Outcome check(const QString& id, const JobContext& ctx);
+    Outcome install(const QString& id, const QString& tag, const JobContext& ctx);
+    Outcome rollback(const QString& id, const JobContext& ctx);
+    Outcome remove(const QString& id, bool runUninstaller, const JobContext& ctx);
+    Outcome addToSteam(const QString& id, const JobContext& ctx);
+    Outcome removeFromSteam(const QString& id, const JobContext& ctx);
+    // Downloads the art (png/jpeg only) and puts it on the app's Steam entry; icons go to icons/<id>.<ext>.
+    Outcome applyArt(const QString& id, const ArtCandidate& art, const JobContext& ctx);
+    Outcome applyArtData(const QString& id, ArtKind kind, const QByteArray& data);
+    QStringList updatable() const;   // what Update All installs: update available, not a dev build, not track only
+
+    // ---- adoption, import/export ----
+    struct Installed { QString version; QString how; };
+    Installed detectInstalled(const AppConfig& app, const AppState& st, const QList<Release>& releases);
+    QByteArray exportJson() const;
+    ImportReport importJson(const QByteArray& data);
+    ImportReport importFrameUpdates(const QByteArray& appsJson, const QByteArray& installedJson = {});
+    // The frame-updates files in their usual places (~/.config/frame-updates/apps.json, ~/.local/share/...).
+    ImportReport importFrameUpdatesFromDisk();
+
+    // ---- helpers ----
+    QString appDir(const QString& id) const { return paths().applications + "/" + id; }
+    QString programPath(const AppConfig& app, const AppState& st, const QString& assetName = {}) const;
+    QStringList watchPaths(const AppConfig& app, const AppState& st) const;
+    void log(const QString& id, const QString& line) const;
+    QString logFile(const QString& id) const;
+    int installerTimeoutMs = 15 * 60 * 1000;
+
+private:
+    Outcome fail(const QString& id, const QString& msg, bool setError = true);
+    Outcome installLocked(const AppConfig& app, const QString& tag, const JobContext& ctx);
+    Outcome steamAfterInstall(const AppConfig& app, const JobContext& ctx);
+    void autoArt(const AppConfig& app, const JobContext& ctx);   // top SteamGridDB result per kind, once
+    void rememberInstallable(const QString& slug, bool installable);
+    Store m_store;
+    SteamLibrary* m_steam = nullptr;
+};
+
+QString globToRegex(const QString& glob);   // fnmatch -> anchored regex
+
+} // namespace ftp

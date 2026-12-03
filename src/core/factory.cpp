@@ -1,5 +1,5 @@
 #include "factory.h"
-#include "api.h"
+#include "core.h"
 namespace ftp {
-ICore* createCore(QObject*) { return nullptr; }
+ICore* createCore(QObject* parent) { return new Core(parent); }
 }

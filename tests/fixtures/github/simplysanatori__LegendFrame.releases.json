@@ -1,0 +1,74 @@
+[
+  {
+    "tag_name": "v1.0.1",
+    "name": "LegendFrame 1.0.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-05T15:02:55Z",
+    "published_at": "2026-11-05T15:02:57Z",
+    "html_url": "https://github.com/simplysanatori/LegendFrame/releases/tag/v1.0.1",
+    "body": "You can now install and update LegendFrame with [Frametanium](https://github.com/Cogential/frametanium). Add `simplysanatori/LegendFrame` there and it downloads the release, runs its `install.sh` and updates it when I publish a new version. Your existing \"Tomb Raider: Legend VR\" entry is recognised and left in place.\n\nThe mod is the same as 1.0.0 (the in-game menu still says 1.0.0); 1.0.1 is a new",
+    "assets": [
+      {
+        "name": "legendframe-1.0.1-linux-arm64-framedrop.zip",
+        "size": 4767172,
+        "digest": "sha256:557871879da3125fe86f0c0acc8fea03f2921224c7173341fb3f3ce546a99533",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:59Z",
+        "browser_download_url": "https://github.com/simplysanatori/LegendFrame/releases/download/v1.0.1/legendframe-1.0.1-linux-arm64-framedrop.zip"
+      },
+      {
+        "name": "legendframe-1.0.1-steam-frame-linux-arm64.zip",
+        "size": 4765643,
+        "digest": "sha256:be96f19622b258005f284ce784c236627a18a996b5ab56972b45ddc9f21e547d",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:58Z",
+        "browser_download_url": "https://github.com/simplysanatori/LegendFrame/releases/download/v1.0.1/legendframe-1.0.1-steam-frame-linux-arm64.zip"
+      },
+      {
+        "name": "legendframe.framedrop.json",
+        "size": 308,
+        "digest": "sha256:b15ac472854d1091fc71b15affa21de32d2f751775300988799cb61e95d5ac29",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:00Z",
+        "browser_download_url": "https://github.com/simplysanatori/LegendFrame/releases/download/v1.0.1/legendframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 315,
+        "digest": "sha256:af5712b749348fec3f986be5856eec9950bb85eb52aa9aec58779dd1e8bc54a9",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:01Z",
+        "browser_download_url": "https://github.com/simplysanatori/LegendFrame/releases/download/v1.0.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.0",
+    "name": "LegendFrame 1.0.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-30T05:20:20Z",
+    "published_at": "2026-10-30T05:44:37Z",
+    "html_url": "https://github.com/simplysanatori/LegendFrame/releases/tag/v1.0.0",
+    "body": "# LegendFrame 1.0.0\n\nThe first release of LegendFrame: Tomb Raider: Legend in VR on the Valve Steam Frame. It is my Steam Frame version of RototRobot's [Tomb-Raider-Legend-VR-Port](https://github.com/RototRobot/Tomb-Raider-Legend-VR-Port) 1.1.0, and all of the VR is theirs: the stereo view, head tracking, motion controls, the third-person VR camera, first-person mode and god mode. You need your ow",
+    "assets": [
+      {
+        "name": "legendframe-1.0.0-payload.zip",
+        "size": 4749103,
+        "digest": "sha256:852e3e42999f77be7a8aeffc749510596ffd5edda9da3b198b961f1071f96a20",
+        "content_type": "application/zip",
+        "updated_at": "2026-10-30T05:44:41Z",
+        "browser_download_url": "https://github.com/simplysanatori/LegendFrame/releases/download/v1.0.0/legendframe-1.0.0-payload.zip"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 96,
+        "digest": "sha256:6fdf8aa92f4254078f5ec80843ada35be4b3c489d3e0aa001ac7fceabb5317da",
+        "content_type": "text/plain",
+        "updated_at": "2026-10-30T05:44:42Z",
+        "browser_download_url": "https://github.com/simplysanatori/LegendFrame/releases/download/v1.0.0/SHA256SUMS"
+      }
+    ]
+  }
+]

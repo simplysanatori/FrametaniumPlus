@@ -1,0 +1,58 @@
+[
+  {
+    "tag_name": "v0.2.1",
+    "name": "FramePassthrough 0.2.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-12-02T07:47:22Z",
+    "published_at": "2026-12-02T07:55:36Z",
+    "html_url": "https://github.com/simplysanatori/FramePassthrough/releases/tag/v0.2.1",
+    "body": "### Fix\n\n- The gestures work in Home again on SteamOS beta 20261201. A SteamVR session there can stop updating the setting I used to see passthrough in Home, so the gestures never turned on. Home now also goes by XRService's room view mode, whichever changed last.\n\n## Install\n\n**By hand.** Download `framepassthrough-0.2.1-linux-arm64.tar.gz`, unpack it into a folder and run `./install.sh` from it.",
+    "assets": [
+      {
+        "name": "framepassthrough-0.2.1-linux-arm64.tar.gz",
+        "size": 1375382,
+        "digest": "sha256:e56c16f0c72b504355b19dd253fc1dde42d597262520feebd6b5d497de29aa11",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-12-02T07:55:35Z",
+        "browser_download_url": "https://github.com/simplysanatori/FramePassthrough/releases/download/v0.2.1/framepassthrough-0.2.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "framepassthrough-0.2.1-linux-arm64.tar.gz.sha256",
+        "size": 108,
+        "digest": "sha256:4271fda02741cbb1b4025962eeafb922a692f681ee6ff76fb8dd8af143fa4f57",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-02T07:55:35Z",
+        "browser_download_url": "https://github.com/simplysanatori/FramePassthrough/releases/download/v0.2.1/framepassthrough-0.2.1-linux-arm64.tar.gz.sha256"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.2.0",
+    "name": "FramePassthrough 0.2.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-05T17:21:14Z",
+    "published_at": "2026-11-05T17:21:27Z",
+    "html_url": "https://github.com/simplysanatori/FramePassthrough/releases/tag/v0.2.0",
+    "body": "My fork of KominoVR's Frame Passthrough Shortcuts for the Steam Frame. The original reacts to the stick gestures all the time, so a game's own thumbstick hold or double-press switches passthrough by accident. This fork only reacts while passthrough is showing, in Home or in a game.\n\nThanks to KominoVR for the original app.\n\n### Changes\n\n- The gestures act only while passthrough is showing. The ori",
+    "assets": [
+      {
+        "name": "framepassthrough-0.2.0-linux-arm64.tar.gz",
+        "size": 1513290,
+        "digest": "sha256:1c865d19872fa37e78007be993b0cd67de31d960fedea38aea2918dc8fea0b5c",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T17:21:28Z",
+        "browser_download_url": "https://github.com/simplysanatori/FramePassthrough/releases/download/v0.2.0/framepassthrough-0.2.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "framepassthrough-0.2.0-linux-arm64.tar.gz.sha256",
+        "size": 108,
+        "digest": "sha256:65aeac083cbba51b34a1779f0298537234ea1b1772db4e049bdbd5b7cb2ebc63",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T17:21:29Z",
+        "browser_download_url": "https://github.com/simplysanatori/FramePassthrough/releases/download/v0.2.0/framepassthrough-0.2.0-linux-arm64.tar.gz.sha256"
+      }
+    ]
+  }
+]
