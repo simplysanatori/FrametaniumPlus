@@ -1,0 +1,134 @@
+[
+  {
+    "tag_name": "v2.0.1",
+    "name": "PrimedFrame 2.0.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-13T18:03:22Z",
+    "published_at": "2026-11-13T19:10:16Z",
+    "html_url": "https://github.com/simplysanatori/PrimedFrame/releases/tag/v2.0.1",
+    "body": "# PrimedFrame 2.0.1\n\nA fix for stutter in the heaviest scenes, like big fights and the Frigate's explosions.\n\n### Fixed\n\n- **Stutter in heavy scenes.** Frames ran late in big fights and explosions.\n  - **FIFO:** the game no longer waits about 3 ms each frame for the GPU command queue. The queue's own thread finishes the frame while the game starts the next.\n  - **CPU optimizations:** background lo",
+    "assets": [
+      {
+        "name": "primedframe-2.0.1-framedrop-linux-arm64.zip",
+        "size": 55419477,
+        "digest": "sha256:4920347514244bf2919f8e95f598513e1631e707e905f83b1c3e88b6c18240ed",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-13T19:08:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v2.0.1/primedframe-2.0.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "primedframe-2.0.1-linux-arm64.tar.gz",
+        "size": 55388633,
+        "digest": "sha256:6bcd7a826e7811132bcc51e3da02a926979880e721cd1a69048ee16f746767b6",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-13T19:08:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v2.0.1/primedframe-2.0.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "primedframe.framedrop.json",
+        "size": 308,
+        "digest": "sha256:40c65b535a4678690f729ae9de08f0a25144936b6950d5798de8c7129a867813",
+        "content_type": "application/json",
+        "updated_at": "2026-11-13T19:08:46Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v2.0.1/primedframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 306,
+        "digest": "sha256:c53e58149695ca26c1c4e64ae99e5240e688177ec227572a1d7f1cadfb2a7818",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-13T19:08:46Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v2.0.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v2.0.0",
+    "name": "PrimedFrame 2.0.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-12T14:00:50Z",
+    "published_at": "2026-11-12T14:04:30Z",
+    "html_url": "https://github.com/simplysanatori/PrimedFrame/releases/tag/v2.0.0",
+    "body": "Metroid Prime in VR, running natively on the Valve Steam Frame, with no Dolphin underneath. PrimedFrame 2.0 is a port of PrimedGun 2.0 by Nobbie and iChris4, built on the PrimeDecomp decompilation, with frame pacing written for SteamVR. It replaces PrimedFrame 1.0, which ran PrimedGun's Dolphin build. You need your own Metroid Prime disc image; no game data is included.\n\n### The game on the Frame\n",
+    "assets": [
+      {
+        "name": "primedframe-2.0.0-framedrop-linux-arm64.zip",
+        "size": 56350487,
+        "digest": "sha256:19b2ad0d5b0a3d50c54815314b0ab6d587804097411fe8bd13a57d5e9dc3d1ce",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-12T14:04:15Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v2.0.0/primedframe-2.0.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "primedframe-2.0.0-linux-arm64.tar.gz",
+        "size": 56325273,
+        "digest": "sha256:0ba78f47b1273b3028f756a740fc93272d9737497d830eb74a2b667213288b08",
+        "content_type": "application/gzip",
+        "updated_at": "2026-11-12T14:04:12Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v2.0.0/primedframe-2.0.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "primedframe.framedrop.json",
+        "size": 308,
+        "digest": "sha256:34f5222043be7d47f8a44e286209849ab4bb93195e94ac2f91664212ed1fa806",
+        "content_type": "application/json",
+        "updated_at": "2026-11-12T14:04:16Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v2.0.0/primedframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 306,
+        "digest": "sha256:7ebfd56c457d6d24314572b4ac6e344798fa6790fd198bcda7521d609bca3be6",
+        "content_type": "text/plain",
+        "updated_at": "2026-11-12T14:04:16Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v2.0.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.0",
+    "name": "PrimedFrame 1.0.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-15T10:30:00Z",
+    "published_at": "2026-10-15T09:33:39Z",
+    "html_url": "https://github.com/simplysanatori/PrimedFrame/releases/tag/v1.0.0",
+    "body": "Metroid Prime in VR, running natively on the Valve Steam Frame. PrimedFrame is a fork of Nobbie248's PrimedGun built as a native Linux Arm64 program with frame pacing written for SteamVR. It replaces running PrimedGun's PC build in a Linux container with the Frame's graphics driver mounted in. You need your own Metroid Prime disc image; no game data is included.\n\n### The game on the Frame\n\n- A nat",
+    "assets": [
+      {
+        "name": "primedframe-1.0.0-framedrop-linux-arm64.zip",
+        "size": 15223545,
+        "digest": "sha256:2fdd52f12bc6c51d1a00c08dcc6c547487660c695f0d14a8458e05dbf87d5d11",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:25Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v1.0.0/primedframe-1.0.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "primedframe-1.0.0-linux-arm64.tar.gz",
+        "size": 14452039,
+        "digest": "sha256:3040c73d9b5f9882a5e0fbbb71e371b875eab2b38de473047270e8676416367f",
+        "content_type": "application/gzip",
+        "updated_at": "2026-10-15T10:07:42Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v1.0.0/primedframe-1.0.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "primedframe.framedrop.json",
+        "size": 308,
+        "digest": "sha256:3ecdc3877041760a708aecfdd67034af3331ec629809a875b0db1bb87203c86a",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:26Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v1.0.0/primedframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 306,
+        "digest": "sha256:592812401dc0e692e5dbd8b7982712071665b51605ea806c2a2f4ee06530cdbb",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:27Z",
+        "browser_download_url": "https://github.com/simplysanatori/PrimedFrame/releases/download/v1.0.0/SHA256SUMS"
+      }
+    ]
+  }
+]

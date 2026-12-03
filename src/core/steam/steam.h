@@ -1,0 +1,23 @@
+// Steam library entries. The real one talks to Steam's CEF port (cef.h); blocking, worker threads only.
+#pragma once
+#include "../types.h"
+#include <QByteArray>
+#include <optional>
+
+namespace ftp {
+
+class SteamLibrary {
+public:
+    virtual ~SteamLibrary() = default;
+    // Finds an entry by exe, then by name; adds one when none. Name, exe and start folder are set after a
+    // short delay and read back. vr: SetShortcutIsVR.
+    virtual bool ensureShortcut(const QString& name, const QString& exe, const QString& startDir, bool vr,
+                                SteamAppId& appid, QString* error) = 0;
+    virtual std::optional<SteamAppId> findShortcut(const QString& exe, const QString& name, QString* error) = 0;
+    virtual bool removeShortcut(SteamAppId appid, QString* error) = 0;
+    // png or jpeg only. Icon goes through setIcon with a file.
+    virtual bool setArtwork(SteamAppId appid, ArtKind kind, const QByteArray& data, const QString& mime, QString* error) = 0;
+    virtual bool setIcon(SteamAppId appid, const QString& iconPath, QString* error) = 0;
+};
+
+} // namespace ftp

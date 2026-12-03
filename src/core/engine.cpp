@@ -1,0 +1,712 @@
+#include "engine.h"
+#include "fileutil.h"
+#include "http.h"
+#include "install/extract.h"
+#include "install/kinds.h"
+#include "install/procs.h"
+#include "jsonio.h"
+#include "picker.h"
+#include "steam/steam.h"
+#include "version.h"
+#include <QCryptographicHash>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QRegularExpression>
+#include <QTemporaryDir>
+
+namespace ftp {
+
+namespace {
+QString now() { return QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss"); }
+
+QString readVersionFile(const QString& path) {
+    const QFileInfo fi(path);
+    if (fi.isSymLink()) return fi.symLinkTarget().isEmpty() ? QString() : QFileInfo(fi.symLinkTarget()).fileName();
+    QFile f(path);
+    if (!f.open(QIODevice::ReadOnly)) return {};
+    const QStringList words = QString::fromUtf8(f.readLine(4096)).split(QRegularExpression("\\s+"), Qt::SkipEmptyParts);
+    return words.isEmpty() ? QString() : words.last();
+}
+
+int scaled(qint64 got, qint64 total, int from, int to) {
+    if (total <= 0) return from;
+    return from + int((to - from) * double(got) / double(total));
+}
+} // namespace
+
+QString globToRegex(const QString& glob) {
+    QString re = "^";
+    for (QChar c : glob) {
+        if (c == '*') re += ".*";
+        else if (c == '?') re += ".";
+        else re += QRegularExpression::escape(QString(c));
+    }
+    return re + "$";
+}
+
+Engine::Engine(Paths paths) : m_store(std::move(paths)) {}
+
+GitHub Engine::github() const {
+    return GitHub(m_store.githubToken(), paths().httpCacheDir());
+}
+
+QString Engine::logFile(const QString& id) const { return paths().logsDir() + "/" + (id.isEmpty() ? "frametanium-plus" : id) + ".log"; }
+
+void Engine::log(const QString& id, const QString& line) const {
+    QDir().mkpath(paths().logsDir());
+    QFile f(logFile(id));
+    if (f.open(QIODevice::Append)) f.write((now() + " " + line + "\n").toUtf8());
+}
+
+Outcome Engine::fail(const QString& id, const QString& msg, bool setError) {
+    log(id, "FAILED: " + msg);
+    if (setError && !id.isEmpty()) m_store.updateState(id, [&](AppState& s) { s.lastError = msg; });
+    return Outcome::bad(msg);
+}
+
+// ---- queries ----
+
+Result<AppConfig> Engine::resolve(const QString& url, const AppOptions& options) {
+    const RepoRef repo = GitHub::parseRepo(url);
+    if (!repo.valid()) return {std::nullopt, QStringLiteral("not a GitHub link (github.com/owner/name)")};
+    GitHub gh = github();
+    QList<Release> rels;
+    FetchError err;
+    if (!gh.releases(repo, rels, &err)) return {std::nullopt, err.notFound ? QStringLiteral("there is no such repository on GitHub") : err.message};
+    AppConfig c;
+    c.name = repo.name;
+    c.author = repo.owner;
+    c.url = repo.url();
+    c.id = m_store.uniqueId(repo.name);
+    c.options = options;
+    for (const auto& a : m_store.apps())
+        if (GitHub::parseRepo(a.url).slug().compare(repo.slug(), Qt::CaseInsensitive) == 0)
+            return {std::nullopt, QStringLiteral("%1 is already in the list").arg(a.name)};
+    const picker::Pick p = picker::pick(rels, options);
+    if (!p.release) {
+        // Nothing for the Frame: it can still be tracked.
+        c.options.trackOnly = true;
+        c.options.kind = InstallKind::TrackOnly;
+    } else if (c.options.kind == InstallKind::Auto && p.asset() && picker::isAppImage(p.asset()->name)) {
+        c.options.kind = InstallKind::AppImage;
+    }
+    return {c, {}};
+}
+
+Result<QList<Release>> Engine::releases(const QString& id) {
+    const auto app = m_store.app(id);
+    if (!app) return {std::nullopt, QStringLiteral("unknown app")};
+    QList<Release> rels;
+    FetchError err;
+    if (!github().releases(GitHub::parseRepo(app->url), rels, &err)) return {std::nullopt, err.message};
+    return {rels, {}};
+}
+
+Result<QList<AppConfig>> Engine::searchGithub(const QString& query) {
+    QList<QJsonObject> items;
+    FetchError err;
+    if (!github().search(query, items, &err)) return {std::nullopt, err.message};
+    QList<AppConfig> out;
+    for (const auto& o : items) {
+        AppConfig c;
+        c.name = o["name"].toString();
+        c.author = o["owner"].toObject()["login"].toString();
+        c.url = o["html_url"].toString();
+        c.id = c.name.toLower();
+        c.options.note = o["description"].toString();
+        out << c;
+    }
+    return {out, {}};
+}
+
+// ---- adoption ----
+
+Engine::Installed Engine::detectInstalled(const AppConfig& app, const AppState& st, const QList<Release>& rels) {
+    const AppOptions& o = app.options;
+    if (!o.versionFile.isEmpty()) {
+        const QString v = readVersionFile(paths().expand(o.versionFile));
+        if (!v.isEmpty()) return {version::normalize(v), "version file"};
+    }
+    // Library app: the current symlink.
+    const QString cur = install::currentVersionDir(appDir(app.id));
+    if (!cur.isEmpty() && (st.kind == InstallKind::LibraryApp || o.kind == InstallKind::LibraryApp || st.kind == InstallKind::Auto))
+        if (QFileInfo::exists(appDir(app.id) + "/" + cur)) return {version::normalize(cur.section(".reinstall", 0, 0)), "symlink"};
+    // A single file (AppImage): sha256 against the release digests, remembered by mtime.
+    const QString file = programPath(app, st);
+    if (!file.isEmpty() && QFileInfo(file).isFile()) {
+        const qint64 mtime = QFileInfo(file).lastModified().toMSecsSinceEpoch();
+        const QJsonObject ex = m_store.extra(app.id);
+        if (qint64(ex["mtime"].toDouble()) == mtime && !ex["mtimeVersion"].toString().isEmpty())
+            return {ex["mtimeVersion"].toString(), "file"};
+        const QString sum = sha256File(file);
+        for (const auto& r : rels)
+            for (const auto& a : r.assets)
+                if (!a.sha256.isEmpty() && a.sha256 == sum) {
+                    const QString v = version::normalize(r.tag);
+                    m_store.updateExtra(app.id, [&](QJsonObject& e) { e["mtime"] = double(mtime); e["mtimeVersion"] = v; });
+                    return {v, "sha256"};
+                }
+    }
+    if (!st.installedVersion.isEmpty()) return {st.installedVersion, "state"};
+    return {};
+}
+
+QString Engine::programPath(const AppConfig& app, const AppState& st, const QString& assetName) const {
+    if (!app.options.appImagePath.isEmpty()) return paths().expand(app.options.appImagePath);
+    if ((st.kind == InstallKind::AppImage) && !st.installPath.isEmpty()) return st.installPath;
+    if (!assetName.isEmpty()) {
+        const bool appImage = picker::isAppImage(assetName);
+        return appDir(app.id) + "/" + app.id + (appImage ? ".AppImage" : "");
+    }
+    if (app.options.kind == InstallKind::AppImage) return appDir(app.id) + "/" + app.id + ".AppImage";
+    return {};
+}
+
+QStringList Engine::watchPaths(const AppConfig& app, const AppState& st) const {
+    QStringList out;
+    if (!st.installPath.isEmpty()) out << st.installPath;
+    if (!app.options.appImagePath.isEmpty()) out << paths().expand(app.options.appImagePath);
+    if (!app.options.versionFile.isEmpty()) out << QFileInfo(paths().expand(app.options.versionFile)).absolutePath();
+    if (QFileInfo::exists(appDir(app.id))) out << appDir(app.id);
+    out.removeDuplicates();
+    return out;
+}
+
+// ---- check ----
+
+Outcome Engine::check(const QString& id, const JobContext& ctx) {
+    const auto app = m_store.app(id);
+    if (!app) return Outcome::bad(QStringLiteral("unknown app"));
+    GitHub gh = github();
+    gh.onRateLimit = ctx.rateLimit;
+    QList<Release> rels;
+    FetchError err;
+    if (!gh.releases(GitHub::parseRepo(app->url), rels, &err)) {
+        // The last good latest version stays.
+        m_store.updateState(id, [&](AppState& s) { s.lastError = err.message; s.lastCheck = QDateTime::currentDateTimeUtc(); });
+        Outcome o = Outcome::bad(err.message);
+        o.rateLimited = err.rateLimited;
+        return o;
+    }
+    const bool track = app->options.trackOnly || app->options.kind == InstallKind::TrackOnly;
+    const picker::Pick p = picker::pick(rels, app->options, {}, !track);
+    const AppState before = m_store.state(id);
+    const Installed have = detectInstalled(*app, before, rels);
+    QString msg;
+    m_store.updateState(id, [&](AppState& s) {
+        s.lastCheck = QDateTime::currentDateTimeUtc();
+        s.installedVersion = have.version;
+        s.devBuild = version::isDevBuild(have.version);
+        if (p.release) {
+            s.latestVersion = version::normalize(p.release->tag);
+            s.latestDate = p.release->date;
+            s.lastError.clear();
+        } else {
+            s.lastError = p.error;
+        }
+        s.updateAvailable = !s.installedVersion.isEmpty() && !s.latestVersion.isEmpty() &&
+                            version::newer(s.latestVersion, s.installedVersion);
+        if (!have.version.isEmpty() && s.kind == InstallKind::Auto && !track) {
+            if (app->options.kind != InstallKind::Auto) s.kind = app->options.kind;
+            else if (have.how == "symlink") s.kind = InstallKind::LibraryApp;
+            else if (have.how == "sha256" || have.how == "file") s.kind = InstallKind::AppImage;
+        }
+        if ((have.how == "sha256" || have.how == "file") && s.installPath.isEmpty()) s.installPath = programPath(*app, s);
+        if (track) s.kind = InstallKind::TrackOnly;
+        msg = s.installedVersion.isEmpty() ? QStringLiteral("not installed")
+              : s.devBuild                 ? QStringLiteral("dev build %1").arg(s.installedVersion)
+              : s.updateAvailable          ? QStringLiteral("%1 -> %2").arg(s.installedVersion, s.latestVersion)
+                                           : QStringLiteral("up to date (%1)").arg(s.installedVersion);
+        if (!p.release) msg = p.error;
+    });
+    return p.release ? Outcome::good(msg) : Outcome::bad(msg);
+}
+
+QStringList Engine::updatable() const {
+    QStringList out;
+    const auto states = m_store.states();
+    for (const auto& a : m_store.apps()) {
+        const AppState s = states.value(a.id);
+        if (a.options.trackOnly || a.options.kind == InstallKind::TrackOnly) continue;
+        if (s.installedVersion.isEmpty() || s.devBuild || !s.updateAvailable) continue;
+        out << a.id;
+    }
+    return out;
+}
+
+// ---- install ----
+
+Outcome Engine::install(const QString& id, const QString& tag, const JobContext& ctx) {
+    const auto app = m_store.app(id);
+    if (!app) return Outcome::bad(QStringLiteral("unknown app"));
+    if (app->options.trackOnly || app->options.kind == InstallKind::TrackOnly)
+        return Outcome::bad(QStringLiteral("%1 is track only").arg(app->name));
+    StoreLock::Hold hold(paths().lockFile(), [&] { return !ctx.stop(); },
+                         [&] { ctx.step(id, QStringLiteral("Waiting for another install"), 0); });
+    if (!hold.ok()) {
+        Outcome o = Outcome::bad(ctx.stop() ? QStringLiteral("cancelled") : QStringLiteral("cannot take the install lock"));
+        o.cancelled = ctx.stop();
+        return o;
+    }
+    Outcome o = installLocked(*app, tag, ctx);
+    if (!o.ok && !o.cancelled) fail(id, o.message);
+    else if (!o.ok) log(id, "cancelled");
+    return o;
+}
+
+Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, const JobContext& ctx) {
+    const QString id = app.id;
+    auto cancelled = [] { Outcome o = Outcome::bad(QStringLiteral("cancelled")); o.cancelled = true; return o; };
+    ctx.step(id, QStringLiteral("Checking"), 2);
+    GitHub gh = github();
+    gh.onRateLimit = ctx.rateLimit;
+    QList<Release> rels;
+    FetchError err;
+    if (!gh.releases(GitHub::parseRepo(app.url), rels, &err)) {
+        Outcome o = Outcome::bad(err.message);
+        o.rateLimited = err.rateLimited;
+        return o;
+    }
+    const picker::Pick p = picker::pick(rels, app.options, wantTag);
+    if (!p.release) return Outcome::bad(p.error);
+    const Release rel = *p.release;
+    Asset asset;
+    if (p.ambiguous) {
+        QStringList names;
+        for (const auto& a : p.candidates) names << a.name;
+        const QString answer = ctx.ask(ConfirmKind::PickAsset, {{"choices", names}, {"release", rel.tag}});
+        auto it = std::find_if(p.candidates.begin(), p.candidates.end(), [&](const Asset& a) { return a.name == answer; });
+        if (it == p.candidates.end()) return cancelled();
+        asset = *it;
+    } else {
+        asset = *p.asset();
+    }
+    if (ctx.stop()) return cancelled();
+
+    // Never while it runs: checked before the download.
+    const AppState before = m_store.state(id);
+    for (int tries = 0;; ++tries) {
+        const auto running = procs::find(watchPaths(app, before), app.options.processes);
+        if (!running) break;
+        if (tries >= 2) return Outcome::bad(QStringLiteral("%1 is running (%2): close it first").arg(app.name, running->name));
+        const QString a = ctx.ask(ConfirmKind::CloseRunningApp, {{"name", app.name}, {"process", running->name}});
+        if (a != "yes") return Outcome::bad(QStringLiteral("%1 is running (%2): close it first").arg(app.name, running->name));
+    }
+
+    // Download.
+    QDir().mkpath(paths().workDir());
+    QTemporaryDir work(paths().workDir() + "/" + id + "-XXXXXX");
+    if (!work.isValid()) return Outcome::bad(QStringLiteral("cannot make a work folder"));
+    const QString file = work.path() + "/" + QFileInfo(asset.name).fileName();
+    log(id, QStringLiteral("downloading %1 (%2 MB) from %3").arg(asset.name).arg(asset.size / 1048576).arg(rel.tag));
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    int lastPc = -1;
+    const HttpResponse dl = http::download(QUrl(asset.url), file, [&](qint64 got, qint64 total) {
+        if (total <= 0) total = asset.size;
+        const int pc = scaled(got, total, 5, 80);
+        if (pc != lastPc) { lastPc = pc; ctx.step(id, QStringLiteral("Downloading"), pc); }
+    }, ctx.cancelled, &hash);
+    if (dl.cancelled) return cancelled();
+    if (!dl.error.isEmpty()) return Outcome::bad(dl.error);
+    const QString sum = QString::fromLatin1(hash.result().toHex());
+    bool verified = false;
+    if (!asset.sha256.isEmpty()) {
+        if (asset.sha256 != sum) return Outcome::bad(QStringLiteral("the download does not match the checksum GitHub lists"));
+        verified = true;
+    } else {
+        log(id, "not verified: the release lists no checksum for " + asset.name);
+    }
+    if (ctx.stop()) return cancelled();
+
+    // How to install it.
+    InstallKind kind = app.options.kind;
+    if (!app.options.installerPath.isEmpty()) kind = InstallKind::Installer;
+    const bool archive = picker::isArchive(asset.name);
+    if (kind == InstallKind::Auto && !archive) kind = InstallKind::AppImage;
+    if (kind == InstallKind::AppImage && archive) return Outcome::bad(QStringLiteral("the download is an archive, not a program"));
+
+    QString root, script;
+    if (archive) {
+        ctx.step(id, QStringLiteral("Unpacking"), 82);
+        QString e;
+        if (!archive::extract(file, work.path() + "/unpacked", &e, ctx.cancelled)) return ctx.stop() ? cancelled() : Outcome::bad(e);
+        root = archive::contentRoot(work.path() + "/unpacked");
+        script = install::findInstallScript(root);
+        if (kind == InstallKind::Auto) kind = script.isEmpty() ? InstallKind::LibraryApp : InstallKind::Installer;
+    }
+    if (ctx.stop()) return cancelled();
+
+    const QString oldVersion = before.installedVersion;
+    const QString oldTag = m_store.extra(id)["installedTag"].toString();
+    QString installPath;
+    ctx.step(id, QStringLiteral("Installing"), 86);
+
+    if (kind == InstallKind::Installer) {
+        QString runScript = script;
+        const bool override = !app.options.installerPath.isEmpty();
+        if (override) runScript = paths().expand(app.options.installerPath);
+        if (runScript.isEmpty() || !QFileInfo(runScript).isFile()) return Outcome::bad(QStringLiteral("the release has no install.sh"));
+        const QString repo = GitHub::parseRepo(app.url).slug();
+        if (!override && !m_store.isTrusted(repo)) {
+            const QString a = ctx.ask(ConfirmKind::TrustInstaller,
+                                      {{"repo", repo}, {"scriptPath", QDir(root).relativeFilePath(runScript)},
+                                       {"firstLines", install::firstLines(runScript)}});
+            if (a != "yes") {
+                Outcome o = Outcome::bad(QStringLiteral("its installer was not trusted, so nothing was installed"));
+                o.cancelled = true;
+                return o;
+            }
+            m_store.setTrusted(repo, true);
+        }
+        log(id, "running " + runScript);
+        const QString fakeHome = qEnvironmentVariable("FTPLUS_HOME");
+        const auto r = install::runInstaller(runScript, root.isEmpty() ? work.path() : root, logFile(id), installerTimeoutMs,
+                                             ctx.cancelled, fakeHome);
+        if (r.cancelled) return cancelled();
+        if (!r.ok) return Outcome::bad(r.error + "; see " + paths().contract(logFile(id)));
+        installPath = app.options.versionFile.isEmpty() ? QString() : QFileInfo(paths().expand(app.options.versionFile)).absolutePath();
+    } else if (kind == InstallKind::AppImage) {
+        installPath = programPath(app, before, asset.name);
+        QString e;
+        if (!install::swapProgram(file, installPath, &e)) return Outcome::bad(e);
+        log(id, installPath + " replaced (the previous one is " + installPath + ".old)");
+    } else {   // library app
+        const QString dir = appDir(id);
+        const QString vdir = install::safeVersionDir(version::normalize(rel.tag));
+        if (vdir.isEmpty()) return Outcome::bad(QStringLiteral("cannot use the version name %1").arg(rel.tag));
+        QString program = app.options.program;
+        if (!program.isEmpty()) {
+            if (!install::validProgram(program)) return Outcome::bad(QStringLiteral("the program to run is not inside the app"));
+            if (!QFileInfo(root + "/" + program).isFile()) return Outcome::bad(QStringLiteral("%1 is not in this release").arg(program));
+        } else if (!QFileInfo(root + "/run.sh").isFile()) {
+            const QStringList found = install::findPrograms(root);
+            if (found.isEmpty()) return Outcome::bad(QStringLiteral("no program for the Frame found in the download"));
+            if (found.size() == 1) program = found.first();
+            else {
+                const QString a = ctx.ask(ConfirmKind::PickProgram, {{"choices", found}});
+                if (!found.contains(a)) return cancelled();
+                program = a;
+            }
+            AppConfig changed = app;
+            changed.options.program = program;
+            m_store.putApp(changed);
+        }
+        const QString cur = install::currentVersionDir(dir);
+        QString e;
+        if (cur == vdir) {
+            // Reinstall of the same version: move it aside first so user files can be carried over.
+            const QString aside = vdir + ".reinstall";
+            QDir(dir + "/" + aside).removeRecursively();
+            if (!QDir(dir).rename(vdir, aside) || !install::switchCurrent(dir, aside, &e)) return Outcome::bad(QStringLiteral("cannot reinstall"));
+        }
+        if (!install::placeVersion(root, dir, vdir, &e)) return Outcome::bad(e);
+        if (!atomicWrite(dir + "/run.sh", install::launcherScript(program), 0755, &e)) return Outcome::bad(e);
+        if (!install::switchCurrent(dir, vdir, &e)) return Outcome::bad(e);
+        const bool keepPrev = m_store.settings().keepPreviousVersion;
+        const QString prevDir = install::safeVersionDir(oldVersion);
+        install::pruneVersions(dir, keepPrev && cur != vdir && !prevDir.isEmpty() ? QStringList{prevDir} : QStringList{});
+        installPath = dir;
+    }
+
+    // Recorded right after the swap; Steam and art come after and cannot break this.
+    const QString newVersion = [&] {
+        if (!app.options.versionFile.isEmpty()) {
+            const QString v = readVersionFile(paths().expand(app.options.versionFile));
+            if (!v.isEmpty()) return version::normalize(v);
+        }
+        return version::normalize(rel.tag);
+    }();
+    const bool sameVersion = version::normalize(oldVersion) == newVersion;
+    m_store.updateState(id, [&](AppState& s) {
+        if (!sameVersion && !oldVersion.isEmpty()) s.previousVersion = oldVersion;
+        s.installedVersion = newVersion;
+        s.installedAt = QDateTime::currentDateTimeUtc();
+        s.devBuild = version::isDevBuild(newVersion);
+        s.assetName = asset.name;
+        s.assetSha256 = sum;
+        s.verified = verified;
+        s.kind = kind;
+        s.installPath = installPath;
+        if (s.latestVersion.isEmpty() || version::newer(newVersion, s.latestVersion)) s.latestVersion = newVersion;
+        s.updateAvailable = version::newer(s.latestVersion, newVersion);
+        s.lastError.clear();
+    });
+    m_store.updateExtra(id, [&](QJsonObject& e) {
+        if (!sameVersion && !oldTag.isEmpty()) e["previousTag"] = oldTag;
+        else if (!sameVersion && !oldVersion.isEmpty()) e["previousTag"] = oldVersion;
+        e["installedTag"] = rel.tag;
+        if (kind == InstallKind::AppImage) {
+            e["mtime"] = double(QFileInfo(installPath).lastModified().toMSecsSinceEpoch());
+            e["mtimeVersion"] = newVersion;
+        }
+    });
+    log(id, QStringLiteral("installed %1 (%2, %3)").arg(rel.tag, json::kindName(kind), verified ? "verified" : "not verified"));
+
+    QString note;
+    if (kind != InstallKind::Installer && app.options.addToSteam && m_steam) {
+        ctx.step(id, QStringLiteral("Adding to Steam"), 95);
+        const Outcome s = steamAfterInstall(app, ctx);
+        if (!s.ok) note = "; not added to Steam: " + s.message;
+    }
+    ctx.step(id, QStringLiteral("Done"), 100);
+    return Outcome::good(QStringLiteral("installed %1%2%3").arg(newVersion, verified ? QString() : QStringLiteral(" (not verified)"), note));
+}
+
+// ---- rollback, remove ----
+
+Outcome Engine::rollback(const QString& id, const JobContext& ctx) {
+    const auto app = m_store.app(id);
+    if (!app) return Outcome::bad(QStringLiteral("unknown app"));
+    const AppState st = m_store.state(id);
+    if (st.previousVersion.isEmpty()) return Outcome::bad(QStringLiteral("there is no previous version"));
+    if (st.kind == InstallKind::Installer || st.kind == InstallKind::Auto) {
+        // Its installer again, with the previous release.
+        QString tag = m_store.extra(id)["previousTag"].toString();
+        if (tag.isEmpty()) tag = st.previousVersion;
+        QList<Release> rels;
+        if (github().releases(GitHub::parseRepo(app->url), rels, nullptr)) {
+            for (const auto& r : rels)
+                if (version::normalize(r.tag) == version::normalize(tag)) { tag = r.tag; break; }
+        }
+        return install(id, tag, ctx);
+    }
+    StoreLock::Hold hold(paths().lockFile(), [&] { return !ctx.stop(); });
+    if (!hold.ok()) return Outcome::bad(QStringLiteral("cancelled"));
+    if (const auto r = procs::find(watchPaths(*app, st), app->options.processes))
+        return fail(id, QStringLiteral("%1 is running (%2): close it first").arg(app->name, r->name));
+    ctx.step(id, QStringLiteral("Rolling back"), 50);
+    QString e;
+    if (st.kind == InstallKind::AppImage) {
+        if (!install::rollbackProgram(st.installPath, &e)) return fail(id, e);
+    } else if (st.kind == InstallKind::LibraryApp) {
+        const QString vdir = install::safeVersionDir(st.previousVersion);
+        if (vdir.isEmpty() || !QFileInfo(appDir(id) + "/" + vdir).isDir()) return fail(id, QStringLiteral("the previous version is not kept"));
+        if (!install::switchCurrent(appDir(id), vdir, &e)) return fail(id, e);
+    }
+    m_store.updateState(id, [&](AppState& s) {
+        std::swap(s.installedVersion, s.previousVersion);
+        s.devBuild = version::isDevBuild(s.installedVersion);
+        s.updateAvailable = !s.latestVersion.isEmpty() && version::newer(s.latestVersion, s.installedVersion);
+        s.installedAt = QDateTime::currentDateTimeUtc();
+        s.lastError.clear();
+    });
+    m_store.updateExtra(id, [&](QJsonObject& x) {
+        const QJsonValue a = x["installedTag"], b = x["previousTag"];
+        x["installedTag"] = b;
+        x["previousTag"] = a;
+        x.remove("mtime");
+    });
+    log(id, "rolled back to " + st.previousVersion);
+    ctx.step(id, QStringLiteral("Done"), 100);
+    return Outcome::good(QStringLiteral("back on %1").arg(st.previousVersion));
+}
+
+Outcome Engine::remove(const QString& id, bool runUninstaller, const JobContext& ctx) {
+    const auto app = m_store.app(id);
+    if (!app) return Outcome::bad(QStringLiteral("unknown app"));
+    const AppState st = m_store.state(id);
+    QString note;
+    if (runUninstaller && (st.kind == InstallKind::LibraryApp || st.kind == InstallKind::AppImage)) {
+        StoreLock::Hold hold(paths().lockFile(), [&] { return !ctx.stop(); });
+        if (!hold.ok()) return Outcome::bad(QStringLiteral("cancelled"));
+        if (const auto r = procs::find(watchPaths(*app, st), app->options.processes))
+            return Outcome::bad(QStringLiteral("%1 is running (%2): close it first").arg(app->name, r->name));
+        ctx.step(id, QStringLiteral("Removing"), 30);
+        if (st.steamAppId && m_steam) {
+            QString e;
+            if (!m_steam->removeShortcut(*st.steamAppId, &e)) note = "; the Steam entry stays: " + e;
+        }
+        if (st.kind == InstallKind::LibraryApp) QDir(appDir(id)).removeRecursively();
+        else if (!st.installPath.isEmpty() && app->options.appImagePath.isEmpty()) {
+            QFile::remove(st.installPath);
+            QFile::remove(st.installPath + ".old");
+            QDir().rmdir(QFileInfo(st.installPath).absolutePath());
+        }
+    } else if (runUninstaller && st.kind == InstallKind::Installer) {
+        note = "; its files are left in place (no uninstaller is known)";
+    }
+    m_store.removeApp(id);
+    m_store.removeState(id);
+    log(id, "removed" + note);
+    ctx.step(id, QStringLiteral("Done"), 100);
+    return Outcome::good(QStringLiteral("removed%1").arg(note));
+}
+
+// ---- Steam ----
+
+Outcome Engine::steamAfterInstall(const AppConfig& app, const JobContext& ctx) {
+    Q_UNUSED(ctx);
+    const AppState st = m_store.state(app.id);
+    const QString exe = st.kind == InstallKind::LibraryApp ? appDir(app.id) + "/run.sh" : st.installPath;
+    if (exe.isEmpty()) return Outcome::bad(QStringLiteral("nothing to start"));
+    SteamAppId id = 0;
+    QString e;
+    if (!m_steam->ensureShortcut(app.name, exe, QFileInfo(exe).absolutePath(), app.options.vrApp, id, &e)) return Outcome::bad(e);
+    m_store.updateState(app.id, [&](AppState& s) { s.steamAppId = id; });
+    log(app.id, QStringLiteral("Steam entry %1").arg(id));
+    return Outcome::good();
+}
+
+Outcome Engine::addToSteam(const QString& id, const JobContext& ctx) {
+    const auto app = m_store.app(id);
+    if (!app) return Outcome::bad(QStringLiteral("unknown app"));
+    if (!m_steam) return Outcome::bad(QStringLiteral("Steam is not reachable"));
+    const AppState st = m_store.state(id);
+    if (st.kind == InstallKind::Installer) {
+        // Its installer made the entry; find it by name.
+        QString e;
+        const auto found = m_steam->findShortcut({}, app->name, &e);
+        if (!found) return Outcome::bad(e.isEmpty() ? QStringLiteral("its Steam entry was not found") : e);
+        m_store.updateState(id, [&](AppState& s) { s.steamAppId = *found; });
+        return Outcome::good(QStringLiteral("found its Steam entry"));
+    }
+    if (st.installedVersion.isEmpty()) return Outcome::bad(QStringLiteral("install it first"));
+    ctx.step(id, QStringLiteral("Adding to Steam"), 50);
+    const Outcome o = steamAfterInstall(*app, ctx);
+    ctx.step(id, QStringLiteral("Done"), 100);
+    return o;
+}
+
+Outcome Engine::removeFromSteam(const QString& id, const JobContext& ctx) {
+    const AppState st = m_store.state(id);
+    if (!st.steamAppId) return Outcome::good(QStringLiteral("not in Steam"));
+    if (!m_steam) return Outcome::bad(QStringLiteral("Steam is not reachable"));
+    ctx.step(id, QStringLiteral("Removing from Steam"), 50);
+    QString e;
+    if (!m_steam->removeShortcut(*st.steamAppId, &e)) return Outcome::bad(e);
+    m_store.updateState(id, [&](AppState& s) { s.steamAppId.reset(); });
+    ctx.step(id, QStringLiteral("Done"), 100);
+    return Outcome::good();
+}
+
+// ---- import / export ----
+
+QByteArray Engine::exportJson() const {
+    QJsonArray apps;
+    for (const auto& a : m_store.apps()) apps.append(json::toJson(a));
+    QJsonObject root{{"format", "frametanium-plus"}, {"version", 1}, {"apps", apps}};
+    return QJsonDocument(root).toJson(QJsonDocument::Indented);
+}
+
+ImportReport Engine::importJson(const QByteArray& data) {
+    ImportReport rep;
+    QJsonParseError pe;
+    const QJsonDocument doc = QJsonDocument::fromJson(data, &pe);
+    if (doc.isNull()) { rep.messages << "not JSON: " + pe.errorString(); return rep; }
+    if (doc.isArray()) return importFrameUpdates(data);   // frame-updates apps.json
+    const QJsonObject root = doc.object();
+    if (root.contains("apps") && root["apps"].isArray()) {
+        for (const auto& v : root["apps"].toArray()) {
+            AppConfig c = json::configFrom(v.toObject());
+            if (c.id.isEmpty() || !GitHub::parseRepo(c.url).valid()) { rep.skipped++; rep.messages << "skipped an entry without a GitHub link"; continue; }
+            const bool exists = m_store.app(c.id).has_value();
+            m_store.putApp(c);
+            exists ? rep.updated++ : rep.added++;
+        }
+        return rep;
+    }
+    // frame-updates installed.json: {id: {tag, time, mtime}}
+    int n = 0;
+    for (auto it = root.begin(); it != root.end(); ++it) {
+        const QJsonObject o = it->toObject();
+        if (!o.contains("tag")) continue;
+        n++;
+        if (!m_store.app(it.key())) { rep.skipped++; continue; }
+        m_store.updateState(it.key(), [&](AppState& s) {
+            if (s.installedVersion.isEmpty()) s.installedVersion = version::normalize(o["tag"].toString());
+            if (o.contains("time")) s.installedAt = QDateTime::fromSecsSinceEpoch(qint64(o["time"].toDouble()));
+        });
+        rep.updated++;
+    }
+    if (n == 0) rep.messages << "nothing to import in this file";
+    return rep;
+}
+
+ImportReport Engine::importFrameUpdates(const QByteArray& appsJson, const QByteArray& installedJson) {
+    ImportReport rep;
+    const QJsonArray list = QJsonDocument::fromJson(appsJson).array();
+    for (const auto& v : list) {
+        const QJsonObject o = v.toObject();
+        const QString repo = o["repo"].toString();
+        if (!GitHub::parseRepo(repo).valid()) { rep.skipped++; continue; }
+        AppConfig c;
+        c.id = o["id"].toString().toLower();
+        if (c.id.isEmpty()) c.id = m_store.uniqueId(repo.section('/', 1));
+        c.name = o["name"].toString(c.id);
+        c.author = repo.section('/', 0, 0);
+        c.url = "https://github.com/" + repo;
+        AppOptions& op = c.options;
+        op.includePrereleases = o["prereleases"].toBool(false);
+        op.fallbackToOlderReleases = true;
+        QString assetRe = globToRegex(o["asset"].toString("*"));
+        QStringList ex;
+        for (const auto& e : o["exclude"].toArray()) ex << globToRegex(e.toString()).mid(1).chopped(1);
+        if (!ex.isEmpty()) assetRe = "^(?!(?:" + ex.join('|') + ")$)" + assetRe.mid(1);
+        op.assetRegex = assetRe;
+        QStringList skip;
+        for (const auto& t : o["skip_tags"].toArray()) skip << QRegularExpression::escape(t.toString());
+        if (!skip.isEmpty()) op.excludeTagsRegex = "^(?:" + skip.join('|') + ")$";
+        const QString kind = o["kind"].toString();
+        if (kind == "installer") op.kind = InstallKind::Installer;
+        else if (kind == "appimage") op.kind = InstallKind::AppImage;
+        else { op.kind = InstallKind::TrackOnly; op.trackOnly = true; }
+        op.note = o["note"].toString();
+        if (op.trackOnly && op.note.isEmpty()) op.note = kind == "self" ? "updates itself" : "not updated here";
+        op.installerPath = o["installer"].toString();
+        if (kind == "appimage" || kind == "self") op.appImagePath = o["path"].toString();
+        const QJsonObject ver = o["version"].toObject();
+        op.versionFile = ver["file"].toString(ver["link"].toString());
+        for (const auto& p : o["process"].toArray()) op.processes << p.toString();
+        // These already have their Steam entries (their installers or made by hand).
+        op.addToSteam = false;
+        if (!o["args"].toArray().isEmpty()) rep.messages << c.name + ": installer arguments are not supported and were dropped";
+        if (!o["env"].toObject().isEmpty()) rep.messages << c.name + ": installer environment settings were dropped";
+        const bool exists = m_store.app(c.id).has_value();
+        m_store.putApp(c);
+        exists ? rep.updated++ : rep.added++;
+        // frame-updates already ran these installers without asking.
+        if (op.kind == InstallKind::Installer) m_store.setTrusted(repo, true);
+        m_store.updateState(c.id, [&](AppState& s) {
+            if (op.trackOnly) s.kind = InstallKind::TrackOnly;
+            else if (s.kind == InstallKind::Auto) s.kind = op.kind;
+            if (op.kind == InstallKind::AppImage && s.installPath.isEmpty()) s.installPath = m_store.paths().expand(op.appImagePath);
+        });
+    }
+    if (!installedJson.isEmpty()) {
+        const QJsonObject inst = QJsonDocument::fromJson(installedJson).object();
+        for (auto it = inst.begin(); it != inst.end(); ++it) {
+            const QJsonObject o = it->toObject();
+            if (!m_store.app(it.key()) || o["tag"].toString().isEmpty()) continue;
+            m_store.updateState(it.key(), [&](AppState& s) {
+                if (s.installedVersion.isEmpty()) s.installedVersion = version::normalize(o["tag"].toString());
+                if (o.contains("time")) s.installedAt = QDateTime::fromSecsSinceEpoch(qint64(o["time"].toDouble()));
+            });
+            m_store.updateExtra(it.key(), [&](QJsonObject& e) {
+                e["installedTag"] = o["tag"].toString();
+                // frame-updates kept the AppImage mtime in seconds
+                if (o.contains("mtime")) {
+                    e["mtime"] = double(qint64(o["mtime"].toDouble() * 1000.0));
+                    e["mtimeVersion"] = version::normalize(o["tag"].toString());
+                }
+            });
+        }
+    }
+    return rep;
+}
+
+ImportReport Engine::importFrameUpdatesFromDisk() {
+    QByteArray apps, installed;
+    const QString h = paths().home;
+    if (!readFile(h + "/.config/frame-updates/apps.json", apps)) {
+        ImportReport r;
+        r.messages << "no ~/.config/frame-updates/apps.json";
+        return r;
+    }
+    readFile(h + "/.local/share/frame-updates/installed.json", installed);
+    return importFrameUpdates(apps, installed);
+}
+
+} // namespace ftp

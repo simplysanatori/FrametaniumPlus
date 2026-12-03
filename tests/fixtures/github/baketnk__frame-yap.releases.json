@@ -1,0 +1,146 @@
+[
+  {
+    "tag_name": "v0.1.202611032013",
+    "name": "FrameYap v0.1.202611032013 — analytics controls and installer updates",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-03T20:18:54Z",
+    "published_at": "2026-11-03T20:19:10Z",
+    "html_url": "https://github.com/baketnk/frame-yap/releases/tag/v0.1.202611032013",
+    "body": "## Changes\n- Add a default-off Moondream analytics setting, explicit opt-in disclosure, and guarded telemetry suppression for the pinned speech runtime.\n- Use shared user-level uv and managed Python 3.12 for explicit speech-runtime installation. Existing working speech environments are preserved by native updates.\n- Generate matching, version-pinned standalone and archived installers during packag",
+    "assets": [
+      {
+        "name": "frameyap-0.1.202611032013-linux-aarch64.tar.gz",
+        "size": 3351385,
+        "digest": "sha256:17f1035802a5312ab1560c74dff3ad4c5e0786b0aa5f4e05ac31ba8526041502",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-03T20:19:10Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202611032013/frameyap-0.1.202611032013-linux-aarch64.tar.gz"
+      },
+      {
+        "name": "frameyap-0.1.202611032013-linux-aarch64.tar.gz.sha256",
+        "size": 113,
+        "digest": "sha256:a2c2483cfdf2cb7def5ee449b002d612289c2f1acf4d2400ef89e11d7b97f32f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-03T20:19:10Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202611032013/frameyap-0.1.202611032013-linux-aarch64.tar.gz.sha256"
+      },
+      {
+        "name": "install.sh",
+        "size": 65121,
+        "digest": "sha256:6306305da35a735acedb711c9f80e3dff2f117b732fc968328118d79a574a397",
+        "content_type": "text/x-shellscript; charset=utf-8",
+        "updated_at": "2026-11-03T20:19:10Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202611032013/install.sh"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.202610050210",
+    "name": "FrameYap v0.1.202610050210 — stick depth and Settings cleanup",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-05T02:11:09Z",
+    "published_at": "2026-10-05T02:13:09Z",
+    "html_url": "https://github.com/baketnk/frame-yap/releases/tag/v0.1.202610050210",
+    "body": "Fixes grab + stick depth when SteamVR reserves the stick for its laser mouse and FrameYap application analog actions are inactive. FrameYap consumes smooth-scroll events from the grabbing controller as bounded depth movement, prefers a valid app axis, and applies each delta once. The UI does not scroll during a grab.\n\nRemoves the idle microphone explanation from the bottom of Settings.\n\nValidation",
+    "assets": [
+      {
+        "name": "frameyap-0.1.202610050210-linux-aarch64.tar.gz",
+        "size": 3347375,
+        "digest": "sha256:9d4cfd22953ebef9394028ece54cc282a8deee4f8221e6de42faafff0229cdf6",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-10-05T02:13:09Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202610050210/frameyap-0.1.202610050210-linux-aarch64.tar.gz"
+      },
+      {
+        "name": "frameyap-0.1.202610050210-linux-aarch64.tar.gz.sha256",
+        "size": 113,
+        "digest": "sha256:e7853f9072ad81c95ce9c2eba4df827afd04710c8d0d98067fa5cb00a9412b17",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-05T02:13:09Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202610050210/frameyap-0.1.202610050210-linux-aarch64.tar.gz.sha256"
+      },
+      {
+        "name": "install.sh",
+        "size": 61698,
+        "digest": "sha256:1af51b91011d8f9e7e62d5d9321f76d3e648c086a385d8a772f69194d2f8d3b0",
+        "content_type": "text/x-shellscript; charset=utf-8",
+        "updated_at": "2026-10-05T02:13:09Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202610050210/install.sh"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.202610050153",
+    "name": "FrameYap v0.1.202610050153",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-05T01:53:48Z",
+    "published_at": "2026-10-05T01:57:30Z",
+    "html_url": "https://github.com/baketnk/frame-yap/releases/tag/v0.1.202610050153",
+    "body": "Fixes the Parakeet Redux model-install HTTP 404 and includes the pending overlay improvements.\n\n- Repins Redux to the available upstream revision. Inference weights/config/tokenizer are unchanged. Previously verified model cards remain accepted, so existing installations need no model or runtime download.\n- Adds Settings → About, attended update checks, scrollable review/settings, saved wrist/head",
+    "assets": [
+      {
+        "name": "frameyap-0.1.202610050153-linux-aarch64.tar.gz",
+        "size": 3346619,
+        "digest": "sha256:def38cc9d6c8f7d38dc4e1e2c346c9b998cfbcef2a11d10e2517c731e189ab60",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-10-05T01:57:29Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202610050153/frameyap-0.1.202610050153-linux-aarch64.tar.gz"
+      },
+      {
+        "name": "frameyap-0.1.202610050153-linux-aarch64.tar.gz.sha256",
+        "size": 113,
+        "digest": "sha256:b58176307d92babc53bfedc95422d86a2000e33caba753d3d9fba5b7e9bac479",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-05T01:57:29Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202610050153/frameyap-0.1.202610050153-linux-aarch64.tar.gz.sha256"
+      },
+      {
+        "name": "install.sh",
+        "size": 61698,
+        "digest": "sha256:899238beaaef8f6c8daa555b766771e02bac317fbacf4a9efb1a62db9d2f24e3",
+        "content_type": "text/x-shellscript; charset=utf-8",
+        "updated_at": "2026-10-05T01:57:29Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202610050153/install.sh"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.202609251524",
+    "name": "FrameYap v0.1.202609251524",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-09-25T15:25:00Z",
+    "published_at": "2026-09-25T15:27:40Z",
+    "html_url": "https://github.com/baketnk/frame-yap/releases/tag/v0.1.202609251524",
+    "body": "First FrameYap release: on-device voice typing for Steam Frame.\n\nInstall on the Frame (terminal or SSH):\n\n```sh\ncurl -fsSL https://github.com/baketnk/frame-yap/releases/latest/download/install.sh | sh\n```\n\nThe installer asks y/n to install FrameYap, download the Parakeet Redux speech model (~180 MB, CC-BY-4.0) and pip-install the CPU Python runtime (moondream/Kestrel + CPU Torch, ~200 MB download)",
+    "assets": [
+      {
+        "name": "frameyap-0.1.202609251524-linux-aarch64.tar.gz",
+        "size": 3296696,
+        "digest": "sha256:0447fac176bde12491a1f4157209566477e809950025bfae041690b52cffdfe2",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-09-25T15:27:40Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202609251524/frameyap-0.1.202609251524-linux-aarch64.tar.gz"
+      },
+      {
+        "name": "frameyap-0.1.202609251524-linux-aarch64.tar.gz.sha256",
+        "size": 113,
+        "digest": "sha256:c390bc0fe394c236d29bc758fd33c6a9bf67cb8cfe674dbad3ebd76507fa5b24",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-09-25T15:27:40Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202609251524/frameyap-0.1.202609251524-linux-aarch64.tar.gz.sha256"
+      },
+      {
+        "name": "install.sh",
+        "size": 61564,
+        "digest": "sha256:46a5611672ec24d1b26ef2abce5e9a936e12e40a8dd1f65ae6e27b99b9df9fb6",
+        "content_type": "text/x-shellscript; charset=utf-8",
+        "updated_at": "2026-09-25T15:27:40Z",
+        "browser_download_url": "https://github.com/baketnk/frame-yap/releases/download/v0.1.202609251524/install.sh"
+      }
+    ]
+  }
+]

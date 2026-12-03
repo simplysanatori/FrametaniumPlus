@@ -1,0 +1,162 @@
+[
+  {
+    "tag_name": "v1.2.0",
+    "name": "OpenFrame 1.2.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-11T07:57:44Z",
+    "published_at": "2026-11-11T07:58:16Z",
+    "html_url": "https://github.com/simplysanatori/OpenFrame/releases/tag/v1.2.0",
+    "body": "Halo: Combat Evolved in VR for the Steam Frame, running natively. OpenFrame is my Steam Frame version of [OpenH1](https://github.com/OpenH1/OpenH1), the recompiled Halo built for Arm64 Linux with an OpenXR VR mode. This release moves it to OpenH1 `build-2188`, and it runs far smoother in the headset. I also added a body shadow, a wait for SteamVR at start, punches online, smooth turning in vehicle",
+    "assets": [
+      {
+        "name": "openframe-1.2.0-framedrop.zip",
+        "size": 26295446,
+        "digest": "sha256:1c2e0623ab36fd4024488e71acc189270f8c824ab83d6e37b32807139e0a34c8",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T07:58:02Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.2.0/openframe-1.2.0-framedrop.zip"
+      },
+      {
+        "name": "openframe-1.2.0-linux-arm64.tar.gz",
+        "size": 26294823,
+        "digest": "sha256:36bfd83b77d021f4a3f242fd5a62b3d9d5899c23c770129c891dfce0887d3de3",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T07:58:00Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.2.0/openframe-1.2.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "openframe.framedrop.json",
+        "size": 290,
+        "digest": "sha256:81b9922ca8091bdb3621a9e3c2c6af9758879a3571a80062438ab9e6d1320159",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T07:58:03Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.2.0/openframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 197,
+        "digest": "sha256:99535bd6a9a24fed9b9e4cb7c4acaa1f5ad18fabfcd2f299723d31487bd6af8b",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T07:58:03Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.2.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.1.1",
+    "name": "OpenFrame 1.1.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-10T19:05:42Z",
+    "published_at": "2026-11-10T19:05:50Z",
+    "html_url": "https://github.com/simplysanatori/OpenFrame/releases/tag/v1.1.1",
+    "body": "OpenFrame now runs on every SteamOS channel the Steam Frame has: Stable, Beta and Preview. I built 1.1.0 against the newer glibc of the SteamOS Beta. For 1.1.1 I built it against glibc 2.39 instead, so the same files work on every channel. SDL 3 still comes with the game, and everything else comes from SteamOS. Nothing changes in how the game plays.\n\n## What changed\n\n- Built against glibc 2.39, so",
+    "assets": [
+      {
+        "name": "openframe-1.1.1-framedrop.zip",
+        "size": 25307057,
+        "digest": "sha256:937ac2ba52d411eb2ff30513fc93288c75bd6c47d401880d5cd2dd091ddfa131",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:05:46Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.1.1/openframe-1.1.1-framedrop.zip"
+      },
+      {
+        "name": "openframe-1.1.1-linux-arm64.tar.gz",
+        "size": 25305254,
+        "digest": "sha256:bf7c8683fe95ad7c597528d9149616dfa1ad0341786f0f18b52d2ed5982a562e",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:05:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.1.1/openframe-1.1.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "openframe.framedrop.json",
+        "size": 290,
+        "digest": "sha256:f5b54e91ca687bbea995f95dd55570c9e1ea36e76d5b337d368755760aa9b248",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:05:49Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.1.1/openframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 197,
+        "digest": "sha256:7bdb6968bcc4a09fd9d357e462175e0a09ab79cf9675bef4f5420705887eb24f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:05:49Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.1.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.1.0",
+    "name": "OpenFrame 1.1.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-05T17:29:08Z",
+    "published_at": "2026-11-05T17:36:44Z",
+    "html_url": "https://github.com/simplysanatori/OpenFrame/releases/tag/v1.1.0",
+    "body": "Halo: Combat Evolved in VR for the Steam Frame, running natively. OpenFrame is my Steam Frame version of [OpenH1](https://github.com/OpenH1/OpenH1), the recompiled Halo built for Arm64 Linux with an OpenXR VR mode. This release moves it to OpenH1 `build-1615`. That brings in a lot of OpenH1's work since 1.0.0. The controls and the VR features from 1.0.0 stay as they were. You need the maps from yo",
+    "assets": [
+      {
+        "name": "openframe-1.1.0-linux-arm64.tar.gz",
+        "size": 25312375,
+        "digest": "sha256:99f02e0f7ccd6502805c7821c205411c47f7fa651d35ff9db1a01237a89c4d15",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T17:36:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.1.0/openframe-1.1.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 101,
+        "digest": "sha256:ede381c11813bfe73327ee1aa2160b99a3b788fdc3f1276ecbcee27279aa0876",
+        "content_type": "text/plain",
+        "updated_at": "2026-11-05T17:36:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.1.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.0",
+    "name": "OpenFrame 1.0.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-30T02:13:35Z",
+    "published_at": "2026-10-30T02:14:04Z",
+    "html_url": "https://github.com/simplysanatori/OpenFrame/releases/tag/v1.0.0",
+    "body": "Halo: Combat Evolved in VR, running natively on the Valve Steam Frame. OpenFrame is my Steam Frame version of [OpenH1](https://github.com/OpenH1/OpenH1), the recompiled Halo built for Arm64 Linux with an OpenXR VR mode. I set it up for the Frame and brought in VR features from other people's Halo VR work, credited below. If you have played OpenH1's own Frame build, this is the same game, set up fo",
+    "assets": [
+      {
+        "name": "openframe-1.0.0-framedrop-linux-arm64.zip",
+        "size": 29964189,
+        "digest": "sha256:75fc0abbe83454e6c8a72096479b82c7067772ccea23ada9342f9de6e696099d",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:19Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.0.0/openframe-1.0.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "openframe-1.0.0-linux-arm64.tar.gz",
+        "size": 29962959,
+        "digest": "sha256:3f88c93b27817d165d1573f00bb9b29126302e82608d43e32d15ca3590922aab",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-30T02:14:10Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.0.0/openframe-1.0.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "openframe.framedrop.json",
+        "size": 302,
+        "digest": "sha256:a39662a6b106b8bfa469e31064cd7eaf649cf571e61715292237937d7d8f1346",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:20Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.0.0/openframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 300,
+        "digest": "sha256:39fc69d96eae175c419038caba22010240b1009182d5c9d866acdbec6deb6cdf",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:03:21Z",
+        "browser_download_url": "https://github.com/simplysanatori/OpenFrame/releases/download/v1.0.0/SHA256SUMS"
+      }
+    ]
+  }
+]

@@ -1,0 +1,290 @@
+[
+  {
+    "tag_name": "v1.2.0",
+    "name": "GalaxyFrame 1.2.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-18T07:27:05Z",
+    "published_at": "2026-11-18T07:27:14Z",
+    "html_url": "https://github.com/simplysanatori/GalaxyFrame/releases/tag/v1.2.0",
+    "body": "Smoother motion, the diorama through Launch Star flights, and the clean-up promised in #1.\n\n### Refresh rate fixes\n\n- *In-between frames* (Display tab, on by default). The game makes 60 frames a second and the Frame shows 120, so Mario moved in steps while the world around him glided, and he looked doubled or soft when he ran or flew. Mario is now drawn moving on the refreshes in between. Enemies,",
+    "assets": [
+      {
+        "name": "galaxyframe-1.2.0-framedrop-linux-arm64.zip",
+        "size": 13710521,
+        "digest": "sha256:f481d37611868ba37c249c6b2627045f464109876fb813580c950d76fc968d4f",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-18T07:27:14Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.2.0/galaxyframe-1.2.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "galaxyframe-1.2.0-linux-arm64.tar.gz",
+        "size": 13720569,
+        "digest": "sha256:19a653d5d7c39b6818422e97a33f9c124d83d7ad327db4a803d4fb96c752f225",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-18T07:27:14Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.2.0/galaxyframe-1.2.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "galaxyframe.framedrop.json",
+        "size": 308,
+        "digest": "sha256:4607dd4f5f6abaf9cf89d0fb960c905508dd47ee4223e98881a5ec4ff7348243",
+        "content_type": "application/json",
+        "updated_at": "2026-11-18T07:27:13Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.2.0/galaxyframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 213,
+        "digest": "sha256:8bffae40c812e51a6997011e00363b7a277066b242b213a2875a9aa0f37749ca",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-18T07:27:13Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.2.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.1.2",
+    "name": "GalaxyFrame 1.1.2",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-16T12:22:38Z",
+    "published_at": "2026-11-16T12:22:46Z",
+    "html_url": "https://github.com/simplysanatori/GalaxyFrame/releases/tag/v1.1.2",
+    "body": "A quick fix for a black screen after getting a Power Star in the diorama.\n\n### Fixed\n\n- After a Power Star in the diorama, the view stayed black and the game had to be closed (#1, thanks Azurei2525). The game asks whether to save while the screen is still closed to black, and in the diorama that black covered the save window and the laser too, so the window was there but you couldn't see or answer",
+    "assets": [
+      {
+        "name": "galaxyframe-1.1.2-framedrop-linux-arm64.zip",
+        "size": 13254215,
+        "digest": "sha256:e30399a54f33531cc1fb7cd7f8dfa075d41061c0aada13458343c31bbb40da58",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T12:22:43Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.2/galaxyframe-1.1.2-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "galaxyframe-1.1.2-linux-arm64.tar.gz",
+        "size": 13261336,
+        "digest": "sha256:81892259cc9251d33e5bdfac0d5c10c3c61fc1f7cd5261ce689c879ee51668d7",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T12:22:44Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.2/galaxyframe-1.1.2-linux-arm64.tar.gz"
+      },
+      {
+        "name": "galaxyframe.framedrop.json",
+        "size": 308,
+        "digest": "sha256:f46320702cdc8993c320b7c8c9bb96fb56eacdfa505a67784e1f9becd219facc",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T12:22:45Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.2/galaxyframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 213,
+        "digest": "sha256:196e01dec3fc19a50c400c94edd91f3cf51100751c484ad9857ba5e2b9e1b028",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T12:22:42Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.2/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.1.1",
+    "name": "GalaxyFrame 1.1.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-10T19:05:23Z",
+    "published_at": "2026-11-10T19:05:29Z",
+    "html_url": "https://github.com/simplysanatori/GalaxyFrame/releases/tag/v1.1.1",
+    "body": "GalaxyFrame now runs on every SteamOS channel the Steam Frame has: Stable, Beta and Preview. 1.1.0 needed the Beta, because I built it against a newer glibc than the other channels have. For 1.1.1 I built it against glibc 2.39 and packed in the OpenXR loader the game needs, so it no longer borrows SteamVR's copy. Nothing changes in the game itself.\n\n### What changed\n\n- Built against glibc 2.39, so",
+    "assets": [
+      {
+        "name": "galaxyframe-1.1.1-framedrop-linux-arm64.zip",
+        "size": 13254333,
+        "digest": "sha256:b4cc53414fb3b530110bd81f2385604c2d6e9bb1c40b6f8c2ec4faa384ea3c1b",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:05:26Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.1/galaxyframe-1.1.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "galaxyframe-1.1.1-linux-arm64.tar.gz",
+        "size": 13261147,
+        "digest": "sha256:aebd06a08d31a7e5acc6e72f13b7cebfef9bc692054c952c1a691dadfad520a4",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:05:27Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.1/galaxyframe-1.1.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "galaxyframe.framedrop.json",
+        "size": 308,
+        "digest": "sha256:837814359292143e931efd46db031bf5d7547ff2fccf103cee59710a46372013",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:05:28Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.1/galaxyframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 213,
+        "digest": "sha256:777327e649a22a4e6826f6950395bbd089176f86ce402b6c9ded38ab37fb6485",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-10T19:05:29Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.1.0",
+    "name": "GalaxyFrame 1.1.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-05T21:02:40Z",
+    "published_at": "2026-11-05T21:03:06Z",
+    "html_url": "https://github.com/simplysanatori/GalaxyFrame/releases/tag/v1.1.0",
+    "body": "Shake to spin is here. Flick either controller like a Wii Remote and Mario spins. GalaxyFrame is Super Mario Galaxy in VR, running natively on the Valve Steam Frame, a port of bigmak94's GalaxyQuest built on the Petari decompilation. You need your own disc; no game data is included.\n\n### Controls\n\n- Flick either controller to spin. The left controller shakes the Nunchuk. X, Y and the right bumper ",
+    "assets": [
+      {
+        "name": "galaxyframe-1.1.0-framedrop-linux-arm64.zip",
+        "size": 12716875,
+        "digest": "sha256:722e6ba0eb884deb60a97b8a6126bb49fcdca127b40f53acaac29efc98a3c524",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T21:03:20Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.0/galaxyframe-1.1.0-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "galaxyframe-1.1.0-linux-arm64.tar.gz",
+        "size": 12726652,
+        "digest": "sha256:1debcff38bd0854b5a3a3bfc63df55315dc8f6ec5dfcb4403d22d966a822c8c6",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T21:03:19Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.0/galaxyframe-1.1.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "galaxyframe.framedrop.json",
+        "size": 308,
+        "digest": "sha256:3315c08cf495d1ed288fe012408ef351ecc39a0029d3e4d06b79822d8e7f4916",
+        "content_type": "application/json",
+        "updated_at": "2026-11-05T21:03:21Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.0/galaxyframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 306,
+        "digest": "sha256:acfec879596d0efa16b77f4b0691cd9d8c207f0cd566a384c0cd278599f198bd",
+        "content_type": "text/plain",
+        "updated_at": "2026-11-05T21:03:22Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.1.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.1",
+    "name": "GalaxyFrame 1.0.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-05T15:02:47Z",
+    "published_at": "2026-11-05T15:02:48Z",
+    "html_url": "https://github.com/simplysanatori/GalaxyFrame/releases/tag/v1.0.1",
+    "body": "You can now install and update GalaxyFrame with [Frametanium](https://github.com/Cogential/frametanium). Add `simplysanatori/GalaxyFrame` there and it downloads the release, runs its `install.sh` and updates it when I publish a new version. It updates your existing \"Super Mario Galaxy VR\" entry instead of adding another.\n\nThe game is the same as 1.0.0: the program and the shader cache are the ones",
+    "assets": [
+      {
+        "name": "galaxyframe-1.0.1-framedrop-linux-arm64.zip",
+        "size": 11402764,
+        "digest": "sha256:af9201009e556a3dd6157a4f6f20cd035a6e09abdbc685b40729085045a3c2a6",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:52Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.0.1/galaxyframe-1.0.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "galaxyframe-1.0.1-linux-arm64.tar.gz",
+        "size": 11410867,
+        "digest": "sha256:024e169fcc776d1a94cb25e02998018bf2e9893eac82a69bb06f211ff659d8c9",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:51Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.0.1/galaxyframe-1.0.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "galaxyframe.framedrop.json",
+        "size": 308,
+        "digest": "sha256:00cfb51fa61f9e388967c7dd69dc21ea5b9d078de08f9a544b2d555b38c2374c",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:53Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.0.1/galaxyframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 306,
+        "digest": "sha256:65b96b7e4e7705b7b0dc65ddaf30c5e9170fed546c4870baa0c45bead2ee63cb",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:54Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.0.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.0",
+    "name": "GalaxyFrame 1.0.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-13T07:07:26Z",
+    "published_at": "2026-10-13T07:07:45Z",
+    "html_url": "https://github.com/simplysanatori/GalaxyFrame/releases/tag/v1.0.0",
+    "body": "Super Mario Galaxy in VR, running natively on the Valve Steam Frame. GalaxyFrame is a port of bigmak94's GalaxyQuest, built on the Petari decompilation, with its own Vulkan renderer and frame pacing for SteamVR. You need your own disc; no game data is included.\n\n### The game on the Frame\n\n- A Linux Arm64 build that runs in the Frame's SteamVR. No Lepton, APK, adb or PC.\n- The diorama in front of y",
+    "assets": [
+      {
+        "name": "galaxyframe-1.0.0-linux-arm64.tar.gz",
+        "size": 11405579,
+        "digest": "sha256:f15cadc66f358b99124b60d5d325495d5b57c94500628176a9474dd0bef6e5d9",
+        "content_type": "application/gzip",
+        "updated_at": "2026-10-13T07:07:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.0.0/galaxyframe-1.0.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 103,
+        "digest": "sha256:08162a458441cae0db6c3372cdf1d7a7b63499fcad66909431f88d643bc266a0",
+        "content_type": "text/plain",
+        "updated_at": "2026-10-13T07:07:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v1.0.0/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.8-frame.2",
+    "name": "GalaxyQuest 0.1.8 for the Steam Frame (frame.2)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-08T22:11:54Z",
+    "published_at": "2026-10-11T08:11:37Z",
+    "html_url": "https://github.com/simplysanatori/GalaxyFrame/releases/tag/v0.1.8-frame.2",
+    "body": "Super Mario Galaxy in VR, natively on the Steam Frame. Upstream GalaxyQuest 0.1.8 built for Linux arm64 on the Frame's own SteamVR, with frame pacing reworked for SteamVR, a Steam Frame control layout, and a shader warm-up. See the [README](https://github.com/simplysanatori/GalaxyQuest-steam-frame/blob/steam-frame/README.md) for install and controls, and [STEAM_FRAME.md](https://github.com/simplys",
+    "assets": [
+      {
+        "name": "GalaxyQuest-steam-frame-v0.1.8-frame.2.tar.gz",
+        "size": 4426211,
+        "digest": "sha256:08b08eb36e3273aa72e5e4c30afbf6d51cedb2db5f1b22c30a18c34901d97a5a",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-11T08:11:38Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v0.1.8-frame.2/GalaxyQuest-steam-frame-v0.1.8-frame.2.tar.gz"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.8-frame.1",
+    "name": "GalaxyQuest 0.1.8 for the Steam Frame (frame.1)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-10-08T18:41:31Z",
+    "published_at": "2026-10-11T08:11:40Z",
+    "html_url": "https://github.com/simplysanatori/GalaxyFrame/releases/tag/v0.1.8-frame.1",
+    "body": "First native Linux arm64 build of GalaxyQuest for Valve's Steam Frame, running on the Frame's own SteamVR. Upstream GalaxyQuest 0.1.8 (d8a039c) plus the Linux target, the Steam Frame controller layout and the fixes in [STEAM_FRAME.md](https://github.com/simplysanatori/GalaxyQuest-steam-frame/blob/steam-frame/STEAM_FRAME.md).\n\n**Status:** starts through SteamVR to the title screen at 120 Hz (60 gam",
+    "assets": [
+      {
+        "name": "GalaxyQuest-steam-frame-v0.1.8-frame.1.tar.gz",
+        "size": 4403995,
+        "digest": "sha256:0f6e698e3da02abd86b15afe958713e1c49d595367d30f2fafb60f65062eb6f2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-11T08:11:41Z",
+        "browser_download_url": "https://github.com/simplysanatori/GalaxyFrame/releases/download/v0.1.8-frame.1/GalaxyQuest-steam-frame-v0.1.8-frame.1.tar.gz"
+      }
+    ]
+  }
+]

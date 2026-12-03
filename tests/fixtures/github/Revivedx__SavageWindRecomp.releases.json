@@ -1,0 +1,506 @@
+[
+  {
+    "tag_name": "nightly",
+    "name": "Nightly 0.7.0-beta.1-nightly.202612031429",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-12-03T14:29:43Z",
+    "published_at": "2026-12-03T14:39:56Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/nightly",
+    "body": "Nightly build of `test` at cd5a5a07: 0.7.0-beta.1-nightly.202612031429. Not a release: it can have new bugs or break\nthings that work in the last release. Back up your saves before trying it.\n\nIt updates itself to the next nightly from Savage Wind Configuration (only to nightlies: to go back\nto the releases, download the last one from the releases page).\n\nChanges since the previous nightly (d7201c",
+    "assets": [
+      {
+        "name": "SavageWind-0.7.0-beta.1-nightly.202612031429-windows.zip",
+        "size": 128371731,
+        "digest": "sha256:36033f247ab7c7bc6b9e7241dcdb2b0ca6553860ca28e0e9da677cdab5df63be",
+        "content_type": "application/zip",
+        "updated_at": "2026-12-03T14:39:55Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/nightly/SavageWind-0.7.0-beta.1-nightly.202612031429-windows.zip"
+      },
+      {
+        "name": "SavageWind-0.7.0-beta.1-nightly.202612031429-windows.zip.sig",
+        "size": 129,
+        "digest": "sha256:0361c5f4d8b2d454b019c142b85acd8a7475ecce5966b28202ec603652a179b3",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-12-03T14:39:47Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/nightly/SavageWind-0.7.0-beta.1-nightly.202612031429-windows.zip.sig"
+      },
+      {
+        "name": "Savage_Wind-0.7.0-beta.1-nightly.202612031429-aarch64.AppImage",
+        "size": 82704904,
+        "digest": "sha256:a33ca9b9f6c42fa6ff222387309e133a9561a717ed26d0a899de852444aa5af0",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-12-03T14:39:50Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/nightly/Savage_Wind-0.7.0-beta.1-nightly.202612031429-aarch64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.7.0-beta.1-nightly.202612031429-aarch64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:def3c3938d3f2874db99be8ae5bd2affca164d1582e30382a367fec2c67ba61e",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-12-03T14:39:47Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/nightly/Savage_Wind-0.7.0-beta.1-nightly.202612031429-aarch64.AppImage.sig"
+      },
+      {
+        "name": "Savage_Wind-0.7.0-beta.1-nightly.202612031429-x86_64.AppImage",
+        "size": 88439288,
+        "digest": "sha256:fd32703842d8e76ab5c44695551d995e39986dd9ee57a13afc4c96ceea664346",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-12-03T14:39:51Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/nightly/Savage_Wind-0.7.0-beta.1-nightly.202612031429-x86_64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.7.0-beta.1-nightly.202612031429-x86_64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:ed24534df0c3fbc800cbf76b42ba04f345ca4c99e364653a0b12da19915b6c28",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-12-03T14:39:48Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/nightly/Savage_Wind-0.7.0-beta.1-nightly.202612031429-x86_64.AppImage.sig"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.7.0-beta.1",
+    "name": "Savage Wind Beta 1 (0.7.0-beta.1)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-28T23:35:03Z",
+    "published_at": "2026-11-28T23:35:25Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/v0.7.0-beta.1",
+    "body": "**Savage Wind Beta 1: the first beta.**\r\n\r\n> [!IMPORTANT]\r\n> **No game files are included.** You need your own legally obtained copy of the game, updated to **version 1.9.0**\r\n> (and the DLC, version 3.0, if you want it), extracted from **your own** Nintendo Switch. Savage Wind provides no game\r\n> files, keys, firmware, dumping or decryption tools, or instructions to obtain any of them, and it nev",
+    "assets": [
+      {
+        "name": "Savage.Wind-0.7.0-beta.1-macOS.dmg",
+        "size": 96511387,
+        "digest": "sha256:9748edcc2c3de33947a1c1b4942ecd55d898106e9afd74f7cb6f283a298cca44",
+        "content_type": "application/x-apple-diskimage",
+        "updated_at": "2026-11-28T23:46:12Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.7.0-beta.1/Savage.Wind-0.7.0-beta.1-macOS.dmg"
+      },
+      {
+        "name": "Savage.Wind-0.7.0-beta.1-macOS.dmg.sha256",
+        "size": 101,
+        "digest": "sha256:d3556577b897b31e74fa28fdcec58e7d24ead28ed87f0d88779734864080e443",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-28T23:46:09Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.7.0-beta.1/Savage.Wind-0.7.0-beta.1-macOS.dmg.sha256"
+      },
+      {
+        "name": "SavageWind-0.7.0-beta.1-windows.zip",
+        "size": 127967011,
+        "digest": "sha256:21139c495519c46dabeada5a49857f6f782423db32bb83dfd2e2a5658dba1a88",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-28T23:35:24Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.7.0-beta.1/SavageWind-0.7.0-beta.1-windows.zip"
+      },
+      {
+        "name": "SavageWind-0.7.0-beta.1-windows.zip.sig",
+        "size": 129,
+        "digest": "sha256:ccd6187ab9436cdc599abe1512dcce8c4b7db06188de40bce7e62d5990d112c8",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-28T23:35:14Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.7.0-beta.1/SavageWind-0.7.0-beta.1-windows.zip.sig"
+      },
+      {
+        "name": "Savage_Wind-0.7.0-beta.1-aarch64.AppImage",
+        "size": 82631176,
+        "digest": "sha256:c7726b8708e4a54befba81ccd8cd920fa5387b92098d47f9370ed0cfaefbc6c5",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-28T23:35:19Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.7.0-beta.1/Savage_Wind-0.7.0-beta.1-aarch64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.7.0-beta.1-aarch64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:bbb2f7bbdbf4bfef5c5106a01156d4a04d22d37d0cd1c3bab93360c8a9905637",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-28T23:35:14Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.7.0-beta.1/Savage_Wind-0.7.0-beta.1-aarch64.AppImage.sig"
+      },
+      {
+        "name": "Savage_Wind-0.7.0-beta.1-x86_64.AppImage",
+        "size": 88349176,
+        "digest": "sha256:01d9adcf2c768579c73476616b96961da5e69507cda57a1667d588be54c5a459",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-28T23:35:23Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.7.0-beta.1/Savage_Wind-0.7.0-beta.1-x86_64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.7.0-beta.1-x86_64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:06336401265286cf63a8cd807f52c59d82710cc3ed463e6d46f41545a4302a4e",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-28T23:35:14Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.7.0-beta.1/Savage_Wind-0.7.0-beta.1-x86_64.AppImage.sig"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.6.0-alpha.6",
+    "name": "Savage Wind Alpha 6 (0.6.0-alpha.6)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-16T00:37:30Z",
+    "published_at": "2026-11-16T00:38:13Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/v0.6.0-alpha.6",
+    "body": "**Savage Wind Alpha 6: the upscaler update.**\n\n> [!IMPORTANT]\n> **No game files are included.** You need your own legally obtained copy of the game, updated to **version 1.9.0**\n> (and the DLC, version 3.0, if you want it), extracted from **your own** Nintendo Switch. Savage Wind provides no game\n> files, keys, firmware, dumping or decryption tools, or instructions to obtain any of them, and it ne",
+    "assets": [
+      {
+        "name": "SavageWind-0.6.0-alpha.6-windows.zip",
+        "size": 125936779,
+        "digest": "sha256:9bfc05217ed7e69001e02dee7ae9a6070a23b68cfbf946f23727f0767d4c28f8",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-16T00:38:12Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.6.0-alpha.6/SavageWind-0.6.0-alpha.6-windows.zip"
+      },
+      {
+        "name": "SavageWind-0.6.0-alpha.6-windows.zip.sig",
+        "size": 129,
+        "digest": "sha256:85110a3f47df661820b5922d337db9055d79b3588ec8ca8d0c884c41b781c4ad",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T00:38:03Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.6.0-alpha.6/SavageWind-0.6.0-alpha.6-windows.zip.sig"
+      },
+      {
+        "name": "Savage_Wind-0.6.0-alpha.6-aarch64.AppImage",
+        "size": 81488392,
+        "digest": "sha256:4201a160ef2e8c20eb6871786fea3ab0ee69af57a58ed2b3ee48b54a85ad086f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T00:38:10Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.6.0-alpha.6/Savage_Wind-0.6.0-alpha.6-aarch64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.6.0-alpha.6-aarch64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:69042b730203629764ebcc60504ed684e75c62e466598904d5d8c4000ecda39e",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T00:38:03Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.6.0-alpha.6/Savage_Wind-0.6.0-alpha.6-aarch64.AppImage.sig"
+      },
+      {
+        "name": "Savage_Wind-0.6.0-alpha.6-x86_64.AppImage",
+        "size": 87185912,
+        "digest": "sha256:b063116f5ee57515ebbcad12aa276b194a8e349bb44d507ced8417df4b6d8fd7",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T00:38:11Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.6.0-alpha.6/Savage_Wind-0.6.0-alpha.6-x86_64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.6.0-alpha.6-x86_64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:ca8490fa018690b120c5dc7c96ddf0dc58fe20de80d3c9ccaae65cee1ee3a34c",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T00:38:03Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.6.0-alpha.6/Savage_Wind-0.6.0-alpha.6-x86_64.AppImage.sig"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.5.3-alpha.5",
+    "name": "Savage Wind 0.5.3 (0.5.3-alpha.5)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-12T14:42:25Z",
+    "published_at": "2026-11-12T14:42:40Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/v0.5.3-alpha.5",
+    "body": "**Savage Wind 0.5.3: quick fixes.**\n\n> [!IMPORTANT]\n> **No game files are included.** You need your own legally obtained copy of the game, updated to **version 1.9.0**\n> (and the DLC, version 3.0, if you want it), extracted from **your own** Nintendo Switch. Savage Wind provides no game\n> files, keys, firmware, dumping or decryption tools, or instructions to obtain any of them, and it never decryp",
+    "assets": [
+      {
+        "name": "SavageWind-0.5.3-alpha.5-windows.zip",
+        "size": 93924792,
+        "digest": "sha256:667c4909a8ed72c002e5aa40a00d38720627eebf48b860beb5cd8805421f1285",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-12T14:42:39Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.3-alpha.5/SavageWind-0.5.3-alpha.5-windows.zip"
+      },
+      {
+        "name": "SavageWind-0.5.3-alpha.5-windows.zip.sig",
+        "size": 129,
+        "digest": "sha256:af4c22d89a3a6af725f0462bea6b238d47ac325a0464de21abcf383e8b23eb6f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T14:42:31Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.3-alpha.5/SavageWind-0.5.3-alpha.5-windows.zip.sig"
+      },
+      {
+        "name": "Savage_Wind-0.5.3-alpha.5-aarch64.AppImage",
+        "size": 81177096,
+        "digest": "sha256:53c03f09ae5a6fa85351b75447117f51f97bdbf9be2338a4283234fa62b14f12",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T14:42:36Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.3-alpha.5/Savage_Wind-0.5.3-alpha.5-aarch64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.5.3-alpha.5-aarch64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:d1b98c1118d165692fa41eaa3634344aa22fba8324ff35802421df2445ace9f5",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T14:42:31Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.3-alpha.5/Savage_Wind-0.5.3-alpha.5-aarch64.AppImage.sig"
+      },
+      {
+        "name": "Savage_Wind-0.5.3-alpha.5-x86_64.AppImage",
+        "size": 86870520,
+        "digest": "sha256:0563a591f910f8d74c7720c912d313ba7e6ed4bedc8b59afcf4ab2c36977248d",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T14:42:39Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.3-alpha.5/Savage_Wind-0.5.3-alpha.5-x86_64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.5.3-alpha.5-x86_64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:7029793c763785e1755fecba61de84a87f28e874b73d2bd2602cd9a510933cbd",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T14:42:31Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.3-alpha.5/Savage_Wind-0.5.3-alpha.5-x86_64.AppImage.sig"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.5.2-alpha.5",
+    "name": "Savage Wind 0.5.2 (0.5.2-alpha.5)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-12T04:58:24Z",
+    "published_at": "2026-11-12T04:59:07Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/v0.5.2-alpha.5",
+    "body": "**Savage Wind 0.5.2: bug fixes.**\n\n> [!IMPORTANT]\n> **No game files are included.** You need your own legally obtained copy of the game, updated to **version 1.9.0**\n> (and the DLC, version 3.0, if you want it), extracted from **your own** Nintendo Switch. Savage Wind provides no game\n> files, keys, firmware, dumping or decryption tools, or instructions to obtain any of them, and it never decrypts",
+    "assets": [
+      {
+        "name": "SavageWind-0.5.2-alpha.5-windows.zip",
+        "size": 93917906,
+        "digest": "sha256:1dba3374fb1353f0912e43de52c8b648db9bd1a4995edfffd4d9df453ae390c5",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-12T04:59:03Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.2-alpha.5/SavageWind-0.5.2-alpha.5-windows.zip"
+      },
+      {
+        "name": "SavageWind-0.5.2-alpha.5-windows.zip.sig",
+        "size": 129,
+        "digest": "sha256:84a456f95a1432d833757dd5ca60f790002f44fd41b8a1a1e21c4f08173adb1c",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T04:58:55Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.2-alpha.5/SavageWind-0.5.2-alpha.5-windows.zip.sig"
+      },
+      {
+        "name": "Savage_Wind-0.5.2-alpha.5-aarch64.AppImage",
+        "size": 81177096,
+        "digest": "sha256:7e22609f5ce090622bf0bb1f6f1fcd7059a0d6164528a2ae294ae776bd051bc5",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T04:59:06Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.2-alpha.5/Savage_Wind-0.5.2-alpha.5-aarch64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.5.2-alpha.5-aarch64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:a5da3e32ebd9ff1ec5664551ff7579eb3b05497930c5c10cfd839ded7f94eb5e",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T04:58:56Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.2-alpha.5/Savage_Wind-0.5.2-alpha.5-aarch64.AppImage.sig"
+      },
+      {
+        "name": "Savage_Wind-0.5.2-alpha.5-x86_64.AppImage",
+        "size": 86870520,
+        "digest": "sha256:f66ac0b1bf4c514e49db94252b20c0aaf99b11f5a44775ab5565b7c7c6e71f07",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T04:59:04Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.2-alpha.5/Savage_Wind-0.5.2-alpha.5-x86_64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.5.2-alpha.5-x86_64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:bdbcaf6b3b15db085a2eb640fc16b417f100ae4c865e0b33b1d457640de644c4",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T04:58:55Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.2-alpha.5/Savage_Wind-0.5.2-alpha.5-x86_64.AppImage.sig"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.5.1-alpha.5",
+    "name": "Savage Wind 0.5.1 (0.5.1-alpha.5)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-11T03:40:31Z",
+    "published_at": "2026-11-11T03:40:58Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/v0.5.1-alpha.5",
+    "body": "**Savage Wind 0.5.1: one-click updates.**\n\n> [!IMPORTANT]\n> **No game files are included.** You need your own legally obtained copy of the game, updated to **version 1.9.0**\n> (and the DLC, version 3.0, if you want it), extracted from **your own** Nintendo Switch. Savage Wind provides no game\n> files, keys, firmware, dumping or decryption tools, or instructions to obtain any of them, and it never ",
+    "assets": [
+      {
+        "name": "SavageWind-0.5.1-alpha.5-windows.zip",
+        "size": 93889158,
+        "digest": "sha256:fe34a57b9db8faaeab41dab11ad6342d809bf408f3a1e61d6a0d33a7052a835c",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-11T03:40:57Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.1-alpha.5/SavageWind-0.5.1-alpha.5-windows.zip"
+      },
+      {
+        "name": "SavageWind-0.5.1-alpha.5-windows.zip.sig",
+        "size": 129,
+        "digest": "sha256:413650f5a3cc5f47b9178dfdb81f0aa379d768bc00d06e0d88e44ae50f3225c6",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T03:40:49Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.1-alpha.5/SavageWind-0.5.1-alpha.5-windows.zip.sig"
+      },
+      {
+        "name": "Savage_Wind-0.5.1-alpha.5-aarch64.AppImage",
+        "size": 81164808,
+        "digest": "sha256:4bd0b48ae0ceb72dc91686bb623ee4c18fb08c2c3483d56a9076181db23dec00",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T03:40:57Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.1-alpha.5/Savage_Wind-0.5.1-alpha.5-aarch64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.5.1-alpha.5-aarch64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:dd09b573244418e20b326eccd06b4b8c288b03a7bfa2ff6ef53a48077bfd6060",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T03:40:50Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.1-alpha.5/Savage_Wind-0.5.1-alpha.5-aarch64.AppImage.sig"
+      },
+      {
+        "name": "Savage_Wind-0.5.1-alpha.5-x86_64.AppImage",
+        "size": 86862328,
+        "digest": "sha256:1079695190ff8d0b9032e130492d1cfaae640a642c794311e362a518a808d6ca",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T03:40:54Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.1-alpha.5/Savage_Wind-0.5.1-alpha.5-x86_64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.5.1-alpha.5-x86_64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:e8e3386f315055dc2a4740a94565039e4ad5cf329df42c4cce739a5b511cb695",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-11T03:40:49Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.1-alpha.5/Savage_Wind-0.5.1-alpha.5-x86_64.AppImage.sig"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.5.0-alpha.5",
+    "name": "Savage Wind Alpha 5 (0.5.0-alpha.5)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-09T01:26:34Z",
+    "published_at": "2026-11-09T01:26:49Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/v0.5.0-alpha.5",
+    "body": "**Alpha 5, the Potato Edition.**\n\n> [!IMPORTANT]\n> **No game files are included.** You need your own legally obtained copy of the game, updated to **version 1.9.0**\n> (and the DLC, version 3.0, if you want it), extracted from **your own** Nintendo Switch. Savage Wind provides no game\n> files, keys, firmware, dumping or decryption tools, or instructions to obtain any of them, and it never decrypts\n",
+    "assets": [
+      {
+        "name": "SavageWind-0.5.0-alpha.5-windows.zip",
+        "size": 93582100,
+        "digest": "sha256:411d43c4934ea1e3b6ef8beb6a0bee172523c8543c19c5622b93b304fd4295b1",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-09T01:26:48Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.0-alpha.5/SavageWind-0.5.0-alpha.5-windows.zip"
+      },
+      {
+        "name": "Savage_Wind-0.5.0-alpha.5-aarch64.AppImage",
+        "size": 81099272,
+        "digest": "sha256:05feeca352d2cac5cd966f37c1b08cef4644e06f346ea32b5ca465b2bd4e512e",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-09T01:26:48Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.0-alpha.5/Savage_Wind-0.5.0-alpha.5-aarch64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.5.0-alpha.5-x86_64.AppImage",
+        "size": 86800888,
+        "digest": "sha256:6200777861a3e8949c9edc7a73d6b678ceaea0519a13e8a1baebbfb755586ae2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-09T01:26:48Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.5.0-alpha.5/Savage_Wind-0.5.0-alpha.5-x86_64.AppImage"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.4.1-alpha.4",
+    "name": "Savage Wind Alpha 4.1 (0.4.1-alpha.4)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-01T06:24:14Z",
+    "published_at": "2026-11-01T06:24:52Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/v0.4.1-alpha.4",
+    "body": "**Alpha 4.1: a quick fix update for Alpha 4.** It fixes the device lost at boot on AMD graphics on Windows, a crash with the mouse in the menus, and three mouse and controller issues. If you're on Alpha 4, update: extract it over your Alpha 4 folder (Windows) or use the new AppImage (Linux). Your game files, the game code built at setup, saves and settings stay, with **no new setup**. Everything e",
+    "assets": [
+      {
+        "name": "SavageWind-0.4.1-alpha.4-windows.zip",
+        "size": 92379842,
+        "digest": "sha256:c1459e854f86773c89e6a2ce5dfaae7acc3b4a6e74d29012ef29be1b4db91e12",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-01T06:24:51Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.4.1-alpha.4/SavageWind-0.4.1-alpha.4-windows.zip"
+      },
+      {
+        "name": "Savage_Wind-0.4.1-alpha.4-aarch64.AppImage",
+        "size": 80501256,
+        "digest": "sha256:7cf1c54f7b677614c5d7d8b85b9e6f1023efaaf7b6e2e1241d2c027edb5983c9",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-01T06:24:50Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.4.1-alpha.4/Savage_Wind-0.4.1-alpha.4-aarch64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.4.1-alpha.4-x86_64.AppImage",
+        "size": 86182392,
+        "digest": "sha256:f9074a51dd56a243849ca868f270c44fe7e68f5450d75ec88a4082fd11299289",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-01T06:24:51Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.4.1-alpha.4/Savage_Wind-0.4.1-alpha.4-x86_64.AppImage"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.4.0-alpha.4",
+    "name": "Savage Wind Alpha 4 (0.4.0-alpha.4)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-01T00:19:05Z",
+    "published_at": "2026-11-01T00:22:31Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/v0.4.0-alpha.4",
+    "body": "**Alpha 4: the DLC, and much faster on discrete GPUs.** Savage Wind plays *The Legend of Zelda: Breath of the Wild*\n1.9.0 on Windows, Linux and the Steam Deck. This release adds *The Master Trials* and *The Champions' Ballad*, keeps the\ngame's geometry in video memory (about +45-55 % fps on an RTX 3060), and fixes most of what players reported on Alpha\n3. It's still an alpha: expect bugs, and plea",
+    "assets": [
+      {
+        "name": "SavageWind-0.4.0-alpha.4-windows.zip",
+        "size": 92378820,
+        "digest": "sha256:c48e259dcb4ede6333f88250175f19dbf269625151cc27bb5fccccb197c8502b",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-01T00:22:30Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.4.0-alpha.4/SavageWind-0.4.0-alpha.4-windows.zip"
+      },
+      {
+        "name": "Savage_Wind-0.4.0-alpha.4-aarch64.AppImage",
+        "size": 80501256,
+        "digest": "sha256:6f0f1d4ba014875ca72fa9e3148ede58e0c01859a5629594257a9471c028fc1a",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-01T00:22:30Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.4.0-alpha.4/Savage_Wind-0.4.0-alpha.4-aarch64.AppImage"
+      },
+      {
+        "name": "Savage_Wind-0.4.0-alpha.4-x86_64.AppImage",
+        "size": 86178296,
+        "digest": "sha256:c2e9c4326e636c28c27f1557385464cabc0f6ca59c482d598ab21c8cbd1f37a4",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-01T00:22:30Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.4.0-alpha.4/Savage_Wind-0.4.0-alpha.4-x86_64.AppImage"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.3.1-alpha.3",
+    "name": "Alpha 3 hotfix (0.3.1-alpha.3): AMD and Intel on Windows",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-10-25T20:46:19Z",
+    "published_at": "2026-10-25T20:47:44Z",
+    "html_url": "https://github.com/Revivedx/SavageWindRecomp/releases/tag/v0.3.1-alpha.3",
+    "body": "**A hotfix for AMD and Intel graphics on Windows.** Since Alpha 3, AMD's and Intel's Windows drivers showed only a black window, the start screen included, where Alpha 2 drew ([#85](https://github.com/Revivedx/SavageWindRecomp/issues/85)). On those drivers Savage Wind now goes back to Alpha 2's Vulkan setup: three newer features Alpha 3 turned on there (maintenance5, graphics pipeline libraries an",
+    "assets": [
+      {
+        "name": "SavageWind-0.3.1-alpha.3-windows.zip",
+        "size": 90204965,
+        "digest": "sha256:7c271e63e4cc6bd52ad958a585171b31c151d7ce700f6f0657c6dd51a56aa744",
+        "content_type": "application/zip",
+        "updated_at": "2026-10-25T20:47:44Z",
+        "browser_download_url": "https://github.com/Revivedx/SavageWindRecomp/releases/download/v0.3.1-alpha.3/SavageWind-0.3.1-alpha.3-windows.zip"
+      }
+    ]
+  }
+]

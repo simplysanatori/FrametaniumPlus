@@ -1,0 +1,10 @@
+{
+  "full_name": "baketnk/frame-yap",
+  "name": "frame-yap",
+  "description": "On-device voice typing for Steam Frame: hold a button, speak, review, type. Local speech recognition, no cloud.",
+  "html_url": "https://github.com/baketnk/frame-yap",
+  "owner": {
+    "login": "baketnk"
+  },
+  "default_branch": "main"
+}

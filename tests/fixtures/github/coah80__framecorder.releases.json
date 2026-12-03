@@ -1,0 +1,618 @@
+[
+  {
+    "tag_name": "v0.2.1",
+    "name": "framecorder 0.2.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-29T02:08:08Z",
+    "published_at": "2026-11-29T02:28:21Z",
+    "html_url": "https://github.com/coah80/framecorder/releases/tag/v0.2.1",
+    "body": "a faster, cooler, more reliable framecorder.\n\nheadsets and the desktop app update on their own within a few hours. on android, grab the apk below or update through obtainium.\n\n## install\n\non the frame, in desktop mode, open konsole and run:\n\n```sh\ncurl -fsSL https://framecorder.coah80.com/install | sh\n```\n\nalready have it? just wait, it updates itself.\n\n## what's new\n\n- **much lighter on the gpu.*",
+    "assets": [
+      {
+        "name": "framecorder-android.apk",
+        "size": 17250291,
+        "digest": "sha256:b0d4147bd65e870a71260b4b6d25b1603b48ea4a05f158be00e7fe04715cf952",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-11-29T02:28:20Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-android.apk"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz",
+        "size": 5247602,
+        "digest": "sha256:e0eb09b57834b859c4af6fa68f7b48d12ed4296a8a5cc0e6f4a716667b4477a8",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-29T02:28:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-arm64.tar.gz"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sha256",
+        "size": 105,
+        "digest": "sha256:f48948f3f352aacd83cc30352520898dce4a9b74ec497942e4f9e91446e67b99",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-29T02:28:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-arm64.tar.gz.sha256"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sig",
+        "size": 129,
+        "digest": "sha256:b537433ee67c810015d6ce5958df3ee3ddb6205e70f758eb22d5412700c04871",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-29T02:28:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-arm64.tar.gz.sig"
+      },
+      {
+        "name": "framecorder-desktop-macos.dmg",
+        "size": 21441817,
+        "digest": "sha256:5703d72e6272815c45c4ce9f67cc66cce18fe81352b8bf2175412dd081226767",
+        "content_type": "application/x-apple-diskimage",
+        "updated_at": "2026-11-29T02:28:19Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-desktop-macos.dmg"
+      },
+      {
+        "name": "framecorder-desktop-macos.dmg.sha256",
+        "size": 110,
+        "digest": "sha256:1d156f8f56e08102f8c975c1402611e07599dbc4b283227ad728b3c9a02e9d2b",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-29T02:28:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-desktop-macos.dmg.sha256"
+      },
+      {
+        "name": "framecorder-desktop-macos.dmg.sig",
+        "size": 129,
+        "digest": "sha256:ce389c66bc5ea6de75fc1dafc0171ca747b4ab8ad77b8992d86e27561c9ef8de",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-29T02:28:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-desktop-macos.dmg.sig"
+      },
+      {
+        "name": "framecorder-setup.exe",
+        "size": 10151754,
+        "digest": "sha256:91524a7b5ac0577c890da75d7b3f80ad1585647b48a24a4d32a4235f63172cc2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-29T02:28:19Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-setup.exe"
+      },
+      {
+        "name": "framecorder-setup.exe.sha256",
+        "size": 102,
+        "digest": "sha256:bf3d9c611575825577f3e36a3aab1104ba7438d72931252f1364cf1b13e195ea",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-29T02:28:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-setup.exe.sha256"
+      },
+      {
+        "name": "framecorder-setup.exe.sig",
+        "size": 129,
+        "digest": "sha256:b5aca28812f00e3509e1da87673ea1ce939a324ed2e1513363b2c349d0453a21",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-29T02:28:19Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-setup.exe.sig"
+      },
+      {
+        "name": "framecorder-x86_64.AppImage",
+        "size": 17476088,
+        "digest": "sha256:71318536baec2eda89f881292e0638e8a6a4379b1bb8bf3e77f2a2dd372d2dbe",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-11-29T02:28:19Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-x86_64.AppImage"
+      },
+      {
+        "name": "framecorder-x86_64.AppImage.sha256",
+        "size": 108,
+        "digest": "sha256:89510b12c4c3cdf4c01dd533667f81b353e3fbd55ce8be6d50d9b24c038f3276",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-29T02:28:19Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-x86_64.AppImage.sha256"
+      },
+      {
+        "name": "framecorder-x86_64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:f50e6196a5e72c78ab5e5f38e60d5e2b02be3ad9cba286806cc347200db168b9",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-29T02:28:19Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.1/framecorder-x86_64.AppImage.sig"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.2.0",
+    "name": "framecorder 0.2.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-16T00:37:21Z",
+    "published_at": "2026-11-16T01:32:30Z",
+    "html_url": "https://github.com/coah80/framecorder/releases/tag/v0.2.0",
+    "body": "framecorder 2. watch your frame live from your pc or phone, run it from either one, and pick exactly how it records.\n\nheadsets update on their own within a few hours. the desktop and android apps are new, so download them once from the site and they keep themselves up to date from here.\n\n## install\n\non the frame, in desktop mode, open konsole and run:\n\n```sh\ncurl -fsSL https://framecorder.coah80.c",
+    "assets": [
+      {
+        "name": "framecorder-android.apk",
+        "size": 18085875,
+        "digest": "sha256:f5a1310ac5b4f62ec40522fb8eaf4cbb7ee10fec6880b478ca6975f1859a90c3",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-11-16T01:32:29Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-android.apk"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz",
+        "size": 5185666,
+        "digest": "sha256:7631af9b7e7916ebb59bf80773d86d7a8e0913f1ab9ea76fb7a15f6dd571340c",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-16T01:32:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-arm64.tar.gz"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sha256",
+        "size": 105,
+        "digest": "sha256:a7b3b186e78702f2263048a351cb0302f678b90261cc93509a0f5bb6a0a74475",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T01:32:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-arm64.tar.gz.sha256"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sig",
+        "size": 129,
+        "digest": "sha256:67430078f07f951fb2f2a901e41cf8e4767dad15cea8003991353923e6122741",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-16T01:32:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-arm64.tar.gz.sig"
+      },
+      {
+        "name": "framecorder-desktop-macos.dmg",
+        "size": 21331350,
+        "digest": "sha256:c5be8ead1ac9ff5025854dc6d12ecb28fe212e73d8fbe148355a9fd66acf2f06",
+        "content_type": "application/x-apple-diskimage",
+        "updated_at": "2026-11-16T01:32:28Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-desktop-macos.dmg"
+      },
+      {
+        "name": "framecorder-desktop-macos.dmg.sha256",
+        "size": 110,
+        "digest": "sha256:fa423d26e02231c3ab0e91fecbb6b9fe52a6594b596ece9a1e274f9b747ddb08",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T01:32:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-desktop-macos.dmg.sha256"
+      },
+      {
+        "name": "framecorder-desktop-macos.dmg.sig",
+        "size": 129,
+        "digest": "sha256:7a117b876968ab70e6f3f54af49529b9b8938fb29851ea58a0b269b067e9928c",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-16T01:32:28Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-desktop-macos.dmg.sig"
+      },
+      {
+        "name": "framecorder-setup.exe",
+        "size": 10128613,
+        "digest": "sha256:5cc3392bef57cf5d77c00319e0ba59143c42086294b00ea4d2b5f6d2d73967c2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T01:32:28Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-setup.exe"
+      },
+      {
+        "name": "framecorder-setup.exe.sha256",
+        "size": 102,
+        "digest": "sha256:fe6e4089622d2e3355f014dd748076a4a7305b8a52bd14fd40f6521ab1402fcb",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T01:32:28Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-setup.exe.sha256"
+      },
+      {
+        "name": "framecorder-setup.exe.sig",
+        "size": 129,
+        "digest": "sha256:979ede6e584a4794f3d72d3b1d00b8fc88f6aa9d55f521923f9d7fe7aa203c0c",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-16T01:32:28Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-setup.exe.sig"
+      },
+      {
+        "name": "framecorder-x86_64.AppImage",
+        "size": 17455608,
+        "digest": "sha256:bf2f566c7d74c4cdd5ddb7d82defc6e5c291e6685264d2052f681e800caa622a",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-11-16T01:32:29Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-x86_64.AppImage"
+      },
+      {
+        "name": "framecorder-x86_64.AppImage.sha256",
+        "size": 108,
+        "digest": "sha256:fc4cd2bb129433d4fcd2f33884f116668a3c5c19d1d4d91d5ad953ce0dda869c",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T01:32:28Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-x86_64.AppImage.sha256"
+      },
+      {
+        "name": "framecorder-x86_64.AppImage.sig",
+        "size": 129,
+        "digest": "sha256:8900712ed7878575cc5da56ef5eccf35ac81a90da15632d76b77c39a640620fb",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-16T01:32:28Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.2.0/framecorder-x86_64.AppImage.sig"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.4",
+    "name": "framecorder 0.1.4",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-09T04:22:30Z",
+    "published_at": "2026-11-12T04:37:16Z",
+    "html_url": "https://github.com/coah80/framecorder/releases/tag/v0.1.4",
+    "body": "recordings are centered where you're looking now. the frame's lens shows more above than below, so what you see sits about 16° higher than straight ahead, and recordings used to center lower than that. things at the bottom of your view ended up near the top of the video. now the video centers where steamvr's own view does.\n\nheadsets update on their own within a few hours. the apps are the same as ",
+    "assets": [
+      {
+        "name": "framecorder-android.apk",
+        "size": 11907019,
+        "digest": "sha256:a418735df57fbfe44f09550d4396b928e9cfebe8e960e74907a9c5f3e6ad5224",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-11-12T04:37:34Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.4/framecorder-android.apk"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz",
+        "size": 3855030,
+        "digest": "sha256:15004e1cfea3fe392204f1c71d3afb6d8130fcf4ec04ef0d9c251e288f0eccfa",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-12T04:37:32Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.4/framecorder-arm64.tar.gz"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sha256",
+        "size": 91,
+        "digest": "sha256:8abf9ec64cf9476d745913eddfa35a02f71373ca48e7c42952235e4caeb10f8c",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T04:37:32Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.4/framecorder-arm64.tar.gz.sha256"
+      },
+      {
+        "name": "framecorder-linux",
+        "size": 8731408,
+        "digest": "sha256:ff52c0c2c6f60b7d84b001a179ae280c3dd56ce624bb8303d48efdd6e0441709",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T04:37:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.4/framecorder-linux"
+      },
+      {
+        "name": "framecorder-macos.dmg",
+        "size": 7107027,
+        "digest": "sha256:c98477541992b25edcaa438d1372eddf84d43c72fc2f85f354107173dc7b012b",
+        "content_type": "application/x-apple-diskimage",
+        "updated_at": "2026-11-12T04:37:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.4/framecorder-macos.dmg"
+      },
+      {
+        "name": "framecorder-windows.exe",
+        "size": 9801216,
+        "digest": "sha256:72aa64963a076f2971599f870bdfc316f56282954570e49e38806fd02a36d226",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T04:37:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.4/framecorder-windows.exe"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.3",
+    "name": "framecorder 0.1.3",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-06T04:22:07Z",
+    "published_at": "2026-11-06T04:33:42Z",
+    "html_url": "https://github.com/coah80/framecorder/releases/tag/v0.1.3",
+    "body": "recordings come out level now. the frame's displays are tilted about 10° each way, and steamvr straightens that out on its own without telling apps, so recordings came out tilted. framecorder now reads the headset's own calibration and undoes it, so a clip sits level like what you saw.\n\nheadsets update on their own within a few hours. the apps are the same as 0.1.2.\n",
+    "assets": [
+      {
+        "name": "framecorder-android.apk",
+        "size": 11907019,
+        "digest": "sha256:a418735df57fbfe44f09550d4396b928e9cfebe8e960e74907a9c5f3e6ad5224",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-11-06T04:34:00Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.3/framecorder-android.apk"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz",
+        "size": 3852616,
+        "digest": "sha256:6637f5e680607991e59be77314b7964c6d86e04e71ba816fc6d6605e9765f157",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-06T04:33:59Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.3/framecorder-arm64.tar.gz"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sha256",
+        "size": 91,
+        "digest": "sha256:48cfdb9c750458005612611556f971e6ce5edf28a0158a253d91ba8ab7877776",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-06T04:33:59Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.3/framecorder-arm64.tar.gz.sha256"
+      },
+      {
+        "name": "framecorder-linux",
+        "size": 8731408,
+        "digest": "sha256:53aa7a34c678acb5c43839d97413ccc121e0e8d4e6b1f28b9a2cef274aeab15b",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-06T04:33:44Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.3/framecorder-linux"
+      },
+      {
+        "name": "framecorder-macos.dmg",
+        "size": 7109016,
+        "digest": "sha256:4ef464d84a2497438f9d26bf5058cae4c2903c34ca9cc530dc57b39b03e20bb3",
+        "content_type": "application/x-apple-diskimage",
+        "updated_at": "2026-11-06T04:33:44Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.3/framecorder-macos.dmg"
+      },
+      {
+        "name": "framecorder-windows.exe",
+        "size": 9801216,
+        "digest": "sha256:55f170aef717c9523ed4417ca56a67f0763154ef3aea172127006c9e86d91773",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-06T04:33:44Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.3/framecorder-windows.exe"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.2",
+    "name": "framecorder 0.1.2",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-05T01:22:21Z",
+    "published_at": "2026-11-05T01:25:28Z",
+    "html_url": "https://github.com/coah80/framecorder/releases/tag/v0.1.2",
+    "body": "framecorder works again on the steamos 0.5.7 beta. that update swapped the system's ffmpeg 7.1 for 8.0 and the recorder stopped starting at all. it now carries its own small ffmpeg, so an os update can't break it like that again.\n\nheadsets update on their own within a few hours. the apps are the same as 0.1.1.\n",
+    "assets": [
+      {
+        "name": "framecorder-android.apk",
+        "size": 11907019,
+        "digest": "sha256:a418735df57fbfe44f09550d4396b928e9cfebe8e960e74907a9c5f3e6ad5224",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-11-05T01:25:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.2/framecorder-android.apk"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz",
+        "size": 3839165,
+        "digest": "sha256:2433d5443226fea94b423246b1458d75dcdb7f9458f5e959d9b341cb0228f5fd",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-05T01:25:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.2/framecorder-arm64.tar.gz"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sha256",
+        "size": 91,
+        "digest": "sha256:83e4152230211d395099e62d0f58da4cdef6ebf2f68cdc8d81e7d4b826ce20ed",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T01:25:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.2/framecorder-arm64.tar.gz.sha256"
+      },
+      {
+        "name": "framecorder-linux",
+        "size": 8731408,
+        "digest": "sha256:767885b0d929834a7d5190ebc83a4b1b9c2734c0593e5046e16e15e5aa462e22",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T01:30:56Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.2/framecorder-linux"
+      },
+      {
+        "name": "framecorder-macos.dmg",
+        "size": 7107021,
+        "digest": "sha256:17a41b5343ceff017fdd0b765e5b44108799eaac2d6a6b3017741bf980671352",
+        "content_type": "application/x-apple-diskimage",
+        "updated_at": "2026-11-05T01:30:56Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.2/framecorder-macos.dmg"
+      },
+      {
+        "name": "framecorder-windows.exe",
+        "size": 9801216,
+        "digest": "sha256:f8b005fa3fd2851e36759434d991249cee14e50a273cdb7f1e9395511c3a5680",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T01:30:56Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.2/framecorder-windows.exe"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.1",
+    "name": "framecorder 0.1.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-01T08:21:15Z",
+    "published_at": "2026-10-01T08:29:29Z",
+    "html_url": "https://github.com/coah80/framecorder/releases/tag/v0.1.1",
+    "body": "## install\n\non the frame, in desktop mode, open konsole and run:\n\n```sh\ncurl -fsSL https://framecorder.coah80.com/install | sh\n```\n\nclick install, type your password once, done. already have it? run the same thing and pick update, or just wait, it updates itself now.\n\n## what's new\n\n- **one line installer.** a little terminal app (built on opentui) that takes clicks, since there's no keyboard in s",
+    "assets": [
+      {
+        "name": "framecorder-android.apk",
+        "size": 11907019,
+        "digest": "sha256:a418735df57fbfe44f09550d4396b928e9cfebe8e960e74907a9c5f3e6ad5224",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-10-01T08:29:28Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.1/framecorder-android.apk"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz",
+        "size": 3062971,
+        "digest": "sha256:426c2c9e5c4d0489d477122995cdec950e43ec82cfe9a9f40dfb0294779b1e63",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-10-01T08:29:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.1/framecorder-arm64.tar.gz"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sha256",
+        "size": 91,
+        "digest": "sha256:0398ba0b200e40783301398da6cdbabe4108c9d2c3c2ee9bb4a40f38bc3c7176",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-01T08:29:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.1/framecorder-arm64.tar.gz.sha256"
+      },
+      {
+        "name": "framecorder-linux",
+        "size": 8757264,
+        "digest": "sha256:457a428da00f771a6a79c70c8b7ba54fdecb22e34c7c0d71b2f65d40649f885a",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-01T08:34:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.1/framecorder-linux"
+      },
+      {
+        "name": "framecorder-macos.dmg",
+        "size": 7093760,
+        "digest": "sha256:15dc2c4277324bd09bd28a604944ac45e6196db9ffd9ad0c72f3adb0852dd7f6",
+        "content_type": "application/x-apple-diskimage",
+        "updated_at": "2026-10-01T08:34:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.1/framecorder-macos.dmg"
+      },
+      {
+        "name": "framecorder-windows.exe",
+        "size": 9849856,
+        "digest": "sha256:be6447f83c1aede9a0080e19195f15f37f4c1dff09232259577a7db6a22f97df",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-01T08:34:27Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.1/framecorder-windows.exe"
+      }
+    ]
+  },
+  {
+    "tag_name": "dev-build",
+    "name": "dev build",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-10-01T19:29:15Z",
+    "published_at": "2026-10-01T20:10:03Z",
+    "html_url": "https://github.com/coah80/framecorder/releases/tag/dev-build",
+    "body": "the dev build, from dev at eef970a. not a release: see AGENTS.md for installing it.",
+    "assets": [
+      {
+        "name": "framecorder-android.apk",
+        "size": 17856499,
+        "digest": "sha256:d569942fa004ed17dacbd93de5a25565eac9b8c35f4f083d00fe30cf03c6efea",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-11-12T04:55:08Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/dev-build/framecorder-android.apk"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz",
+        "size": 5187564,
+        "digest": "sha256:5e535a886aa479885f99b62e87dcf4e013bb20c8c158c5fb327960d99227454b",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-11-16T02:10:10Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/dev-build/framecorder-arm64.tar.gz"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sha256",
+        "size": 105,
+        "digest": "sha256:b7b05cc3a0c6f0bf40b0a857383c5419af5b4f8232ffb6f0d066824d458f4d2c",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T02:10:09Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/dev-build/framecorder-arm64.tar.gz.sha256"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sig",
+        "size": 129,
+        "digest": "sha256:4ec6f964e1c1dd1fcd5803d4e3c559fd1f68ee71d9bd5979bfd90048ce595f3d",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-16T02:10:09Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/dev-build/framecorder-arm64.tar.gz.sig"
+      },
+      {
+        "name": "framecorder-desktop-macos.dmg",
+        "size": 21215034,
+        "digest": "sha256:77ed50048c7e73f5535e47257262eac3ba0c4480d17ea7efb64d357fd1934c58",
+        "content_type": "application/x-apple-diskimage",
+        "updated_at": "2026-11-12T04:55:08Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/dev-build/framecorder-desktop-macos.dmg"
+      },
+      {
+        "name": "framecorder-installer.zst",
+        "size": 35383340,
+        "digest": "sha256:bc43784597f698275302d9ae9e038664007747e0fa65f5c5fcb9300491dae9e8",
+        "content_type": "application/zstd",
+        "updated_at": "2026-11-16T02:10:10Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/dev-build/framecorder-installer.zst"
+      },
+      {
+        "name": "framecorder-installer.zst.sha256",
+        "size": 92,
+        "digest": "sha256:6749d8a79ecf7817ae0fac63f1c334fbc54daf5274b48853240132656edcbf78",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-16T02:10:09Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/dev-build/framecorder-installer.zst.sha256"
+      },
+      {
+        "name": "framecorder-setup.exe",
+        "size": 10086962,
+        "digest": "sha256:fc6281595b9bd1c024a2fbe0ed34d67908db3748dcfcf527e230f1b70fcbde53",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-12T04:55:07Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/dev-build/framecorder-setup.exe"
+      },
+      {
+        "name": "framecorder-x86_64.AppImage",
+        "size": 17476088,
+        "digest": "sha256:f38f1a3fcc4ddf73b2742d92301a3473ac445614025e33182242ee99fc6e8851",
+        "content_type": "application/vnd.appimage",
+        "updated_at": "2026-11-12T04:55:08Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/dev-build/framecorder-x86_64.AppImage"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.1.0",
+    "name": "framecorder 0.1.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-09-29T06:41:17Z",
+    "published_at": "2026-09-29T06:43:17Z",
+    "html_url": "https://github.com/coah80/framecorder/releases/tag/v0.1.0",
+    "body": "first release.\n\n- **on the headset:** install with [frame drop](https://framedropvr.com/install?manifest=https%3A%2F%2Fgithub.com%2Fcoah80%2Fframecorder%2Freleases%2Flatest%2Fdownload%2Fframecorder.framedrop.json), then open framecorder from your library once. or build it on the headset, see the readme.\n- **the sync app:** windows, macos, linux and android below. on a mac, the first open needs sys",
+    "assets": [
+      {
+        "name": "framecorder-android.apk",
+        "size": 11907019,
+        "digest": "sha256:a418735df57fbfe44f09550d4396b928e9cfebe8e960e74907a9c5f3e6ad5224",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-09-29T06:43:17Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.0/framecorder-android.apk"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz",
+        "size": 3062137,
+        "digest": "sha256:3217dd07d5b7be76b6efa7c75d1240f603f61a9940ae9f5776abae48460efb06",
+        "content_type": "application/x-gtar",
+        "updated_at": "2026-10-01T03:54:18Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.0/framecorder-arm64.tar.gz"
+      },
+      {
+        "name": "framecorder-arm64.tar.gz.sha256",
+        "size": 91,
+        "digest": "sha256:95462d1339c8af874d72a53a20476388cf39a43554a3fc8c1394648e00af9dba",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-01T03:54:17Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.0/framecorder-arm64.tar.gz.sha256"
+      },
+      {
+        "name": "framecorder-linux",
+        "size": 8757264,
+        "digest": "sha256:4091ff79ea73007594d65a9fc198b666a8e9ec766cfd2bef616096c52c5cc7e9",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-01T03:09:13Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.0/framecorder-linux"
+      },
+      {
+        "name": "framecorder-macos.dmg",
+        "size": 7093861,
+        "digest": "sha256:7b489510f5f9760daf4567f037f50e6f612954aac19e6371cc1c0fbceef78408",
+        "content_type": "application/x-apple-diskimage",
+        "updated_at": "2026-10-01T03:09:13Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.0/framecorder-macos.dmg"
+      },
+      {
+        "name": "framecorder-windows.exe",
+        "size": 9849856,
+        "digest": "sha256:4d06a2f8c8ce2f9660a7218f7b3373c9c14c0b7fde1ca2521cedcbe94f0ef23f",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-01T03:09:13Z",
+        "browser_download_url": "https://github.com/coah80/framecorder/releases/download/v0.1.0/framecorder-windows.exe"
+      }
+    ]
+  }
+]

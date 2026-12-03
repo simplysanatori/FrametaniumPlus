@@ -1,0 +1,177 @@
+[
+  {
+    "tag_name": "v1.0.1",
+    "name": "KartFrame 1.0.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-05T15:02:00Z",
+    "published_at": "2026-11-05T15:02:02Z",
+    "html_url": "https://github.com/simplysanatori/KartFrame/releases/tag/v1.0.1",
+    "body": "You can now install and update KartFrame with [Frametanium](https://github.com/Cogential/frametanium). Add `simplysanatori/KartFrame` there and it downloads the release, runs its `install.sh` and updates it when I publish a new version.\n\nThe game is the same as 1.0.0. If you already set KartFrame up from your disc, you do not need to do it again: the kit in this release is the same kit, with the s",
+    "assets": [
+      {
+        "name": "kartframe-1.0.1-framedrop-linux-arm64.zip",
+        "size": 265855393,
+        "digest": "sha256:a123ef647d61cfc8843ff9118501c91619d18d276194da5e814abfec08d33d88",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:33Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.0.1/kartframe-1.0.1-framedrop-linux-arm64.zip"
+      },
+      {
+        "name": "kartframe-1.0.1-linux-arm64.tar.gz",
+        "size": 262064685,
+        "digest": "sha256:72cc5040c6d6359468744b2957d87378407c57f01ed628fa773169e3fe7634ce",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:16Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.0.1/kartframe-1.0.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "kartframe-1.0.1-linux-arm64.tar.gz.sha256",
+        "size": 101,
+        "digest": "sha256:03d6828e06728f6320c4cbf42ad03e6891d08e0a038fa301600c7bd3acc56451",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:17Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.0.1/kartframe-1.0.1-linux-arm64.tar.gz.sha256"
+      },
+      {
+        "name": "kartframe.framedrop.json",
+        "size": 302,
+        "digest": "sha256:95bb8893f8cbf71cc98ee8571e96b386b15fcc02c77b6025d4cb02573685b93e",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:34Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.0.1/kartframe.framedrop.json"
+      },
+      {
+        "name": "SHA256SUMS",
+        "size": 300,
+        "digest": "sha256:2c65b5ce170563ae51b65b06faaf209579fa293610a8230543f40935d349b516",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-05T15:02:35Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.0.1/SHA256SUMS"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.0.0",
+    "name": "KartFrame 1.0.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-28T14:22:52Z",
+    "published_at": "2026-10-28T14:23:41Z",
+    "html_url": "https://github.com/simplysanatori/KartFrame/releases/tag/v1.0.0",
+    "body": "# KartFrame 1.0.0\n\nMario Kart Wii in VR, running natively on the Valve Steam Frame. KartFrame is my fork of heurazy's Wiicompiled VR PLUS (v1.3.1), built as a native Arm64 Linux program for SteamVR on the Frame. If you have been playing the Quest APK through Lepton, this is the same game without the Android layer underneath, and it runs better. You need your own PAL Mario Kart Wii disc image; no g",
+    "assets": [
+      {
+        "name": "kartframe-1.0.0-linux-arm64.tar.gz",
+        "size": 262048024,
+        "digest": "sha256:f59415ec2d1b2cd96d160db1b43ddb5b17259be9dab2ee0bdb748e0149794fe7",
+        "content_type": "application/gzip",
+        "updated_at": "2026-10-28T14:24:00Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.0.0/kartframe-1.0.0-linux-arm64.tar.gz"
+      },
+      {
+        "name": "kartframe-1.0.0-linux-arm64.tar.gz.sha256",
+        "size": 101,
+        "digest": "sha256:ef71528638bd70b4aeb473da4b3c2f199ca5ac299ae1a7fbe84ac6c2ef2b01aa",
+        "content_type": "text/plain",
+        "updated_at": "2026-10-28T14:23:50Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.0.0/kartframe-1.0.0-linux-arm64.tar.gz.sha256"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.9.0-alpha.1",
+    "name": "KartFrame 0.9.0-alpha.1 (pre-release)",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-10-16T06:50:58Z",
+    "published_at": "2026-10-16T06:50:59Z",
+    "html_url": "https://github.com/simplysanatori/KartFrame/releases/tag/v0.9.0-alpha.1",
+    "body": "# KartFrame 0.9.0-alpha.1 (pre-release)\n\nMario Kart Wii in VR, running natively on the Valve Steam Frame. KartFrame is a fork of heurazy's Wiicompiled VR PLUS with a native Linux Arm64 build, Vulkan on SteamVR's own device, and frame pacing written for SteamVR on the Frame. No Lepton, no APK, no PC.\n\nThis is a pre-release. It plays, at 120 Hz and 1728 pixels per eye, and has been through twenty he",
+    "assets": [
+      {
+        "name": "kartframe-0.9.0-alpha.1-linux-arm64.tar.gz",
+        "size": 261459598,
+        "digest": "sha256:b80d2d35c68663f8ef863288d2b356033742e00479d4f6565d64ecae9665af6a",
+        "content_type": "application/gzip",
+        "updated_at": "2026-10-16T06:53:47Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v0.9.0-alpha.1/kartframe-0.9.0-alpha.1-linux-arm64.tar.gz"
+      },
+      {
+        "name": "kartframe-0.9.0-alpha.1-linux-arm64.tar.gz.sha256",
+        "size": 109,
+        "digest": "sha256:23acf8839f4e401b111dcf9d2b70fc8fd9111201d9c81854905c4d6a7f5173fe",
+        "content_type": "text/plain",
+        "updated_at": "2026-10-16T06:53:48Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v0.9.0-alpha.1/kartframe-0.9.0-alpha.1-linux-arm64.tar.gz.sha256"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.3.1-frame.3",
+    "name": "v1.3.1-frame.3: Steam Frame build 3 (grips, Frame controllers)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-08T19:00:05Z",
+    "published_at": "2026-10-11T08:12:29Z",
+    "html_url": "https://github.com/simplysanatori/KartFrame/releases/tag/v1.3.1-frame.3",
+    "body": "Steam Frame build 3, on upstream v1.3.1. Same as frame.2, plus the grips change and the Frame's own controllers in the menus.\n\n**What's new since frame.2**\n\n- **Grips in first person.** Hand steering is on now. In the first-person cockpit the grips hold the wheel; in the original and diorama cameras they still drift. The right bumper drifts in every camera. It *kind of* works: grabbing and steerin",
+    "assets": [
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 111,
+        "digest": "sha256:6987beaacfdb71ebb75485c46f12e3e199ce19f088b4130fd6a832b5a978da1c",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-11T08:12:30Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.3.1-frame.3/SHA256SUMS.txt"
+      },
+      {
+        "name": "WiiCompiled-VR-SteamFrame-v1.3.1-frame.3.apk",
+        "size": 125401930,
+        "digest": "sha256:8e6033577907f4bc963fd08f07b8dbc1c7f7918a05c13a28242ca79291e52f25",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-10-11T08:12:36Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.3.1-frame.3/WiiCompiled-VR-SteamFrame-v1.3.1-frame.3.apk"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.3.1-frame.2",
+    "name": "v1.3.1-frame.2: Steam Frame build 2 (tested)",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-10-08T16:14:08Z",
+    "published_at": "2026-10-11T08:12:40Z",
+    "html_url": "https://github.com/simplysanatori/KartFrame/releases/tag/v1.3.1-frame.2",
+    "body": "Steam Frame build 2, on upstream v1.3.1. **Use this one; v1.3.1-frame.1 does not build on the headset.**\n\n`WiiCompiled-VR-SteamFrame-v1.3.1-frame.2.apk` is upstream's v1.3.1 Quest APK with four game-kit files replaced by ones compiled from this branch (90 Hz interpolation, the Frame controller layout, menus drawn in the eyes, the attempted item-box fix), the classes.dex clipboard fix, and a new ki",
+    "assets": [
+      {
+        "name": "SHA256SUMS.txt",
+        "size": 111,
+        "digest": "sha256:d3c76e7de8741ba57871476d2751f192c24a23f2fa9b71fb969469ffc058bc1e",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-10-11T08:12:41Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.3.1-frame.2/SHA256SUMS.txt"
+      },
+      {
+        "name": "WiiCompiled-VR-SteamFrame-v1.3.1-frame.2.apk",
+        "size": 125401758,
+        "digest": "sha256:f7cdfb058117a32a68c57521c9ee8c03327e38ffb31527afea4b722b253d08dc",
+        "content_type": "application/vnd.android.package-archive",
+        "updated_at": "2026-10-11T08:12:46Z",
+        "browser_download_url": "https://github.com/simplysanatori/KartFrame/releases/download/v1.3.1-frame.2/WiiCompiled-VR-SteamFrame-v1.3.1-frame.2.apk"
+      }
+    ]
+  },
+  {
+    "tag_name": "v1.3.1-frame.1",
+    "name": "v1.3.1-frame.1: BROKEN, use v1.3.1-frame.2",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-10-08T15:24:16Z",
+    "published_at": "2026-10-11T08:10:43Z",
+    "html_url": "https://github.com/simplysanatori/KartFrame/releases/tag/v1.3.1-frame.1",
+    "body": "**Do not use.** The kit objects in this APK were compiled with NDK r30, and the game build on the headset fails at the final link (`undefined symbol: std::__ndk1::__hash_memory`). The APK has been removed from this release. Use [v1.3.1-frame.2](https://github.com/simplysanatori/Wiicompiled_VR-PLUS-steam-frame/releases/tag/v1.3.1-frame.2).",
+    "assets": []
+  }
+]

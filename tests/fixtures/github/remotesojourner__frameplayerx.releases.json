@@ -1,0 +1,922 @@
+[
+  {
+    "tag_name": "v0.22.0",
+    "name": "v0.22.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-12-03T01:45:37Z",
+    "published_at": "2026-12-03T02:01:12Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.22.0",
+    "body": "\n### 🚀 Features\n\n- Timing, over the audio and subtitle lists in the tracks picker, moves the playing audio or subtitles earlier or later and keeps that with the video ([`bfd1e1b`](https://github.com/remotesojourner/frameplayerx/commit/bfd1e1bc25ce2e5614936d1b0cbb85cbbec0c3db))\n- Bluetooth and USB keyboards, mice, trackpads and media remotes point, scroll, type and control playback, with every shor",
+    "assets": [
+      {
+        "name": "frameplayerx-0.22.0-aarch64.zip",
+        "size": 30906393,
+        "digest": "sha256:09f00eb2a84bb997697d5c887d34ee9d572115975772e83a08c06748cc970306",
+        "content_type": "application/zip",
+        "updated_at": "2026-12-03T02:01:10Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/frameplayerx-0.22.0-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-12-03T02:01:09Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4332712,
+        "digest": "sha256:d047bdd27c52572f89b694dd4a118a10779092da415f4638aa59808297d0e288",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-03T02:01:09Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3578032,
+        "digest": "sha256:0599e952a4e38c8de2cd752cc541f5e773be0eb33010e4cc512e5364b9f3eb3a",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-03T02:01:09Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3547136,
+        "digest": "sha256:de1ba6b93256cd1bda411ac65b74fc60ae1be966fbb13f746ee8c559a3dc5b09",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-03T02:01:09Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 373,
+        "digest": "sha256:16ad3b90f74ead2971ff169c3777c429929d5553f7cc0db13f35cf10d984d000",
+        "content_type": "application/json",
+        "updated_at": "2026-12-03T02:01:08Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-12-03T02:01:09Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 417,
+        "digest": "sha256:eebb9db7781fb28088ba1cadaf7d39ae2b9441cdcb7af695ae57b48ac21c05a9",
+        "content_type": "application/json",
+        "updated_at": "2026-12-03T02:01:08Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:aac82579b359754885bb37760bad3910bd71f4f1f7625d1bc3022e575ce45d18",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-12-03T02:01:08Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-12-03T02:01:09Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.22.0-beta.4",
+    "name": "v0.22.0-beta.4",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-12-02T17:12:32Z",
+    "published_at": "2026-12-02T17:31:57Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.22.0-beta.4",
+    "body": "Beta built from `beta` (8d73c80). FramePlayerX offers it on the Beta channel only (Settings › Updates). Changes since the last stable release:\r\n\r\n\r\n### 🚀 Features\r\n\r\n- Timing, over the audio and subtitle lists in the tracks picker, moves the playing audio or subtitles earlier or later and keeps that with the video ([`bfd1e1b`](https://github.com/remotesojourner/frameplayerx/commit/bfd1e1bc25ce2e56",
+    "assets": [
+      {
+        "name": "frameplayerx-0.22.0-beta.4-aarch64.zip",
+        "size": 30917315,
+        "digest": "sha256:2004002a472d9a833781cbca73fd837c0ffbf478db2c0f04d97068be85386f16",
+        "content_type": "application/zip",
+        "updated_at": "2026-12-02T17:31:55Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/frameplayerx-0.22.0-beta.4-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-12-02T17:31:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4331672,
+        "digest": "sha256:e59842a0a680571531cfbd5b5665c8ee3904fc416c55766af1090da54fd43cf2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-02T17:31:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3597376,
+        "digest": "sha256:054482804f0c6ba1573d2a0f918c3992f094970a17ebcfb1ec0d109a4011be7c",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-02T17:31:55Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3542016,
+        "digest": "sha256:d51d60258f192f1fbb5e8837b5ad459d36107593d196bfec75e67fd8490a22bd",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-02T17:31:55Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 387,
+        "digest": "sha256:412166b2e61b473fb18cb8a3a77600cc59ac18ae25bbaa9ce9dcc31f8b8ae90a",
+        "content_type": "application/json",
+        "updated_at": "2026-12-02T17:31:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-12-02T17:31:55Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 436,
+        "digest": "sha256:34ec0e680e43de67b95b06c9465aed633ab43b41589a391258c9bc543a384f1d",
+        "content_type": "application/json",
+        "updated_at": "2026-12-02T17:31:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:3a96bf83cd549e643cd536bc53c97d2ed571786716a3acb9ed8f58697da578ed",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-12-02T17:31:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-12-02T17:31:55Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.4/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.22.0-beta.3",
+    "name": "v0.22.0-beta.3",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-12-01T15:27:54Z",
+    "published_at": "2026-12-01T15:52:27Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.22.0-beta.3",
+    "body": "Beta built from `beta` (36c43b5). FramePlayerX offers it on the Beta channel only (Settings › Updates). Changes since the last stable release:\r\n\r\n\r\n### 🚀 Features\r\n\r\n- Timing, over the audio and subtitle lists in the tracks picker, moves the playing audio or subtitles earlier or later and keeps that with the video ([`bfd1e1b`](https://github.com/remotesojourner/frameplayerx/commit/bfd1e1bc25ce2e56",
+    "assets": [
+      {
+        "name": "frameplayerx-0.22.0-beta.3-aarch64.zip",
+        "size": 29678352,
+        "digest": "sha256:c07bc3eaa734de413bbcfb7c79d1e905be2c4d428858d951970f7215c0d1e36f",
+        "content_type": "application/zip",
+        "updated_at": "2026-12-01T15:52:24Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/frameplayerx-0.22.0-beta.3-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-12-01T15:52:23Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4293088,
+        "digest": "sha256:65dfba1e7ee8a52580c456a9be302bbfb470d8625fb0c2168d60f147fd21a5c2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-01T15:52:22Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3558064,
+        "digest": "sha256:6d882050f3ea5a4c8082034389ecd6c8f293f91370c75cbfa3bda03f8d0949fa",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-01T15:52:23Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3506176,
+        "digest": "sha256:1aaa1587f06de50fd5b5570b4b6d24dc5083496a37182d99485b5e5f220736bc",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-01T15:52:23Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 387,
+        "digest": "sha256:64a1a79f8eb4fa4fa6f834e0ec2d12e6555fc43a5932318a10729940fab9e025",
+        "content_type": "application/json",
+        "updated_at": "2026-12-01T15:52:22Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-12-01T15:52:23Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 436,
+        "digest": "sha256:2968669e7e1f8057ccd5fb8c2bed5a350aea07eb557e2392474dbdd80b22dc6c",
+        "content_type": "application/json",
+        "updated_at": "2026-12-01T15:52:22Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:aaf4e6b82d6baa3ca86746d5d9afdb94e48920d91d8bc0b75b225b454797f3eb",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-12-01T15:52:22Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-12-01T15:52:23Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.3/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.22.0-beta.2",
+    "name": "v0.22.0-beta.2",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-12-01T03:34:18Z",
+    "published_at": "2026-12-01T03:41:57Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.22.0-beta.2",
+    "body": "Beta built from `beta` (0079f98). FramePlayerX offers it on the Beta channel only (Settings › Updates). Changes since the last stable release:\n\n\n### 🚀 Features\n\n- Timing, over the audio and subtitle lists in the tracks picker, moves the playing audio or subtitles earlier or later and keeps that with the video ([`bfd1e1b`](https://github.com/remotesojourner/frameplayerx/commit/bfd1e1bc25ce2e5614936",
+    "assets": [
+      {
+        "name": "frameplayerx-0.22.0-beta.2-aarch64.zip",
+        "size": 29550039,
+        "digest": "sha256:e8f9a31e66435b5fb8c1ea162c12d4977cfbfef8c6ecf66c1582a53a917e9d3c",
+        "content_type": "application/zip",
+        "updated_at": "2026-12-01T03:41:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/frameplayerx-0.22.0-beta.2-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-12-01T03:41:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4293088,
+        "digest": "sha256:65dfba1e7ee8a52580c456a9be302bbfb470d8625fb0c2168d60f147fd21a5c2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-01T03:41:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3558064,
+        "digest": "sha256:6d882050f3ea5a4c8082034389ecd6c8f293f91370c75cbfa3bda03f8d0949fa",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-01T03:41:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3506176,
+        "digest": "sha256:1aaa1587f06de50fd5b5570b4b6d24dc5083496a37182d99485b5e5f220736bc",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-12-01T03:41:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 387,
+        "digest": "sha256:2ce2d2aa6030cb7916c39b3989fe4b5f61e42feb3eeb2961b38fcf3684e3b27c",
+        "content_type": "application/json",
+        "updated_at": "2026-12-01T03:41:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-12-01T03:41:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 436,
+        "digest": "sha256:f0cd7fa7589569890e19f1afb9c720527f1163d66628663b596b558f09661be7",
+        "content_type": "application/json",
+        "updated_at": "2026-12-01T03:41:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:e7885e8b79b3aa2315ab0bacd0222a5fd7582e0a26cc8aed5df09f81614a5836",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-12-01T03:41:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-12-01T03:41:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.2/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.22.0-beta.1",
+    "name": "v0.22.0-beta.1",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-30T20:40:48Z",
+    "published_at": "2026-11-30T21:02:55Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.22.0-beta.1",
+    "body": "Beta built from `beta` (d37d4c0). FramePlayerX offers it on the Beta channel only (Settings › Updates). Changes since the last stable release:\n\n\n### 🚀 Features\n\n- Timing, over the audio and subtitle lists in the tracks picker, moves the playing audio or subtitles earlier or later and keeps that with the video ([`bfd1e1b`](https://github.com/remotesojourner/frameplayerx/commit/bfd1e1bc25ce2e5614936",
+    "assets": [
+      {
+        "name": "frameplayerx-0.22.0-beta.1-aarch64.zip",
+        "size": 29541116,
+        "digest": "sha256:e237418fa22d7643a1267b7287e8ca37c09c8f9e2a6c40d5dde09e1ad1b2201d",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-30T21:02:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/frameplayerx-0.22.0-beta.1-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-11-30T21:02:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4293088,
+        "digest": "sha256:65dfba1e7ee8a52580c456a9be302bbfb470d8625fb0c2168d60f147fd21a5c2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T21:02:51Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3558064,
+        "digest": "sha256:6d882050f3ea5a4c8082034389ecd6c8f293f91370c75cbfa3bda03f8d0949fa",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T21:02:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3506176,
+        "digest": "sha256:9f62aaad37f509b130fe5191d563bfafb72d40b00bbd69c3275abeca37b6ca78",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T21:02:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 387,
+        "digest": "sha256:63c9e049e8e382e8019f896e9315f1ab8fa4e28fa5b41d874cddca70b4cbbf84",
+        "content_type": "application/json",
+        "updated_at": "2026-11-30T21:02:51Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-30T21:02:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 436,
+        "digest": "sha256:e27c400d94cd8db3d12c78d7c4f8467a74b5c333048f869f7fc513a4cdfcc49e",
+        "content_type": "application/json",
+        "updated_at": "2026-11-30T21:02:51Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:f3a91c011a21fa66c4fdde54c302dc60139882eea753df2cdafe6628eaed3a2d",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-30T21:02:51Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-30T21:02:52Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.22.0-beta.1/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.21.3",
+    "name": "v0.21.3",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-30T20:33:58Z",
+    "published_at": "2026-11-30T21:14:19Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.21.3",
+    "body": "### 🐛 Bug Fixes\r\n\r\n- Crop black bars stays cropped through dark scenes and follows a film that changes shape, instead of giving up for the rest of the video (#235) ([`13f67ea`](https://github.com/remotesojourner/frameplayerx/commit/13f67ea4f2ba493c1a8814096c64cc874922d68b))\r\n",
+    "assets": [
+      {
+        "name": "frameplayerx-0.21.3-aarch64.zip",
+        "size": 29402852,
+        "digest": "sha256:4e8a00b165cfcdb2c1e6ad1af7a7f86529dba7615bc20f21c54914cf62c37f4f",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-30T21:14:16Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/frameplayerx-0.21.3-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-11-30T21:14:16Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4293088,
+        "digest": "sha256:65dfba1e7ee8a52580c456a9be302bbfb470d8625fb0c2168d60f147fd21a5c2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T21:14:15Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3558064,
+        "digest": "sha256:6d882050f3ea5a4c8082034389ecd6c8f293f91370c75cbfa3bda03f8d0949fa",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T21:14:16Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3506176,
+        "digest": "sha256:1f1c9341f60daf895ef04520514207f8c75a1b36f9d7e5114fa3a7080f0714e5",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T21:14:16Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 373,
+        "digest": "sha256:3b6cffce3114b7c2bb546eb5c9caa6bc0d73a7d11372c9affc2877ddc0060f90",
+        "content_type": "application/json",
+        "updated_at": "2026-11-30T21:14:15Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-30T21:14:16Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 417,
+        "digest": "sha256:5e13ef27e48023d9b5c9913a9521f4e44419be9d208d7fdc0c8a899983722bad",
+        "content_type": "application/json",
+        "updated_at": "2026-11-30T21:14:15Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:b74fc8d09529d8309c08b5c302d4d7a225757caa4901eb3366b6f85fbc7c119f",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-30T21:14:15Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-30T21:14:16Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.3/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.21.2",
+    "name": "v0.21.2",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-30T13:40:06Z",
+    "published_at": "2026-11-30T13:46:36Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.21.2",
+    "body": "\n### 🐛 Bug Fixes\n\n- HTTPS certificates are checked against the system's trusted list, which SteamOS keeps up to date, instead of a copy built into FramePlayerX, through a TLS step of our own for sources ([`6285d9e`](https://github.com/remotesojourner/frameplayerx/commit/6285d9e427a5115037f47595aa0d5575b9ab9580))\n- servers that leave a certificate out of their chain, such as Plex servers on Let's E",
+    "assets": [
+      {
+        "name": "frameplayerx-0.21.2-aarch64.zip",
+        "size": 29401727,
+        "digest": "sha256:f1e6f5f0f0c9da0840533e6fbfcc3f29d2d8961c5c18538abd366e6b52aac96b",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-30T13:46:33Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/frameplayerx-0.21.2-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-11-30T13:46:33Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4293088,
+        "digest": "sha256:65dfba1e7ee8a52580c456a9be302bbfb470d8625fb0c2168d60f147fd21a5c2",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T13:46:32Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3558064,
+        "digest": "sha256:6d882050f3ea5a4c8082034389ecd6c8f293f91370c75cbfa3bda03f8d0949fa",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T13:46:33Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3506176,
+        "digest": "sha256:740918cec1168b710ba0998763876dce7f61330ed76ee596aa5052c0079b2962",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-30T13:46:33Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 373,
+        "digest": "sha256:29dc21444e67bb2ad0efce3872722d9afc59af0b26becb224e06f54aa819a252",
+        "content_type": "application/json",
+        "updated_at": "2026-11-30T13:46:32Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-30T13:46:33Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 417,
+        "digest": "sha256:ee0702306b235913445479160d8d87c805f509f09f30f26f24cdc406224a797a",
+        "content_type": "application/json",
+        "updated_at": "2026-11-30T13:46:32Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:c7687d778678c882764f684fcdc4fb0d5b88f5a1b1b033aa594ca13b97ce5dbb",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-30T13:46:32Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-30T13:46:33Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.2/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.21.1",
+    "name": "v0.21.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-26T22:14:59Z",
+    "published_at": "2026-11-26T22:20:33Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.21.1",
+    "body": "\n### 🐛 Bug Fixes\n\n- a flat video's edge fades over a pixel and a half into what surrounds it (the background, its glow, or black in a cinema), so the outline no longer looks jagged or crawls as the head moves ([`b63e89c`](https://github.com/remotesojourner/frameplayerx/commit/b63e89cfee86920af021842f851379d5ad59b5a6))\n\n### ⚙️ Maintenance\n\n- update Spanish translation *(l10n)* ([`458c75e`](https://",
+    "assets": [
+      {
+        "name": "frameplayerx-0.21.1-aarch64.zip",
+        "size": 29314750,
+        "digest": "sha256:d8011dfb90784b3d785c29ddc313c26d0372de32daf9c04409214f735d9cf4ec",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-26T22:20:31Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/frameplayerx-0.21.1-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-11-26T22:20:30Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4167608,
+        "digest": "sha256:853a52604ae92b6f443753710ac8d2cec9ce163e9a812bb148a626a0d3ceacde",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-26T22:20:30Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3525136,
+        "digest": "sha256:ae58f12617324d96aa4be71ef463e138c195bb79ecd3cbdf0933a1f686b558ee",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-26T22:20:31Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3485696,
+        "digest": "sha256:8b187bb0fbe816af68e7b12b57025bc6c1562b797425de271a04dab7cfbed907",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-26T22:20:31Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 373,
+        "digest": "sha256:4de99a8684996a8f8c8a3936e6df88f29d89d161291426bf5ce1049921551b0f",
+        "content_type": "application/json",
+        "updated_at": "2026-11-26T22:20:30Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-26T22:20:31Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 417,
+        "digest": "sha256:b1e2c16f4e4130c16fce98b29cdc9c0f4df5692943fa19eadb9ea7c9fc9a66a9",
+        "content_type": "application/json",
+        "updated_at": "2026-11-26T22:20:30Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:7cab196f7fc5d59f89ad1c85fa1f73048643363337e83ee2bd09a011759efc14",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-26T22:20:30Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-26T22:20:31Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.1/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.21.0",
+    "name": "v0.21.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-11-26T08:41:37Z",
+    "published_at": "2026-11-26T08:50:23Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.21.0",
+    "body": "\n### 🚀 Features\n\n- Lights while playing and Dimming time, under Cinema in Settings › Video position, set how dark a cinema gets while a video plays and how slowly its lights go down (#202) ([`ae4db77`](https://github.com/remotesojourner/frameplayerx/commit/ae4db776a1935db9fbf230b2ad90ca33342aba95))\n- Keep watch history, in Settings › General, turns off the watch history and Continue watching, and ",
+    "assets": [
+      {
+        "name": "frameplayerx-0.21.0-aarch64.zip",
+        "size": 29313921,
+        "digest": "sha256:db212fb346fdd63cdacdaac18976b14298cb47515d49f104975af4bbd00ef807",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-26T08:50:20Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/frameplayerx-0.21.0-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-11-26T08:50:19Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4167608,
+        "digest": "sha256:853a52604ae92b6f443753710ac8d2cec9ce163e9a812bb148a626a0d3ceacde",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-26T08:50:19Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3525136,
+        "digest": "sha256:ae58f12617324d96aa4be71ef463e138c195bb79ecd3cbdf0933a1f686b558ee",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-26T08:50:19Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3485696,
+        "digest": "sha256:e4c35d5c1359ae9fb4951488f1bb020501105b2465c3680d2530f00458460a45",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-26T08:50:19Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 373,
+        "digest": "sha256:e4d09080f1eebadddb0efaab0dbaf73cb270aaf56b1b0eb973f8782e05e994a3",
+        "content_type": "application/json",
+        "updated_at": "2026-11-26T08:50:18Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-26T08:50:19Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 417,
+        "digest": "sha256:028be1dc64cf5e1f1a7036aec0773370bd62f7789c96ef7daba85c8b04528124",
+        "content_type": "application/json",
+        "updated_at": "2026-11-26T08:50:18Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:2536d5065719a71ef3aa9f949da4bee441ff209f9056c05b1bd7a21d613a5428",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-26T08:50:18Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-26T08:50:20Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.21.0-beta.4",
+    "name": "v0.21.0-beta.4",
+    "draft": false,
+    "prerelease": true,
+    "created_at": "2026-11-26T02:07:17Z",
+    "published_at": "2026-11-26T02:13:56Z",
+    "html_url": "https://github.com/remotesojourner/frameplayerx/releases/tag/v0.21.0-beta.4",
+    "body": "Beta built from `beta` (4fcb871). FramePlayerX offers it on the Beta channel only (Settings › Updates). Changes since the last stable release:\n\n\n### 🚀 Features\n\n- Lights while playing and Dimming time, under Cinema in Settings › Video position, set how dark a cinema gets while a video plays and how slowly its lights go down (#202) ([`ae4db77`](https://github.com/remotesojourner/frameplayerx/commit",
+    "assets": [
+      {
+        "name": "frameplayerx-0.21.0-beta.4-aarch64.zip",
+        "size": 29314521,
+        "digest": "sha256:17614962394e8f533cc8fb9ab3219faaa599237889953eb57bd7af128790a6ac",
+        "content_type": "application/zip",
+        "updated_at": "2026-11-26T02:13:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/frameplayerx-0.21.0-beta.4-aarch64.zip"
+      },
+      {
+        "name": "frameplayerx-desktop-install.py",
+        "size": 38423,
+        "digest": "sha256:85a2231d00c9eb73a43ed25b7381c8cdd02bd36ce0cdd4195e1e01c75df0d9a1",
+        "content_type": "text/x-python; charset=utf-8",
+        "updated_at": "2026-11-26T02:13:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/frameplayerx-desktop-install.py"
+      },
+      {
+        "name": "frameplayerx-install-linux-x86_64",
+        "size": 4167608,
+        "digest": "sha256:853a52604ae92b6f443753710ac8d2cec9ce163e9a812bb148a626a0d3ceacde",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-26T02:13:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/frameplayerx-install-linux-x86_64"
+      },
+      {
+        "name": "frameplayerx-install-macos-arm64",
+        "size": 3525136,
+        "digest": "sha256:ae58f12617324d96aa4be71ef463e138c195bb79ecd3cbdf0933a1f686b558ee",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-26T02:13:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/frameplayerx-install-macos-arm64"
+      },
+      {
+        "name": "frameplayerx-install-windows-x86_64.exe",
+        "size": 3485696,
+        "digest": "sha256:2ff098defd229234ba03645c726306bb1e13c27c14f43197e198b5b30aa14c2e",
+        "content_type": "application/octet-stream",
+        "updated_at": "2026-11-26T02:13:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/frameplayerx-install-windows-x86_64.exe"
+      },
+      {
+        "name": "frameplayerx.json",
+        "size": 387,
+        "digest": "sha256:ba150e972191792fcab6c182f72b6eaf127b947f1a4639ed4dcab439f26ac558",
+        "content_type": "application/json",
+        "updated_at": "2026-11-26T02:13:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/frameplayerx.json"
+      },
+      {
+        "name": "Install-FramePlayerX.desktop",
+        "size": 432,
+        "digest": "sha256:75520fe8a012e429f60187de65b02a78e39de677e4e8ff699460c09f3a10833d",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-26T02:13:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/Install-FramePlayerX.desktop"
+      },
+      {
+        "name": "manifest.json",
+        "size": 436,
+        "digest": "sha256:734dc0251b699f8f7e75a461cbcb82a20619050ff439b08f95353a5827d50be1",
+        "content_type": "application/json",
+        "updated_at": "2026-11-26T02:13:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/manifest.json"
+      },
+      {
+        "name": "manifest.json.sig",
+        "size": 89,
+        "digest": "sha256:ae25b8e0e557f402572c7c806f984939276e5203f455e1cd003badda67af57f2",
+        "content_type": "application/pgp-signature",
+        "updated_at": "2026-11-26T02:13:53Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/manifest.json.sig"
+      },
+      {
+        "name": "Uninstall-FramePlayerX.desktop",
+        "size": 415,
+        "digest": "sha256:215231d46c6aabbf586d4972f27e0f6998a7400f42ce60d87a8947a5bc8905c1",
+        "content_type": "application/x-desktop",
+        "updated_at": "2026-11-26T02:13:54Z",
+        "browser_download_url": "https://github.com/remotesojourner/frameplayerx/releases/download/v0.21.0-beta.4/Uninstall-FramePlayerX.desktop"
+      }
+    ]
+  }
+]
