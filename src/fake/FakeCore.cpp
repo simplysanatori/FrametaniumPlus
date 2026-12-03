@@ -21,6 +21,14 @@ template <typename T> QFuture<Result<T>> later(QObject* ctx, int ms, std::functi
     QTimer::singleShot(delayMs(ms), ctx, [p, make] { p->addResult(make()); p->finish(); });
     return p->future();
 }
+// The repos the fake GitHub knows about (search and preview).
+const QStringList& repoPool() {
+    static const QStringList pool{"simplysanatori/AzaharVR", "simplysanatori/BaijiVR", "simplysanatori/AwakeningFrame",
+                                  "nailuj05/framemate", "DeeJanuz/frametop", "savage-wind/SavageWind",
+                                  "ivan-hc/FramePlayerX", "baketnk/frame-yap", "DaVarga/bs-manager",
+                                  "Shark1nat0r/frame-eyecal", "simplysanatori/KartFrame", "simplysanatori/moonlight-xr-steam-frame"};
+    return pool;
+}
 template <typename T> Result<T> ok(T v) { return Result<T>{std::move(v), {}}; }
 template <typename T> Result<T> fail(QString e) { return Result<T>{std::nullopt, std::move(e)}; }
 
@@ -123,8 +131,10 @@ QFuture<Result<AppConfig>> FakeCore::resolveUrl(const QString& url, const AppOpt
         static const QRegularExpression re(R"(^(?:https?://)?(?:www\.)?(?:github\.com/)?([\w.-]+)/([\w.-]+?)(?:\.git)?/?$)");
         const auto m = re.match(url.trimmed());
         if (!m.hasMatch()) return fail<AppConfig>("Not a GitHub link");
-        if (m.captured(1) == "nope") return fail<AppConfig>("Repo not found");
-        AppConfig c; c.author = m.captured(1); c.name = m.captured(2); c.id = c.name.toLower();
+        QString found;
+        for (const auto& p : repoPool()) if (p.compare(m.captured(1) + "/" + m.captured(2), Qt::CaseInsensitive) == 0) found = p;
+        if (found.isEmpty()) return fail<AppConfig>("Repo not found");
+        AppConfig c; c.author = found.section('/', 0, 0); c.name = found.section('/', 1); c.id = c.name.toLower();
         c.url = "https://github.com/" + c.author + "/" + c.name; c.options = options;
         return ok(c);
     });
@@ -200,12 +210,8 @@ QFuture<Result<QList<ArtCandidate>>> FakeCore::searchArt(const QString& id, ArtK
 
 QFuture<Result<QList<AppConfig>>> FakeCore::searchGithub(const QString& q) {
     return later<QList<AppConfig>>(this, 350, [q]() -> Result<QList<AppConfig>> {
-        static const QStringList pool{"simplysanatori/AzaharVR", "simplysanatori/BaijiVR", "simplysanatori/AwakeningFrame",
-                                      "nailuj05/framemate", "DeeJanuz/frametop", "savage-wind/SavageWind",
-                                      "ivan-hc/FramePlayerX", "baketnk/frame-yap", "DaVarga/bs-manager",
-                                      "Shark1nat0r/frame-eyecal"};
         QList<AppConfig> out;
-        for (const auto& p : pool) {
+        for (const auto& p : repoPool()) {
             if (!p.contains(q, Qt::CaseInsensitive)) continue;
             AppConfig c; const auto parts = p.split('/'); c.author = parts[0]; c.name = parts[1];
             c.url = "https://github.com/" + p; c.id = c.name.toLower(); out << c;

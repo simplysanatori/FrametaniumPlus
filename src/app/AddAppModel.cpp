@@ -5,9 +5,14 @@
 namespace ftp {
 
 namespace {
-// A link or owner/name: preview it. Plain words: search GitHub.
-bool looksLikeRepo(const QString& t) {
-    static const QRegularExpression re(R"(^(?:https?://)?(?:www\.)?(?:github\.com/)?[\w.-]+/[\w.-]+/?$)");
+// A full link: preview it. Anything else (words, owner/, owner/na…): search GitHub for suggestions, and preview
+// when a suggestion matches exactly or on Enter.
+bool isLink(const QString& t) {
+    static const QRegularExpression re(R"(^(?:https?://)?(?:www\.)?github\.com/[\w.-]+/[\w.-]+/?$)", QRegularExpression::CaseInsensitiveOption);
+    return re.match(t).hasMatch();
+}
+bool isOwnerName(const QString& t) {
+    static const QRegularExpression re(R"(^[\w.-]+/[\w.-]+$)");
     return re.match(t).hasMatch();
 }
 } // namespace
@@ -46,33 +51,49 @@ void AddAppModel::setUrl(const QString& u) {
     m_debounce.start();
 }
 
+void AddAppModel::resolveNow() {
+    const QString t = m_url.trimmed();
+    if (t.isEmpty() || m_preview || m_resolving) return;
+    m_debounce.stop();
+    resolve(t);
+}
+
+void AddAppModel::resolve(const QString& t) {
+    const int req = ++m_request;
+    m_suggestions.clear();
+    m_searching = false;
+    emit suggestionsChanged();
+    m_resolving = true;
+    m_error.clear();
+    emit previewChanged();
+    Services::core->resolveUrl(t, m_options).then(this, [this, req](const Result<AppConfig>& r) {
+        if (req != m_request) return;
+        m_resolving = false;
+        if (r.ok()) m_preview = *r.value; else m_error = r.error;
+        emit previewChanged();
+    });
+}
+
 void AddAppModel::lookUp() {
     const QString t = m_url.trimmed();
+    if (isLink(t)) { resolve(t); return; }
     const int req = ++m_request;
-    if (looksLikeRepo(t)) {
+    m_searching = true;
+    emit suggestionsChanged();
+    Services::core->searchGithub(t).then(this, [this, req, t](const Result<QList<AppConfig>>& r) {
+        if (req != m_request) return;
+        m_searching = false;
         m_suggestions.clear();
+        QString exact;
+        if (r.ok()) {
+            for (const auto& c : *r.value) {
+                m_suggestions << QVariantMap{{"name", c.name}, {"author", c.author}, {"url", c.url}};
+                if (isOwnerName(t) && t.compare(c.author + "/" + c.name, Qt::CaseInsensitive) == 0) exact = c.url;
+            }
+        } else { m_error = r.error; emit previewChanged(); }
         emit suggestionsChanged();
-        m_resolving = true;
-        emit previewChanged();
-        Services::core->resolveUrl(t, m_options).then(this, [this, req](const Result<AppConfig>& r) {
-            if (req != m_request) return;
-            m_resolving = false;
-            if (r.ok()) m_preview = *r.value; else m_error = r.error;
-            emit previewChanged();
-        });
-    } else {
-        m_searching = true;
-        emit suggestionsChanged();
-        Services::core->searchGithub(t).then(this, [this, req](const Result<QList<AppConfig>>& r) {
-            if (req != m_request) return;
-            m_searching = false;
-            m_suggestions.clear();
-            if (r.ok())
-                for (const auto& c : *r.value) m_suggestions << QVariantMap{{"name", c.name}, {"author", c.author}, {"url", c.url}};
-            else { m_error = r.error; emit previewChanged(); }
-            emit suggestionsChanged();
-        });
-    }
+        if (!exact.isEmpty()) resolve(exact);
+    });
 }
 
 bool AddAppModel::alreadyAdded() const {
@@ -94,7 +115,7 @@ void AddAppModel::pickSuggestion(int index) {
     if (m.isEmpty()) return;
     setUrl(m["author"].toString() + "/" + m["name"].toString());
     m_debounce.stop();
-    lookUp();
+    resolve(m["url"].toString());
 }
 
 QString AddAppModel::add(bool install) {

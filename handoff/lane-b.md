@@ -1,5 +1,8 @@
 # Lane B (UI): handoff
 
+**Merge note:** the owner wants light as the default theme. `Settings::theme` in `src/core/types.h` still says
+`"dark"`; I didn't touch lane A's file. Please change it to `"light"` (FakeCore already starts light).
+
 Branch `lane/ui`. Everything runs against FakeCore (`--fake`, or no real core yet). Build:
 `cmake -S . -B build -G Ninja && cmake --build build`.
 
@@ -22,7 +25,8 @@ Branch `lane/ui`. Everything runs against FakeCore (`--fake`, or no real core ye
   build), Cancel, Roll back to x, Mark as updated, Check, "Install another version" list, Steam section (hidden
   for installer apps with no appid and for track-only), Pick art, options, Pinned, categories sheet, QR code
   (decoded with zbarimg, versions 2–12 checked), Remove sheet.
-- **Add App**: one field for a link, owner/name or search words; suggestions; preview; 0.1 options; Add, Add and
+- **Add App**: one field for a link, owner/name or search words; GitHub search suggestions while typing (also for
+  `owner/na…`), preview on a full link, an exact owner/name match, a picked suggestion or Enter; 0.1 options; Add, Add and
   install, Open (when already added); Paste button.
 - **Sheets**: Run its installer? (repo, script path, first lines, "Later updates … without asking again",
   Trust and install), Pick a download, Pick the program to run, Close X first. Any close without an answer
@@ -30,7 +34,7 @@ Branch `lane/ui`. Everything runs against FakeCore (`--fake`, or no real core ye
 - **Gamepad** (`Gamepad.cpp`, SDL3): D-pad/left stick = arrows with repeat, A = Space (Return in text fields),
   B = back/close top popup, X = Menu key, Y = Add App field, LB/RB = tabs, Start = Update All, Select = Check.
   Ignored while the window isn't active; held state cleared on focus loss. Desktop keys: arrows/Enter/Esc/Tab,
-  Ctrl+F or / (search), Ctrl+PgUp/PgDn or Ctrl+(Shift+)Tab (tabs), Ctrl+U (Update All), F5/Ctrl+R (check).
+  Ctrl+F (search), Ctrl+PgUp/PgDn or Ctrl+(Shift+)Tab (tabs), Ctrl+U (Update All), F5/Ctrl+R (check).
   Unused arrows walk the focus chain; the focused control scrolls into view. Big focus ring, only while the
   keyboard/pad is in use (pointer clicks hide it).
 - **`--update-all` window**: checks, lists the updates with a % bar each, installs, closes 2.5 s after it's
@@ -49,6 +53,11 @@ Dev only: `FTPLUS_SCRIPT="wait:500;pad:down;key:Return;focus;grab:/tmp/a.png;qui
 the gamepad's own entry point (used for all checks here, offscreen). `FTPLUS_FAKE_FAST=1` skips fake delays,
 `FTPLUS_FAKE_FAIL=1` makes the fake bs-manager update fail. UI-only state (sort, Discover seen/hidden) is in
 `~/.config/frametanium-plus/ui.ini`.
+
+Not verified here (offscreen + the script, which sends key events straight to the window): the QML `Shortcut`
+keys (Ctrl+F, Ctrl+PgUp/PgDn, Ctrl+U, F5), a real pad through SDL, and ignoring the pad while the window is
+inactive. Only built against Qt 6.12; `popupType: Popup.Item` needs 6.8, so the trixie container build is the
+first check on the older Qt.
 
 Note for screenshots: offscreen uses the software renderer, which drops Material's layer effects. FButton,
 Sheet and FMenu draw their own backgrounds so they look the same everywhere.
@@ -74,7 +83,9 @@ Sheet and FMenu draw their own backgrounds so they look the same everywhere.
 5. `Settings::theme` default should be `"light"` (owner, 2026-12-03); FakeCore already does this.
 6. The art currently applied per kind, so the picker can mark it after a restart.
 7. A way to tell "skipped" (answered no inside Update All) from "failed" in `appFinished`; both count as failed.
-8. `updateAll`/`checkAll`: please emit `jobProgress` with the appId and `appFinished` per app (the window and the
+8. Job signals must never fire before the call that starts the job returns (queue them). JobTracker records the
+   job id from the return value; an early `jobFinished` would leave "Waiting" rows and hang the update-all window.
+9. `updateAll`/`checkAll`: please emit `jobProgress` with the appId and `appFinished` per app (the window and the
    rows rely on it).
 
 Build changes in my CMake section: `Theme.qml` singleton, `src/app` include dir (QML type registration),

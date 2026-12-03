@@ -144,7 +144,7 @@ ApplicationWindow {
 
     Connections {
         target: gamepad
-        function onAction(name) { if (name === "back") window.back() }
+        function onAction(name) { ui.keyboardMode = true; if (name === "back") window.back() }
     }
     ConfirmSheets {}
 

@@ -42,6 +42,7 @@ public:
 
     Q_INVOKABLE void setOption(const QString& key, const QVariant& value);
     Q_INVOKABLE void pickSuggestion(int index);
+    Q_INVOKABLE void resolveNow();   // Enter in the field: preview whatever is typed
     // Returns the new app id (empty if nothing to add).
     Q_INVOKABLE QString add(bool install);
     Q_INVOKABLE void clear();
@@ -54,6 +55,7 @@ signals:
 
 private:
     void lookUp();
+    void resolve(const QString& text);
     void resetOptions();
     QString m_url;
     QTimer m_debounce;

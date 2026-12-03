@@ -45,6 +45,7 @@ ApplicationWindow {
         if (home.currentTab !== 0) home.setTab(0)
     }
     function padAction(name) {
+        ui.keyboardMode = true
         if (name === "back") { back(); return }
         if (ui.popupOpen) return
         switch (name) {
@@ -85,7 +86,7 @@ ApplicationWindow {
     }
 
     // Desktop keys for the pad's shortcut buttons.
-    Shortcut { sequences: ["Ctrl+F", "/"]; enabled: !ui.popupOpen; onActivated: window.padAction("search") }
+    Shortcut { sequence: "Ctrl+F"; enabled: !ui.popupOpen; onActivated: window.padAction("search") }
     Shortcut { sequences: ["Ctrl+PgUp", "Ctrl+Shift+Tab"]; enabled: !ui.popupOpen; onActivated: window.padAction("prevTab") }
     Shortcut { sequences: ["Ctrl+PgDown", "Ctrl+Tab"]; enabled: !ui.popupOpen; onActivated: window.padAction("nextTab") }
     Shortcut { sequence: "Ctrl+U"; enabled: !ui.popupOpen; onActivated: window.padAction("updateAll") }

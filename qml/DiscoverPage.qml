@@ -173,9 +173,9 @@ Item {
         property int row: -1
         property var entry: ({})
         width: 300
-        MenuItem { visible: !!rowMenu.entry.added; height: visible ? implicitHeight : 0; text: qsTr("Open"); onTriggered: page.openApp(discover.add(rowMenu.row, false)) }
-        MenuItem { visible: !rowMenu.entry.added && !!rowMenu.entry.installable; height: visible ? implicitHeight : 0; text: qsTr("Add and install"); onTriggered: page.addRow(rowMenu.row, true) }
-        MenuItem { visible: !rowMenu.entry.added; height: visible ? implicitHeight : 0; text: rowMenu.entry.installable ? qsTr("Add") : qsTr("Track"); onTriggered: page.addRow(rowMenu.row, false) }
+        MenuItem { visible: !!rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible; text: qsTr("Open"); onTriggered: page.openApp(discover.add(rowMenu.row, false)) }
+        MenuItem { visible: !rowMenu.entry.added && !!rowMenu.entry.installable; height: visible ? implicitHeight : 0; enabled: visible; text: qsTr("Add and install"); onTriggered: page.addRow(rowMenu.row, true) }
+        MenuItem { visible: !rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible; text: rowMenu.entry.installable ? qsTr("Add") : qsTr("Track"); onTriggered: page.addRow(rowMenu.row, false) }
         MenuItem { text: qsTr("QR code"); onTriggered: qrSheet.show(rowMenu.entry.name, rowMenu.entry.url) }
         MenuItem { text: rowMenu.entry.hidden ? qsTr("Unhide") : qsTr("Hide"); onTriggered: discover.setHidden(rowMenu.row, !rowMenu.entry.hidden) }
     }

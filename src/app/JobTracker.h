@@ -4,6 +4,7 @@
 #include "Common.h"
 #include <QHash>
 #include <QObject>
+#include <QSet>
 #include <QVariantMap>
 
 namespace ftp {
@@ -65,6 +66,7 @@ private:
     struct JobInfo { QString kind; QString appId; QString currentApp; int appsDone = 0; int appsFailed = 0; };
     QHash<JobId, JobInfo> m_jobs;
     QHash<QString, Progress> m_progress;
+    QSet<JobId> m_cancelled;   // the user said no / cancelled: no error message for these
     struct Ask { JobId job; ConfirmKind kind; QVariantMap details; QString appId; };
     QList<Ask> m_asks;
     JobId m_checkJob = 0, m_updateAllJob = 0;

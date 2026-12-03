@@ -56,7 +56,10 @@ QString JobTracker::removeFromSteam(const QString& id) { return track(m_core->re
 QString JobTracker::applyArt(const QString& id, const ArtCandidate& art) { return track(m_core->applyArt(id, art), "art", id); }
 
 void JobTracker::cancelApp(const QString& id) {
-    if (m_progress.contains(id)) m_core->cancel(m_progress[id].job);
+    if (m_progress.contains(id)) {
+        m_cancelled << m_progress[id].job;
+        m_core->cancel(m_progress[id].job);
+    }
 }
 
 void JobTracker::onProgress(JobId job, const QString& appId, const QString& step, int percent) {
@@ -93,6 +96,7 @@ void JobTracker::onAppFinished(JobId job, const QString& appId, bool ok, const Q
 
 void JobTracker::onJobFinished(JobId job, bool ok, const QString& msg) {
     const JobInfo info = m_jobs.take(job);
+    const bool cancelled = m_cancelled.remove(job);
     // Drop progress rows and questions that belong to this job.
     QStringList cleared;
     for (auto it = m_progress.begin(); it != m_progress.end();) {
@@ -112,7 +116,7 @@ void JobTracker::onJobFinished(JobId job, bool ok, const QString& msg) {
         emit globalChanged();
         if (info.appsFailed) emit message(tr("Updated %1, %2 failed").arg(info.appsDone).arg(info.appsFailed), true);
         else emit message(info.appsDone == 1 ? tr("Updated 1 app") : tr("Updated %1 apps").arg(info.appsDone), false);
-    } else if (!ok && msg != QLatin1String("Cancelled")) {
+    } else if (!ok && !cancelled) {
         const QString name = info.appId.isEmpty() ? QString() : nameOf(info.appId);
         emit message(name.isEmpty() ? msg : QString("%1: %2").arg(name, msg), true);
     } else if (ok && info.kind == "install") {
@@ -147,6 +151,8 @@ void JobTracker::answer(const QString& ans) {
     if (m_asks.isEmpty()) return;
     const Ask a = m_asks.takeFirst();
     emit confirmChanged();
+    // In a multi-app job "no" skips one app; elsewhere it cancels the job.
+    if ((ans.isEmpty() || ans == QLatin1String("no")) && a.job != m_updateAllJob && a.job != m_checkJob) m_cancelled << a.job;
     m_core->confirm(a.job, ans.isEmpty() ? QStringLiteral("no") : ans);
 }
 

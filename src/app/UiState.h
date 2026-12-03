@@ -33,6 +33,10 @@ public:
     Q_INVOKABLE bool isTextInput(QQuickItem* item) const;
     // The item with keyboard focus in the focused (or only) window.
     Q_INVOKABLE QQuickItem* focusItem() const;
+    Q_INVOKABLE bool inPopup(QQuickItem* item) const;                       // inside any popup (menu, sheet)
+    Q_INVOKABLE bool isInside(QQuickItem* item, QQuickItem* container) const;
+    Q_INVOKABLE void setMenuReturn(QQuickItem* item) { m_menuReturn = item; }
+    Q_INVOKABLE QQuickItem* menuReturn() const { return m_menuReturn; }
     // UI-only preferences (sort order, Discover's seen/hidden lists) in ~/.config/frametanium-plus/ui.ini.
     Q_INVOKABLE QVariant pref(const QString& key, const QVariant& fallback = {}) const;
     Q_INVOKABLE void setPref(const QString& key, const QVariant& value);
@@ -51,6 +55,7 @@ private:
     bool m_fake;
     QList<QPointer<QObject>> m_popups;
     mutable QSettings m_prefs;
+    QPointer<QQuickItem> m_menuReturn;
 };
 
 } // namespace ftp

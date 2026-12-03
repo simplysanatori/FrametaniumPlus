@@ -104,6 +104,15 @@ QQuickItem* UiState::focusItem() const {
     return qw ? qw->activeFocusItem() : nullptr;
 }
 
+bool UiState::inPopup(QQuickItem* item) const {
+    for (QQuickItem* p = item; p; p = p->parentItem()) if (p->inherits("QQuickPopupItem")) return true;
+    return false;
+}
+
+bool UiState::isInside(QQuickItem* item, QQuickItem* container) const {
+    return item && container && (item == container || container->isAncestorOf(item));
+}
+
 QVariant UiState::pref(const QString& key, const QVariant& fallback) const { return m_prefs.value(key, fallback); }
 void UiState::setPref(const QString& key, const QVariant& value) { m_prefs.setValue(key, value); }
 QString UiState::homePath() const { return QDir::homePath(); }

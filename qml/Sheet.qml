@@ -62,7 +62,9 @@ Dialog {
     }
     onAboutToShow: {
         answered = false
-        returnFocus = ui.focusItem()
+        // Opened from a menu item: go back to what the menu came from, not the closing menu.
+        const f = ui.focusItem()
+        returnFocus = ui.inPopup(f) && !ui.isInside(f, scope) ? ui.menuReturn() : f
         ui.popupOpened(sheet)
     }
     onOpened: {

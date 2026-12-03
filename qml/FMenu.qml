@@ -22,8 +22,10 @@ Menu {
         while (i < count && (!itemAt(i) || !itemAt(i).enabled || !itemAt(i).visible)) ++i
         if (i < count) { currentIndex = i; itemAt(i).forceActiveFocus() }
     }
-    onAboutToHide: ui.popupClosed(menu)
+    onAboutToHide: { ui.popupClosed(menu); ui.setMenuReturn(returnFocus) }
     onClosed: {
+        // A sheet opened from this menu has the focus now; leave it there.
+        if (ui.popupOpen) return
         if (returnFocus && returnFocus.visible) returnFocus.forceActiveFocus()
     }
 }

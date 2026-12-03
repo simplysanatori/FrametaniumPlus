@@ -33,7 +33,10 @@ ScrollPage {
             text: add.url
             onTextChanged: add.url = text
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly
-            onAccepted: if (add.previewOk && !add.alreadyAdded) page.addIt(false)
+            onAccepted: {
+                if (add.previewOk && !add.alreadyAdded) page.addIt(false)
+                else add.resolveNow()
+            }
             Keys.onDownPressed: (e) => {
                 if (suggestionList.count > 0) suggestionList.itemAt(0).forceActiveFocus()
                 else e.accepted = false
