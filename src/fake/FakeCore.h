@@ -1,8 +1,13 @@
 // In-memory stand-in for the real core so the UI can be built and tested first. Lane B owns it.
+// Scenario (see the constructor): an up-to-date installer app with a Steam entry, an update that asks to close
+// the running app, a dev build, a slow AppImage update, an app whose install fails, a library app that asks for
+// the asset and the program, an untrusted installer and a track-only app.
 #pragma once
 #include "../core/api.h"
 #include <QHash>
+#include <QSet>
 #include <QTimer>
+#include <functional>
 
 namespace ftp {
 
@@ -13,7 +18,7 @@ public:
 
     QList<AppConfig> apps() const override { return m_apps; }
     AppState state(const QString& id) const override { return m_state.value(id); }
-    QList<JobId> runningJobs() const override { return m_running; }
+    QList<JobId> runningJobs() const override { return m_jobs.keys(); }
 
     QFuture<Result<AppConfig>> resolveUrl(const QString& url, const AppOptions& options) override;
     QFuture<Result<QList<Release>>> releases(const QString& id) override;
@@ -28,8 +33,8 @@ public:
     void setSettings(const Settings& s) override { m_settings = s; emit settingsChanged(); }
     void setGithubToken(const QString& t) override { m_settings.hasGithubToken = !t.isEmpty(); emit settingsChanged(); }
     void setSteamGridDbKey(const QString& k) override { m_settings.hasSteamGridDbKey = !k.isEmpty(); emit settingsChanged(); }
-    QByteArray exportJson() const override { return "{\"apps\":[]}"; }
-    ImportReport importJson(const QByteArray&) override { return {}; }
+    QByteArray exportJson() const override;
+    ImportReport importJson(const QByteArray& data) override;
 
     JobId checkAll() override;
     JobId check(const QString& id) override;
@@ -44,12 +49,41 @@ public:
     void confirm(JobId job, const QString& answer) override;
 
 private:
-    // Runs `steps` progress ticks for one app, then calls done.
-    JobId fakeJob(const QString& appId, const QString& step, std::function<void()> done);
+    // A fake job is a list of stages run one after another on a timer.
+    struct Stage {
+        QString appId;
+        QString step;                     // progress step text
+        int ticks = 0;                    // progress ticks (0 = no progress, e.g. a confirm or an action)
+        int tickMs = 120;
+        std::function<bool(QString& error)> action;   // run when the stage is reached; false = job fails
+        std::optional<ConfirmKind> confirm;
+        QVariantMap details;
+        std::function<void(const QString& answer)> onAnswer;
+        bool appDone = false;             // emit appFinished(appId) after this stage
+    };
+    struct Job {
+        QList<Stage> stages;
+        int index = 0;
+        int tick = 0;
+        bool waiting = false;
+        QTimer* timer = nullptr;
+        int failures = 0;
+        bool multi = false;               // more than one app (checkAll, updateAll)
+    };
+    void skipApp(Job& j, JobId id, const QString& appId, const QString& error);
+    JobId startJob(QList<Stage> stages);
+    void advance(JobId id);
+    void finishJob(JobId id, bool ok, const QString& message);
+    QList<Stage> installStages(const QString& id, const QString& tag);
+    bool hasUpdate(const QString& id) const;
+    QString nameOf(const QString& id) const;
+
     QList<AppConfig> m_apps;
     QHash<QString, AppState> m_state;
-    QList<JobId> m_running;
-    Settings m_settings;
+    QHash<JobId, Job> m_jobs;
+    QSet<QString> m_trusted;
+    QSet<QString> m_running;              // apps that are "running" (asks to close them before updating)
+    Settings m_settings = [] { Settings s; s.theme = "light"; return s; }();
     JobId m_next = 1;
 };
 

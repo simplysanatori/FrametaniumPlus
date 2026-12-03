@@ -3,25 +3,105 @@
 #include "../core/api.h"
 #include "../core/factory.h"
 #include "../fake/FakeCore.h"
+#include "AppsModel.h"
+#include "Common.h"
+#include "Gamepad.h"
+#include "JobTracker.h"
+#include "SettingsModel.h"
+#include "UiState.h"
 #include <QCoreApplication>
 #include <QGuiApplication>
+#include <QKeyEvent>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQuickItem>
 #include <QQuickStyle>
+#include <QQuickWindow>
+#include <QTimer>
+
+namespace {
+
+bool hasDisplay() {
+    return !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") || !qEnvironmentVariableIsEmpty("DISPLAY")
+        || !qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM");
+}
+
+// Dev only: FTPLUS_SCRIPT="wait:500;pad:down;key:Return;focus;grab:/tmp/a.png;quit" drives the window through the
+// same path the gamepad uses (pad:<a|b|x|y|lb|rb|start|select|up|down|left|right>, key:<Qt key name>,
+// type:<text>, focus = print the focused item, grab:<png path>, quit).
+void runScript(QQmlApplicationEngine& engine, ftp::Gamepad& pad, const QString& script) {
+    pad.setIgnoreFocus(true);
+    auto steps = std::make_shared<QStringList>(script.split(';', Qt::SkipEmptyParts));
+    auto window = [&engine]() -> QQuickWindow* {
+        return engine.rootObjects().isEmpty() ? nullptr : qobject_cast<QQuickWindow*>(engine.rootObjects().first());
+    };
+    auto next = std::make_shared<std::function<void()>>();
+    *next = [steps, &pad, window, next] {
+        if (steps->isEmpty()) return;
+        const QString step = steps->takeFirst().trimmed();
+        const QString cmd = step.section(':', 0, 0), arg = step.section(':', 1);
+        int delay = 120;
+        QQuickWindow* w = window();
+        if (cmd == "wait") delay = arg.toInt();
+        else if (cmd == "pad") {
+            static const QHash<QString, ftp::Gamepad::Button> map{
+                {"a", ftp::Gamepad::A}, {"b", ftp::Gamepad::B}, {"x", ftp::Gamepad::X}, {"y", ftp::Gamepad::Y},
+                {"lb", ftp::Gamepad::LB}, {"rb", ftp::Gamepad::RB}, {"start", ftp::Gamepad::Start},
+                {"select", ftp::Gamepad::Select}, {"up", ftp::Gamepad::Up}, {"down", ftp::Gamepad::Down},
+                {"left", ftp::Gamepad::Left}, {"right", ftp::Gamepad::Right}};
+            if (map.contains(arg)) { pad.button(map[arg], true); pad.button(map[arg], false); }
+        } else if (cmd == "key" && w) {
+            static const QHash<QString, int> keys{{"Up", Qt::Key_Up}, {"Down", Qt::Key_Down}, {"Left", Qt::Key_Left},
+                {"Right", Qt::Key_Right}, {"Return", Qt::Key_Return}, {"Escape", Qt::Key_Escape}, {"Space", Qt::Key_Space},
+                {"Tab", Qt::Key_Tab}, {"Menu", Qt::Key_Menu}, {"F5", Qt::Key_F5}};
+            const int k = keys.value(arg);
+            QString text = k == Qt::Key_Return ? "\r" : k == Qt::Key_Space ? " " : QString();
+            QKeyEvent press(QEvent::KeyPress, k, Qt::NoModifier, text), release(QEvent::KeyRelease, k, Qt::NoModifier, text);
+            QCoreApplication::sendEvent(w, &press);
+            QCoreApplication::sendEvent(w, &release);
+        } else if (cmd == "type" && w) {
+            for (QChar c : arg) {
+                QKeyEvent press(QEvent::KeyPress, 0, Qt::NoModifier, QString(c));
+                QCoreApplication::sendEvent(w, &press);
+            }
+        } else if (cmd == "focus" && w) {
+            QQuickItem* f = w->activeFocusItem();
+            QString desc = f ? QString::fromLatin1(f->metaObject()->className()) : "none";
+            for (QQuickItem* p = f; p; p = p->parentItem())
+                if (!p->objectName().isEmpty()) { desc += " in " + p->objectName(); break; }
+            qInfo("focus: %s", qPrintable(desc));
+        } else if (cmd == "grab" && w) {
+            w->grabWindow().save(arg);
+            qInfo("grabbed %s", qPrintable(arg));
+        } else if (cmd == "quit") {
+            QCoreApplication::quit();
+            return;
+        }
+        QTimer::singleShot(delay, *next);
+    };
+    QTimer::singleShot(300, *next);
+}
+
+} // namespace
 
 int main(int argc, char** argv) {
     QStringList args;
     for (int i = 1; i < argc; ++i) args << QString::fromLocal8Bit(argv[i]);
     QCoreApplication::setApplicationName("frametanium-plus");
     QCoreApplication::setOrganizationName("frametanium-plus");
+    QCoreApplication::setApplicationVersion(QStringLiteral(PROJECT_VERSION_STRING));
 
     const bool fake = args.contains("--fake") || qEnvironmentVariableIsSet("FTPLUS_FAKE");
+    bool usingFake = fake;
     auto makeCore = [&](QObject* parent) -> ftp::ICore* {
         if (!fake) if (auto* c = ftp::createCore(parent)) return c;
+        usingFake = true;
         return new ftp::FakeCore(parent);
     };
 
-    if (ftp::isCliMode(args)) {
+    const bool updateAll = args.contains("--update-all");
+    // Headless: CLI modes, and --update-all with no display (the timer, SSH).
+    if (ftp::isCliMode(args) || (updateAll && !hasDisplay())) {
         QCoreApplication app(argc, argv);
         ftp::ICore* core = makeCore(&app);
         return ftp::runCli(*core, args);
@@ -30,11 +110,28 @@ int main(int argc, char** argv) {
     QQuickStyle::setStyle("Material");
     QGuiApplication app(argc, argv);
     ftp::ICore* core = makeCore(&app);
+
+    auto* jobs = new ftp::JobTracker(core, &app);
+    ftp::Services::core = core;
+    ftp::Services::jobs = jobs;
+    auto* apps = new ftp::AppsModel(core, jobs, &app);
+    auto* settings = new ftp::SettingsModel(core, &app);
+    auto* ui = new ftp::UiState(usingFake, &app);
+    auto* pad = new ftp::Gamepad(&app);
+    pad->start();
+
     QQmlApplicationEngine engine;
-    engine.rootContext()->setContextProperty("updateAllMode", args.contains("--update-all"));
-    // Lane B: register view models here and expose `core` to QML through them.
-    Q_UNUSED(core);
-    engine.loadFromModule("FrametaniumPlus", "Main");
+    auto* ctx = engine.rootContext();
+    ctx->setContextProperty("updateAllMode", updateAll);
+    ctx->setContextProperty("jobs", jobs);
+    ctx->setContextProperty("appsModel", apps);
+    ctx->setContextProperty("appSettings", settings);
+    ctx->setContextProperty("ui", ui);
+    ctx->setContextProperty("gamepad", pad);
+    engine.loadFromModule("FrametaniumPlus", updateAll ? "UpdateAllWindow" : "Main");
     if (engine.rootObjects().isEmpty()) return 1;
+
+    const QString script = qEnvironmentVariable("FTPLUS_SCRIPT");
+    if (!script.isEmpty()) runScript(engine, *pad, script);
     return app.exec();
 }
