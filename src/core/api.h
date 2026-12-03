@@ -18,6 +18,9 @@ class ICore : public QObject {
 public:
     using QObject::QObject;
     ~ICore() override = default;
+    // Stop: cancel every job and wait for the workers. The app calls it on aboutToQuit, while Qt is still whole
+    // (worker threads stop getting timer events once the application object is being torn down).
+    virtual void shutdown() {}
 
     // ---- apps (sync reads of the in-memory copy) ----
     virtual QList<AppConfig> apps() const = 0;

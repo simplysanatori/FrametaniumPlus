@@ -10,6 +10,7 @@ struct FakeRoute {
     QByteArray body;
     QByteArray etag;                         // answers 304 to a matching If-None-Match
     QList<QPair<QByteArray, QByteArray>> headers;
+    bool silent = false;                     // never answers (a stalled server)
 };
 
 struct SeenRequest {
@@ -62,6 +63,7 @@ private:
         int status = 404;
         QByteArray body = "{\"message\":\"Not Found\"}";
         QList<QPair<QByteArray, QByteArray>> hs = extraHeaders;
+        if (it != routes.end() && it->silent) return;
         if (it != routes.end()) {
             status = it->status;
             body = it->body;

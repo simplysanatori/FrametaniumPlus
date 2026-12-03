@@ -3,6 +3,7 @@
 #include "core/core.h"
 #include "fakehttp.h"
 #include "testutil.h"
+#include <QElapsedTimer>
 #include <QProcess>
 #include <QSignalSpy>
 #include <QtTest>
@@ -91,6 +92,36 @@ private slots:
         QVERIFY2(r.first, qPrintable(r.second));
         QCOMPARE(core.state("tool").installedVersion, QString("1.0.0"));
         QVERIFY(!offThread);
+    }
+
+    void cancelStopsAStalledRequest() {
+        // A server that never answers: Cancel (and closing the app) must not wait out the 30 s transfer timeout.
+        FakeRoute stall;
+        stall.silent = true;
+        srv->route("/repos/o/slow/releases?per_page=20", stall);
+        Core core;
+        QSignalSpy finished(&core, &ICore::jobFinished);
+        AppConfig c;
+        c.id = "slow";
+        c.url = "https://github.com/o/slow";
+        c.options.addToSteam = false;
+        core.addApp(c);
+        const JobId job = core.runningJobs().first();
+        QTest::qWait(400);
+        QElapsedTimer t;
+        t.start();
+        core.cancel(job);
+        const auto r = finish(core, job, finished);
+        QVERIFY(!r.first);
+        QVERIFY2(t.elapsed() < 3000, qPrintable(QString::number(t.elapsed())));
+        // shutdown() returns at once too, with a request stalled.
+        srv->seen.clear();
+        core.check("slow");
+        QTest::qWait(400);
+        QVERIFY(!srv->seen.isEmpty());
+        t.restart();
+        core.shutdown();
+        QVERIFY2(t.elapsed() < 3000, qPrintable(QString::number(t.elapsed())));
     }
 
     void gitCheckoutVersion() {

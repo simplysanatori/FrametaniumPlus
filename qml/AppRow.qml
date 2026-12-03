@@ -62,16 +62,21 @@ ItemDelegate {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             spacing: 6
-            RowLayout {
-                id: titleLine
-                spacing: 8
+            // Plain positioning, not a layout: the name's width follows this line's width, and a layout
+            // doing that rearranges forever on some Qt versions.
+            Item {
                 Layout.fillWidth: true
+                implicitHeight: title.implicitHeight
                 Label {
+                    id: title
+                    width: Math.min(implicitWidth, parent.width - (row.pinned ? Theme.small + 8 : 0))
                     text: row.name; font.pixelSize: Theme.title; font.bold: true; elide: Text.ElideRight; maximumLineCount: 1
-                    Layout.preferredWidth: Math.min(implicitWidth, titleLine.width - (row.pinned ? Theme.small + titleLine.spacing : 0))
                 }
-                Icon { visible: row.pinned; name: "pin"; color: Material.hintTextColor; implicitWidth: Theme.small; implicitHeight: Theme.small }
-                Item { Layout.fillWidth: true }
+                Icon {
+                    visible: row.pinned; name: "pin"; color: Material.hintTextColor
+                    width: Theme.small; height: Theme.small
+                    x: title.width + 8; anchors.verticalCenter: title.verticalCenter
+                }
             }
             Item {
                 Layout.fillWidth: true

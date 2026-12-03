@@ -2,6 +2,7 @@
 #include "../cli/cli.h"
 #include "../core/api.h"
 #include "../core/factory.h"
+#include "../core/http.h"
 #include "../fake/FakeCore.h"
 #include "AppsModel.h"
 #include "Common.h"
@@ -110,6 +111,8 @@ int main(int argc, char** argv) {
     QQuickStyle::setStyle("Material");
     QGuiApplication app(argc, argv);
     ftp::ICore* core = makeCore(&app);
+    // Closing never waits on the network: requests in flight stop and the workers end, while Qt is still whole.
+    QObject::connect(&app, &QCoreApplication::aboutToQuit, core, [core] { ftp::http::abortAll(); core->shutdown(); });
 
     auto* jobs = new ftp::JobTracker(core, &app);
     ftp::Services::core = core;

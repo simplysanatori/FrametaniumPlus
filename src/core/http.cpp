@@ -1,5 +1,6 @@
 #include "http.h"
 #include <QCoreApplication>
+#include <atomic>
 #include <QCryptographicHash>
 #include <QEventLoop>
 #include <QFile>
@@ -42,6 +43,14 @@ bool isRedirect(int s) { return s == 301 || s == 302 || s == 303 || s == 307 || 
 
 QByteArray userAgent() { return QByteArrayLiteral("frametanium-plus"); }
 
+namespace {
+thread_local std::function<bool()> tlCancel;
+std::atomic<bool> gAbort{false};
+bool stopNow() { return gAbort.load() || (tlCancel && tlCancel()); }
+}
+void setThreadCancel(std::function<bool()> cancelled) { tlCancel = std::move(cancelled); }
+void abortAll() { gAbort = true; }
+
 HttpResponse get(const QUrl& start, const Headers& headers, const QByteArray& auth, const QString& authPrefix, int timeoutMs) {
     QUrl url = start;
     for (int hop = 0; hop < 6; ++hop) {
@@ -55,9 +64,16 @@ HttpResponse get(const QUrl& start, const Headers& headers, const QByteArray& au
         QNetworkReply* r = nam().get(req);
         QEventLoop loop;
         QObject::connect(r, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-        loop.exec();
+        QTimer poll;
+        bool stopped = false;
+        QObject::connect(&poll, &QTimer::timeout, &loop, [&] { if (stopNow()) { stopped = true; r->abort(); } });
+        poll.start(100);
+        if (!stopNow()) loop.exec();
+        else { stopped = true; r->abort(); }
+        poll.stop();
         HttpResponse out;
         fillHeaders(r, out);
+        if (stopped) { delete r; out.cancelled = true; out.error = QStringLiteral("cancelled"); return out; }
         out.body = r->readAll();
         if (out.status == 0) out.error = plainError(r);
         const QUrl next = r->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
@@ -102,7 +118,7 @@ HttpResponse download(const QUrl& url, const QString& dest, const std::function<
     QTimer poll;
     poll.setInterval(100);
     QObject::connect(&poll, &QTimer::timeout, &loop, [&] {
-        if (cancelled && cancelled()) { out.cancelled = true; r->abort(); }
+        if ((cancelled && cancelled()) || stopNow()) { out.cancelled = true; r->abort(); }
     });
     poll.start();
     loop.exec();

@@ -18,6 +18,7 @@ class Core : public ICore {
 public:
     explicit Core(QObject* parent = nullptr, const Paths& paths = Paths::fromEnvironment());
     ~Core() override;
+    void shutdown() override;
 
     QList<AppConfig> apps() const override { return m_apps; }
     AppState state(const QString& id) const override { return m_states.value(id); }

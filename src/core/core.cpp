@@ -1,4 +1,5 @@
 #include "core.h"
+#include "http.h"
 #include "steam/cefsteam.h"
 #include <QPromise>
 #include <QThread>
@@ -15,7 +16,9 @@ Core::Core(QObject* parent, const Paths& paths) : ICore(parent), m_engine(std::m
     reload();
 }
 
-Core::~Core() {
+Core::~Core() { shutdown(); }
+
+void Core::shutdown() {
     for (const auto& j : m_jobs) { j->cancelled = true; j->cv.wakeAll(); }
     waitForIdle();
 }
@@ -197,6 +200,7 @@ JobId Core::startJob(QThreadPool& pool, const QString& appId, Work work) {
     pool.start([this, job, ctx, work, writes] {
         writes->waitForDone();   // config written by addApp & co. is on disk first
         Outcome o;
+        const http::ThreadCancel stopRequests(ctx.cancelled);
         try {
             o = work(job, ctx);
         } catch (const std::exception& e) {
