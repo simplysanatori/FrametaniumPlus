@@ -12,6 +12,8 @@
 #include "version.h"
 #include <QCryptographicHash>
 #include <QDir>
+#include <QDirIterator>
+#include <QHash>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -25,8 +27,72 @@ namespace ftp {
 namespace {
 QString now() { return QDateTime::currentDateTime().toString("yyyy-MM-dd HH:mm:ss"); }
 
+QString firstLine(const QString& path) {
+    QFile f(path);
+    return f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readLine(4096)).trimmed() : QString();
+}
+
+// The object a loose annotated tag points at (zlib object "tag <n>\0object <hash>\n..."); empty if not a tag.
+QString peelLooseTag(const QString& gitDir, const QString& hash) {
+    QFile f(gitDir + "/objects/" + hash.left(2) + "/" + hash.mid(2));
+    if (hash.size() < 40 || !f.open(QIODevice::ReadOnly)) return {};
+    QByteArray z = f.read(1 << 20);
+    z.prepend(QByteArray::fromHex("00010000")); // qUncompress wants a size hint first
+    const QByteArray o = qUncompress(z);
+    if (!o.startsWith("tag ")) return {};
+    const int at = o.indexOf(QByteArrayView("\0object ", 8));
+    return at < 0 ? QString() : QString::fromLatin1(o.mid(at + 8, 40));
+}
+
+// A git checkout's version: the highest tag on HEAD (what `git describe --exact-match` would say).
+QString readGitTag(const QString& dir) {
+    const QString g = dir + "/.git";
+    if (!QFileInfo(g).isDir()) return {};
+    QHash<QString, QString> packed;          // ref -> hash
+    QList<QPair<QString, QString>> tags;     // tag -> commit (or tag object, for loose ones)
+    QFile pf(g + "/packed-refs");
+    if (pf.open(QIODevice::ReadOnly)) {
+        QString last;
+        while (!pf.atEnd()) {
+            const QString l = QString::fromUtf8(pf.readLine()).trimmed();
+            if (l.isEmpty() || l.startsWith('#')) continue;
+            if (l.startsWith('^')) { if (!last.isEmpty()) tags.append({last, l.mid(1)}); continue; }
+            const QString ref = l.section(' ', 1);
+            packed[ref] = l.section(' ', 0, 0);
+            last = ref.startsWith("refs/tags/") ? ref.mid(10) : QString();
+            if (!last.isEmpty()) tags.append({last, packed[ref]});
+        }
+    }
+    const QString tagDir = g + "/refs/tags";
+    QDirIterator it(tagDir, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString file = it.next(), hash = firstLine(file), name = file.mid(tagDir.size() + 1);
+        tags.append({name, hash});
+        const QString peeled = peelLooseTag(g, hash);
+        if (!peeled.isEmpty()) tags.append({name, peeled});
+    }
+    const QString head = firstLine(g + "/HEAD");
+    QString commit = head;
+    if (head.startsWith("ref: ")) {
+        commit = firstLine(g + "/" + head.mid(5));
+        if (commit.isEmpty()) commit = packed.value(head.mid(5));
+    }
+    if (commit.size() < 40) return {};
+    QString best;
+    for (const auto& [name, hash] : tags)
+        if (hash == commit && (best.isEmpty() || version::newer(name, best))) best = name;
+    return best;
+}
+
+// versionFile may name a file (last word of its first line), a symlink (its target's name) or a git checkout.
+QString versionFileDir(const QString& path) {
+    const QFileInfo fi(path);
+    return fi.isDir() ? fi.absoluteFilePath() : fi.absolutePath();
+}
+
 QString readVersionFile(const QString& path) {
     const QFileInfo fi(path);
+    if (fi.isDir() && !fi.isSymLink()) return readGitTag(path);
     if (fi.isSymLink()) return fi.symLinkTarget().isEmpty() ? QString() : QFileInfo(fi.symLinkTarget()).fileName();
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return {};
@@ -182,7 +248,7 @@ QStringList Engine::watchPaths(const AppConfig& app, const AppState& st) const {
     QStringList out;
     if (!st.installPath.isEmpty()) out << st.installPath;
     if (!app.options.appImagePath.isEmpty()) out << paths().expand(app.options.appImagePath);
-    if (!app.options.versionFile.isEmpty()) out << QFileInfo(paths().expand(app.options.versionFile)).absolutePath();
+    if (!app.options.versionFile.isEmpty()) out << versionFileDir(paths().expand(app.options.versionFile));
     if (QFileInfo::exists(appDir(app.id))) out << appDir(app.id);
     out.removeDuplicates();
     return out;
@@ -383,7 +449,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
                                              ctx.cancelled, fakeHome, app.options.installerArgs);
         if (r.cancelled) return cancelled();
         if (!r.ok) return Outcome::bad(r.error + "; see " + paths().contract(logFile(id)));
-        installPath = app.options.versionFile.isEmpty() ? QString() : QFileInfo(paths().expand(app.options.versionFile)).absolutePath();
+        installPath = app.options.versionFile.isEmpty() ? QString() : versionFileDir(paths().expand(app.options.versionFile));
     } else if (kind == InstallKind::AppImage) {
         installPath = programPath(app, before, asset.name);
         QString e;

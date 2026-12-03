@@ -94,7 +94,7 @@ Item {
                 rowSpacing: 4
                 Layout.topMargin: 12
                 Label { text: qsTr("Installed"); color: Material.hintTextColor }
-                Label { text: d.installed ? d.installedVersion + (d.installedDate ? "  ·  " + d.installedDate : "") : qsTr("Not installed") }
+                Label { text: d.installed ? d.installedVersion + (d.installedDate ? "  ·  " + d.installedDate : "") : d.trackOnly ? qsTr("Unknown") : qsTr("Not installed") }
                 Label { text: qsTr("Latest"); color: Material.hintTextColor }
                 Label { text: d.latestVersion ? d.latestVersion + (d.latestDate ? "  ·  " + d.latestDate : "") : qsTr("Unknown") }
                 Label { text: qsTr("Last checked"); color: Material.hintTextColor }

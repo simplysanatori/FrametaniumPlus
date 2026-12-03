@@ -88,7 +88,7 @@ ItemDelegate {
             horizontalAlignment: Text.AlignRight
             font.pixelSize: Theme.body
             color: row.hasUpdate ? Material.accent : (row.installed ? Material.foreground : Material.hintTextColor)
-            text: !row.installed ? qsTr("Not installed")
+            text: !row.installed ? (row.trackOnly && row.latestVersion ? qsTr("Latest %1").arg(row.latestVersion) : qsTr("Not installed"))
                   : row.hasUpdate ? row.installedVersion + "  →  " + row.latestVersion
                   : row.installedVersion
             elide: Text.ElideLeft

@@ -3,6 +3,7 @@
 #include "core/core.h"
 #include "fakehttp.h"
 #include "testutil.h"
+#include <QProcess>
 #include <QSignalSpy>
 #include <QtTest>
 using namespace ftp;
@@ -90,6 +91,45 @@ private slots:
         QVERIFY2(r.first, qPrintable(r.second));
         QCOMPARE(core.state("tool").installedVersion, QString("1.0.0"));
         QVERIFY(!offThread);
+    }
+
+    void gitCheckoutVersion() {
+        // versionFile naming a git checkout: the highest tag on HEAD, loose (annotated, zlib-peeled) or packed.
+        Repo repo{*srv, "o/co", {}};
+        repo.add("v0.4.0", {});
+        const QString co = home->path() + "/co";
+        QDir().mkpath(co);
+        auto git = [&](const QStringList& a) {
+            QProcess p;
+            p.setWorkingDirectory(co);
+            p.start("git", QStringList{"-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgSign=false",
+                                       "-c", "tag.gpgSign=false", "-c", "init.defaultBranch=main"} + a);
+            return p.waitForFinished() && p.exitCode() == 0;
+        };
+        QVERIFY(git({"init", "-q"}));
+        QVERIFY(git({"commit", "-q", "--allow-empty", "-m", "a"}));
+        QVERIFY(git({"tag", "v0.2.0"}));                                  // lightweight
+        QVERIFY(git({"commit", "-q", "--allow-empty", "-m", "b"}));
+        QVERIFY(git({"tag", "-a", "-m", "x", "v0.3.0-exp.1"}));
+        QVERIFY(git({"tag", "-a", "-m", "x", "v0.3.0"}));                  // same commit, the release wins
+        Core core;
+        QSignalSpy finished(&core, &ICore::jobFinished);
+        AppConfig c;
+        c.id = "co";
+        c.url = "https://github.com/o/co";
+        c.options.trackOnly = true;
+        c.options.addToSteam = false;
+        c.options.versionFile = "~/co";
+        core.addApp(c);
+        QVERIFY(finish(core, core.runningJobs().first(), finished).first);
+        QCOMPARE(core.state("co").installedVersion, QString("0.3.0"));
+        QVERIFY(core.state("co").updateAvailable);
+        QVERIFY(git({"pack-refs", "--all"}));
+        QVERIFY(finish(core, core.check("co"), finished).first);
+        QCOMPARE(core.state("co").installedVersion, QString("0.3.0"));
+        QVERIFY(git({"checkout", "-q", "v0.2.0"}));                       // detached HEAD on a packed lightweight tag
+        QVERIFY(finish(core, core.check("co"), finished).first);
+        QCOMPARE(core.state("co").installedVersion, QString("0.2.0"));
     }
 
     void confirmAndCancel() {

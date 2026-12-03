@@ -276,7 +276,8 @@
     "installAs": "track",
     "trackOnly": true,
     "addToSteam": false,
-    "note": "update with its own installer (Frametop Installer, or Frametop → Update Frametop… in SteamVR)"
+    "note": "update with its own installer (Frametop Installer, or Frametop → Update Frametop… in SteamVR)",
+    "versionFile": "~/frametop"
    },
    "aliases": [
     "DeeJanuz/frametop"
