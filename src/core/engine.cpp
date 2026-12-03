@@ -1,4 +1,6 @@
 #include "engine.h"
+#include "art/sgdb.h"
+#include "catalog/catalog.h"
 #include "fileutil.h"
 #include "http.h"
 #include "install/extract.h"
@@ -13,6 +15,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QMutex>
 #include <QJsonDocument>
 #include <QRegularExpression>
 #include <QTemporaryDir>
@@ -86,6 +89,7 @@ Result<AppConfig> Engine::resolve(const QString& url, const AppOptions& options)
         if (GitHub::parseRepo(a.url).slug().compare(repo.slug(), Qt::CaseInsensitive) == 0)
             return {std::nullopt, QStringLiteral("%1 is already in the list").arg(a.name)};
     const picker::Pick p = picker::pick(rels, options);
+    rememberInstallable(repo.slug(), p.release.has_value());
     if (!p.release) {
         // Nothing for the Frame: it can still be tracked.
         c.options.trackOnly = true;
@@ -350,7 +354,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         if (override) runScript = paths().expand(app.options.installerPath);
         if (runScript.isEmpty() || !QFileInfo(runScript).isFile()) return Outcome::bad(QStringLiteral("the release has no install.sh"));
         const QString repo = GitHub::parseRepo(app.url).slug();
-        if (!override && !m_store.isTrusted(repo)) {
+        if (!override && !m_store.isTrusted(repo) && !catalog::trustedByCatalog(repo)) {
             const QString a = ctx.ask(ConfirmKind::TrustInstaller,
                                       {{"repo", repo}, {"scriptPath", QDir(root).relativeFilePath(runScript)},
                                        {"firstLines", install::firstLines(runScript)}});
@@ -450,6 +454,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         ctx.step(id, QStringLiteral("Adding to Steam"), 95);
         const Outcome s = steamAfterInstall(app, ctx);
         if (!s.ok) note = "; not added to Steam: " + s.message;
+        else autoArt(app, ctx);
     }
     ctx.step(id, QStringLiteral("Done"), 100);
     return Outcome::good(QStringLiteral("installed %1%2%3").arg(newVersion, verified ? QString() : QStringLiteral(" (not verified)"), note));
@@ -615,6 +620,106 @@ Outcome Engine::applyArt(const QString& id, const ArtCandidate& art, const JobCo
     const Outcome o = applyArtData(id, art.kind, r.body);
     if (o.ok) ctx.step(id, QStringLiteral("Done"), 100);
     return o;
+}
+
+void Engine::autoArt(const AppConfig& app, const JobContext& ctx) {
+    if (!m_store.settings().fetchArtAutomatically || m_store.steamGridDbKey().isEmpty()) return;
+    if (m_store.extra(app.id)["artDone"].toBool()) return;
+    ctx.step(app.id, QStringLiteral("Fetching art"), 97);
+    int set = 0;
+    for (ArtKind k : {ArtKind::Portrait, ArtKind::Wide, ArtKind::Hero, ArtKind::Logo, ArtKind::Icon}) {
+        if (ctx.stop()) return;
+        const auto found = searchArt(app.id, k);
+        if (!found.ok() || found.value->isEmpty()) continue;
+        if (applyArt(app.id, found.value->first(), JobContext{}).ok) set++;
+    }
+    if (set > 0) m_store.updateExtra(app.id, [](QJsonObject& e) { e["artDone"] = true; });
+}
+
+Result<QList<ArtCandidate>> Engine::searchArt(const QString& id, ArtKind kind) {
+    const auto app = m_store.app(id);
+    if (!app) return {std::nullopt, QStringLiteral("unknown app")};
+    SteamGridDb sgdb(m_store.steamGridDbKey());
+    QString e;
+    int game = m_store.extra(id)["sgdbGame"].toInt();
+    if (game <= 0) {
+        if (!sgdb.searchGame(app->name, game, &e)) return {std::nullopt, e};
+        m_store.updateExtra(id, [&](QJsonObject& x) { x["sgdbGame"] = game; });
+    }
+    QList<ArtCandidate> out;
+    if (!sgdb.art(game, kind, out, &e)) return {std::nullopt, e};
+    return {out, {}};
+}
+
+namespace {
+QMutex g_checksMutex;
+}
+
+void Engine::rememberInstallable(const QString& slug, bool installable) {
+    QMutexLocker l(&g_checksMutex);
+    const QString f = paths().cacheDir + "/catalog-checks.json";
+    QByteArray b;
+    readFile(f, b);
+    QJsonObject o = QJsonDocument::fromJson(b).object();
+    o[slug.toLower()] = installable;
+    atomicWrite(f, QJsonDocument(o).toJson(QJsonDocument::Compact));
+}
+
+Result<QList<CatalogEntry>> Engine::catalog(bool refresh) {
+    const QList<catalog::OwnEntry> own = catalog::builtIn();
+    // awesome-steam-frame, cached with its ETag.
+    const QString cache = paths().cacheDir + "/awesome-steam-frame.md", etagFile = cache + ".etag";
+    QByteArray md, etag;
+    const bool haveCache = readFile(cache, md);
+    QString fetchError;
+    if (refresh || !haveCache) {
+        Headers h;
+        if (haveCache && readFile(etagFile, etag) && !etag.isEmpty()) h << qMakePair(QByteArrayLiteral("If-None-Match"), etag);
+        const HttpResponse r = http::get(QUrl(catalog::defaultAwesomeUrl()), h);
+        if (r.status == 200) {
+            md = r.body;
+            atomicWrite(cache, md);
+            if (r.headers.contains("etag")) atomicWrite(etagFile, r.headers.value("etag"));
+        } else if (r.status != 304) {
+            fetchError = r.error.isEmpty() ? QStringLiteral("the awesome-steam-frame list answered HTTP %1").arg(r.status) : r.error;
+        }
+    }
+    QByteArray checksRaw;
+    readFile(paths().cacheDir + "/catalog-checks.json", checksRaw);
+    const QJsonObject checks = QJsonDocument::fromJson(checksRaw).object();
+    QSet<QString> added;
+    for (const auto& a : m_store.apps()) added.insert(GitHub::parseRepo(a.url).slug().toLower());
+
+    QList<CatalogEntry> out;
+    QHash<QString, int> bySlug;
+    for (const auto& e : own) {
+        CatalogEntry c = e.entry;
+        const QString slug = GitHub::parseRepo(c.config.url).slug().toLower();
+        c.added = added.contains(slug);
+        bySlug.insert(slug, out.size());
+        for (const auto& al : e.aliases) bySlug.insert(al.toLower(), out.size());
+        out << c;
+    }
+    QSet<QString> ids;
+    for (const auto& c : out) ids.insert(c.config.id);
+    for (CatalogEntry c : catalog::parseAwesome(md)) {
+        const QString slug = GitHub::parseRepo(c.config.url).slug().toLower();
+        if (bySlug.contains(slug)) {
+            CatalogEntry& mine = out[bySlug.value(slug)];
+            if (mine.description.isEmpty()) mine.description = c.description;
+            continue;
+        }
+        QString id = c.config.id;
+        for (int n = 2; ids.contains(id); ++n) id = c.config.id + "-" + QString::number(n);
+        ids.insert(id);
+        c.config.id = id;
+        c.added = added.contains(slug);
+        if (checks.contains(slug)) { c.checked = true; c.installable = checks[slug].toBool(); }
+        bySlug.insert(slug, out.size());
+        out << c;
+    }
+    if (md.isEmpty() && !fetchError.isEmpty() && out.isEmpty()) return {std::nullopt, fetchError};
+    return {out, {}};
 }
 
 // ---- import / export ----

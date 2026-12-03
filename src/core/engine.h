@@ -46,6 +46,8 @@ public:
     Result<AppConfig> resolve(const QString& url, const AppOptions& options);
     Result<QList<Release>> releases(const QString& id);
     Result<QList<AppConfig>> searchGithub(const QString& query);
+    Result<QList<CatalogEntry>> catalog(bool refresh);
+    Result<QList<ArtCandidate>> searchArt(const QString& id, ArtKind kind);
 
     // ---- jobs ----
     Outcome check(const QString& id, const JobContext& ctx);
@@ -80,6 +82,8 @@ private:
     Outcome fail(const QString& id, const QString& msg, bool setError = true);
     Outcome installLocked(const AppConfig& app, const QString& tag, const JobContext& ctx);
     Outcome steamAfterInstall(const AppConfig& app, const JobContext& ctx);
+    void autoArt(const AppConfig& app, const JobContext& ctx);   // top SteamGridDB result per kind, once
+    void rememberInstallable(const QString& slug, bool installable);
     Store m_store;
     SteamLibrary* m_steam = nullptr;
 };

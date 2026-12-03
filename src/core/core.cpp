@@ -81,12 +81,14 @@ QFuture<Result<QList<Release>>> Core::releases(const QString& id) {
     return query<QList<Release>>([e, id] { return e->releases(id); });
 }
 
-QFuture<Result<QList<CatalogEntry>>> Core::catalog(bool) {
-    return query<QList<CatalogEntry>>([] { return Result<QList<CatalogEntry>>{std::nullopt, QStringLiteral("not ready yet")}; });
+QFuture<Result<QList<CatalogEntry>>> Core::catalog(bool refresh) {
+    Engine* e = m_engine.get();
+    return query<QList<CatalogEntry>>([e, refresh] { return e->catalog(refresh); });
 }
 
-QFuture<Result<QList<ArtCandidate>>> Core::searchArt(const QString&, ArtKind) {
-    return query<QList<ArtCandidate>>([] { return Result<QList<ArtCandidate>>{std::nullopt, QStringLiteral("not ready yet")}; });
+QFuture<Result<QList<ArtCandidate>>> Core::searchArt(const QString& id, ArtKind kind) {
+    Engine* e = m_engine.get();
+    return query<QList<ArtCandidate>>([e, id, kind] { return e->searchArt(id, kind); });
 }
 
 QFuture<Result<QList<AppConfig>>> Core::searchGithub(const QString& q) {

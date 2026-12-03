@@ -1,0 +1,266 @@
+{
+ "version": 1,
+ "apps": [
+  {
+   "id": "azahar",
+   "name": "Azahar for Frame",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/AzaharVR",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/Games/AzaharFrame/app/VERSION",
+    "processes": [
+     "azahar"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true,
+   "aliases": [
+    "simplysanatori/AzaharFrame"
+   ]
+  },
+  {
+   "id": "kartframe",
+   "name": "KartFrame",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/KartFrame",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/Games/KartFrame/app/VERSION",
+    "processes": [
+     "kartframe"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "galaxyframe",
+   "name": "Super Mario Galaxy VR",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/GalaxyFrame",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "processes": [
+     "galaxyframe"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "primedframe",
+   "name": "PrimedFrame",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/PrimedFrame",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/Games/PrimedFrame/app/VERSION",
+    "processes": [
+     "metroid_prime_port",
+     "PrimedGun"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "openframe",
+   "name": "OpenFrame",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/OpenFrame",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/Games/OpenFrame/app/VERSION",
+    "processes": [
+     "halo"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "legendframe",
+   "name": "Tomb Raider: Legend VR (LegendFrame)",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/LegendFrame",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "processes": [
+     "trlvr_launcher.exe",
+     "trl.exe"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "awakeningframe",
+   "name": "AwakeningFrame",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/AwakeningFrame",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "includePrereleases": true,
+    "versionFile": "~/Games/AwakeningFrame/app/VERSION",
+    "processes": [
+     "awakeningframe"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "moonlight",
+   "name": "Moonlight XR for Frame",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/moonlight-xr-steam-frame",
+   "section": "General",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/Games/MoonlightXRNative/app/VERSION",
+    "processes": [
+     "moonlight-xr"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "baiji",
+   "name": "Baiji VR",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/BaijiVR",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/baiji/VERSION",
+    "processes": [
+     "baiji",
+     "baiji-vr"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "framepassthrough",
+   "name": "FramePassthrough",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/FramePassthrough",
+   "section": "Visual",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/.local/share/FramePassthrough/app/VERSION",
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "savagewind",
+   "name": "Savage Wind (BotW recomp)",
+   "author": "Revivedx",
+   "url": "https://github.com/Revivedx/SavageWindRecomp",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "appimage",
+    "includePrereleases": true,
+    "excludeTagsRegex": "^(?:nightly)$",
+    "processes": [
+     "savagewind"
+    ]
+   }
+  },
+  {
+   "id": "mkw",
+   "name": "Mario Kart World (Recomp)",
+   "author": "adriadam10",
+   "url": "https://github.com/adriadam10/mkw-recomp",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "track",
+    "trackOnly": true,
+    "note": "updates from its own start screen (Update to vX): it rebuilds the game"
+   }
+  },
+  {
+   "id": "frameplayerx",
+   "name": "FramePlayerX",
+   "author": "remotesojourner",
+   "url": "https://github.com/remotesojourner/frameplayerx",
+   "section": "Video Playing / Streaming / Recording",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/frameplayerx/VERSION",
+    "processes": [
+     "frameplayerx"
+    ],
+    "addToSteam": false
+   }
+  },
+  {
+   "id": "frameyap",
+   "name": "FrameYap",
+   "author": "baketnk",
+   "url": "https://github.com/baketnk/frame-yap",
+   "section": "Voice Control",
+   "description": "",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/.local/share/frameyap/current",
+    "processes": [
+     "frameyap"
+    ],
+    "addToSteam": false
+   }
+  },
+  {
+   "id": "bsmanager",
+   "name": "BSManager",
+   "author": "DaVarga",
+   "url": "https://github.com/DaVarga/bs-manager",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "appimage",
+    "processes": [
+     "bs-manager",
+     "BSManager"
+    ]
+   }
+  },
+  {
+   "id": "framecorder",
+   "name": "framecorder",
+   "author": "coah80",
+   "url": "https://github.com/coah80/framecorder",
+   "section": "Video Playing / Streaming / Recording",
+   "description": "",
+   "options": {
+    "installAs": "track",
+    "trackOnly": true,
+    "note": "updates itself (its framecorder-update timer)"
+   }
+  }
+ ]
+}
