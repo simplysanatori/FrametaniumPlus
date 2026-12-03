@@ -350,6 +350,13 @@ QList<FakeCore::Stage> FakeCore::installStages(const QString& id, const QString&
         };
         st << s;
     }
+    if (id == "bsmanager" && qEnvironmentVariableIsSet("FTPLUS_FAKE_FAIL")) {
+        // FTPLUS_FAKE_FAIL=1: the slow download fails its digest check halfway.
+        step("Downloading 142 MB", 12);
+        Stage f; f.appId = id;
+        f.action = [this, id](QString& e) { e = "The download doesn't match its sha256"; m_state[id].lastError = e; emit stateChanged(id); return false; };
+        st << f;
+    }
     if (id == "savagewind") {
         Stage a; a.appId = id; a.confirm = ConfirmKind::PickAsset;
         a.details = {{"choices", QStringList{"SavageWind-0.4.2-aarch64.AppImage", "SavageWind-0.4.2-linux-arm64.tar.gz"}}};

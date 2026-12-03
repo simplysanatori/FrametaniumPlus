@@ -1,6 +1,6 @@
 // In-memory stand-in for the real core so the UI can be built and tested first. Lane B owns it.
 // Scenario (see the constructor): an up-to-date installer app with a Steam entry, an update that asks to close
-// the running app, a dev build, a slow AppImage update, an app whose install fails, a library app that asks for
+// the running app, a dev build, a slow AppImage update (FTPLUS_FAKE_FAIL=1 makes it fail), an app whose install fails, a library app that asks for
 // the asset and the program, an untrusted installer and a track-only app.
 #pragma once
 #include "../core/api.h"

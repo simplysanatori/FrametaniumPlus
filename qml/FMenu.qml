@@ -16,6 +16,12 @@ Menu {
         border.color: Qt.rgba(0.5, 0.5, 0.5, 0.25)
     }
     onAboutToShow: { returnFocus = ui.focusItem(); ui.popupOpened(menu) }
+    onOpened: {
+        if (!ui.keyboardMode || count === 0) return
+        let i = Math.max(0, currentIndex)
+        while (i < count && (!itemAt(i) || !itemAt(i).enabled || !itemAt(i).visible)) ++i
+        if (i < count) { currentIndex = i; itemAt(i).forceActiveFocus() }
+    }
     onClosed: {
         ui.popupClosed(menu)
         if (returnFocus && returnFocus.visible) returnFocus.forceActiveFocus()

@@ -51,6 +51,8 @@ ItemDelegate {
             onObjectAdded: (index, object) => menu.insertItem(index, object)
             onObjectRemoved: (index, object) => menu.removeItem(object)
         }
-        onOpened: if (currentIndex < 0) currentIndex = 0
+        onAboutToShow: {
+            for (let i = 0; i < row.choices.length; ++i) if (row.choices[i].value === row.value) currentIndex = i
+        }
     }
 }
