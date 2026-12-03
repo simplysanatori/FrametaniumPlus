@@ -91,6 +91,7 @@ QVariant AppsModel::data(const QModelIndex& index, int role) const {
     case PinnedRole: return c->pinned;
     case CategoriesRole: return c->categories;
     case TrackOnlyRole: return c->options.trackOnly;
+    case NoteRole: return c->options.note;
     case BusyRole: return m_jobs->busy(id);
     case PercentRole: return m_jobs->progress(id).percent;
     case StepRole: return m_jobs->progress(id).step;
@@ -115,7 +116,7 @@ QHash<int, QByteArray> AppsModel::roleNames() const {
         {IdRole, "appId"}, {NameRole, "name"}, {AuthorRole, "author"}, {LetterRole, "letter"}, {IconRole, "iconUrl"},
         {InstalledRole, "installed"}, {LatestRole, "latest"}, {InstalledVersionRole, "installedVersion"},
         {LatestVersionRole, "latestVersion"}, {HasUpdateRole, "hasUpdate"}, {DevBuildRole, "devBuild"},
-        {ErrorRole, "error"}, {PinnedRole, "pinned"}, {CategoriesRole, "categories"}, {BusyRole, "busy"},
+        {ErrorRole, "error"}, {NoteRole, "note"}, {PinnedRole, "pinned"}, {CategoriesRole, "categories"}, {BusyRole, "busy"},
         {PercentRole, "percent"}, {StepRole, "step"}, {TrackOnlyRole, "trackOnly"}, {KindRole, "kind"},
     };
 }

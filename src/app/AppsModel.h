@@ -19,7 +19,7 @@ public:
     enum Role {
         IdRole = Qt::UserRole + 1, NameRole, AuthorRole, LetterRole, IconRole, InstalledRole, LatestRole,
         InstalledVersionRole, LatestVersionRole, HasUpdateRole, DevBuildRole, ErrorRole, PinnedRole, CategoriesRole,
-        BusyRole, PercentRole, StepRole, TrackOnlyRole, KindRole
+        BusyRole, PercentRole, StepRole, TrackOnlyRole, KindRole, NoteRole
     };
     AppsModel(ICore* core, JobTracker* jobs, QObject* parent = nullptr);
 

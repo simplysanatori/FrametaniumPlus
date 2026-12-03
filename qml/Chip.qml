@@ -9,6 +9,7 @@ Rectangle {
     property color tint: Material.accent
     property bool filled: false
     property bool clickable: false
+    property string tip                    // shown on hover: what this chip means for this app
     signal clicked()
     implicitHeight: Theme.chipHeight      // one height everywhere, whatever the text
     implicitWidth: label.implicitWidth + 20
@@ -23,6 +24,13 @@ Rectangle {
         font.pixelSize: Theme.small
         font.bold: chip.filled
         color: chip.filled ? (Material.theme === Material.Dark ? "#1b1b1f" : "white") : chip.tint
+    }
+    HoverHandler { id: hover; enabled: chip.tip !== "" }
+    ToolTip {
+        visible: hover.hovered && chip.tip !== ""
+        text: chip.tip
+        delay: 600
+        width: Math.min(implicitWidth, Math.round(520 * Theme.scale))
     }
     MouseArea {
         anchors.fill: parent

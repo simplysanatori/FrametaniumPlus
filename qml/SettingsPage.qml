@@ -34,6 +34,7 @@ ScrollPage {
     }
     SwitchRow {
         label: qsTr("Include prereleases by default")
+        tip: qsTr("For apps you add from now on")
         isOn: appSettings.prereleasesByDefault
         onSwitched: (on) => appSettings.prereleasesByDefault = on
     }
@@ -60,12 +61,13 @@ ScrollPage {
     SectionHeader { text: qsTr("Keys") }
     KeyRow {
         label: qsTr("GitHub token")
-        tip: qsTr("Fine-grained, read-only")
+        tip: qsTr("Optional. Only needed for many checks an hour. Fine-grained, read-only, no permissions.")
         isSet: appSettings.hasGithubToken
         onSave: (t) => appSettings.setGithubToken(t)
     }
     KeyRow {
         label: qsTr("SteamGridDB key")
+        tip: qsTr("For art. From steamgriddb.com, Preferences, API.")
         isSet: appSettings.hasSteamGridDbKey
         onSave: (t) => appSettings.setSteamGridDbKey(t)
     }

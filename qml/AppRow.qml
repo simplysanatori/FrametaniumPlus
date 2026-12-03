@@ -25,10 +25,13 @@ ItemDelegate {
     required property string step
     required property bool trackOnly
     required property string kind
+    required property string note
     property bool showFocus: false
     signal open()
     signal menu()
     signal update()
+
+    function sentence(s) { return s === "" ? "" : s.charAt(0).toUpperCase() + s.slice(1) }
 
     focusPolicy: Qt.NoFocus
     height: implicitHeight
@@ -76,6 +79,10 @@ ItemDelegate {
                     visible: row.pinned; name: "pin"; color: Material.hintTextColor
                     width: Theme.small; height: Theme.small
                     x: title.width + 8; anchors.verticalCenter: title.verticalCenter
+                    HoverHandler { id: pinHover }
+                    ToolTip.visible: pinHover.hovered
+                    ToolTip.text: qsTr("Pinned to the top")
+                    ToolTip.delay: 600
                 }
             }
             Item {
@@ -135,10 +142,10 @@ ItemDelegate {
                     visible: !row.busy
                     anchors.right: parent.right
                     spacing: 6
-                    Chip { visible: row.error !== ""; text: qsTr("Error"); tint: Material.color(Material.Red, Material.Shade300) }
-                    Chip { visible: row.devBuild; text: qsTr("Dev build"); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
-                    Chip { visible: row.trackOnly; text: qsTr("Track only"); tint: Material.hintTextColor }
-                    Chip { visible: row.hasUpdate && !row.busy; text: qsTr("Update"); filled: true; clickable: true; onClicked: row.update() }
+                    Chip { visible: row.error !== ""; text: qsTr("Error"); tip: row.error; tint: Material.color(Material.Red, Material.Shade300) }
+                    Chip { visible: row.devBuild; text: qsTr("Dev build"); tip: qsTr("A development build. Update All skips it."); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
+                    Chip { visible: row.trackOnly; text: qsTr("Track only"); tip: row.note !== "" ? row.sentence(row.note) : qsTr("Shows new releases. Frametanium Plus doesn't install it."); tint: Material.hintTextColor }
+                    Chip { visible: row.hasUpdate && !row.busy; text: qsTr("Update"); tip: qsTr("Update to %1").arg(row.latestVersion); filled: true; clickable: true; onClicked: row.update() }
                 }
                 Label {
                     id: stepLabel

@@ -12,6 +12,7 @@
 #include "UiState.h"
 #include <QCoreApplication>
 #include <QGuiApplication>
+#include <QMouseEvent>
 #include <QKeyEvent>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
@@ -29,7 +30,7 @@ bool hasDisplay() {
 
 // Dev only: FTPLUS_SCRIPT="wait:500;pad:down;key:Return;focus;grab:/tmp/a.png;quit" drives the window through the
 // same path the gamepad uses (pad:<a|b|x|y|lb|rb|start|select|up|down|left|right>, key:<Qt key name>,
-// type:<text>, focus = print the focused item, grab:<png path>, quit).
+// type:<text>, mouse:<x,y>, focus = print the focused item, grab:<png path>, quit).
 void runScript(QQmlApplicationEngine& engine, ftp::Gamepad& pad, const QString& script) {
     pad.setIgnoreFocus(true);
     auto steps = std::make_shared<QStringList>(script.split(';', Qt::SkipEmptyParts));
@@ -65,6 +66,10 @@ void runScript(QQmlApplicationEngine& engine, ftp::Gamepad& pad, const QString& 
                 QKeyEvent press(QEvent::KeyPress, 0, Qt::NoModifier, QString(c));
                 QCoreApplication::sendEvent(w, &press);
             }
+        } else if (cmd == "mouse" && w) {   // mouse:x,y moves the pointer there (hover, tooltips)
+            const QPointF at(arg.section(',', 0, 0).toDouble(), arg.section(',', 1, 1).toDouble());
+            QMouseEvent move(QEvent::MouseMove, at, w->mapToGlobal(at), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+            QCoreApplication::sendEvent(w, &move);
         } else if (cmd == "focus" && w) {
             QQuickItem* f = w->activeFocusItem();
             QString desc = f ? QString::fromLatin1(f->metaObject()->className()) : "none";

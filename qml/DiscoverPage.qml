@@ -131,14 +131,15 @@ Item {
                         Flow {
                             Layout.fillWidth: true
                             spacing: 6
-                            Chip { visible: row.isNew; text: qsTr("New"); filled: true }
+                            Chip { visible: row.isNew; text: qsTr("New"); tip: qsTr("New in Discover since you last looked"); filled: true }
                             Chip {
                                 visible: row.linkChecked
                                 text: row.installable ? qsTr("Installable") : qsTr("Link only")
+                                tip: row.installable ? qsTr("Has a download for the Frame") : qsTr("No download for the Frame. Frametanium Plus can only track it.")
                                 tint: row.installable ? Material.accent : Material.hintTextColor
                             }
-                            Chip { visible: row.added; text: qsTr("Added"); tint: Material.theme === Material.Dark ? "#EFB8C8" : "#7D5260" }
-                            Chip { visible: row.hidden; text: qsTr("Hidden"); tint: Material.hintTextColor }
+                            Chip { visible: row.added; text: qsTr("Added"); tip: qsTr("Already in your apps"); tint: Material.theme === Material.Dark ? "#EFB8C8" : "#7D5260" }
+                            Chip { visible: row.hidden; text: qsTr("Hidden"); tip: qsTr("You hid it from Discover"); tint: Material.hintTextColor }
                         }
                     }
                     // Pointer shortcuts; the pad uses A / X for the same menu.

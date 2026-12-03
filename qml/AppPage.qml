@@ -59,11 +59,11 @@ Item {
                         Layout.fillWidth: true
                         Layout.topMargin: 4
                         spacing: 6
-                        Chip { visible: d.hasUpdate; text: qsTr("Update"); filled: true }
-                        Chip { visible: d.devBuild; text: qsTr("Dev build"); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
-                        Chip { visible: d.trackOnly; text: qsTr("Track only"); tint: Material.hintTextColor }
-                        Chip { visible: d.installed && !d.verified && !d.trackOnly; text: qsTr("Not verified"); tint: Material.color(Material.Orange, Material.Shade300) }
-                        Chip { visible: d.pinned; text: qsTr("Pinned"); tint: Material.hintTextColor }
+                        Chip { visible: d.hasUpdate; text: qsTr("Update"); tip: qsTr("%1 is out").arg(d.latestVersion); filled: true }
+                        Chip { visible: d.devBuild; text: qsTr("Dev build"); tip: qsTr("A development build. Update All skips it."); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
+                        Chip { visible: d.trackOnly; text: qsTr("Track only"); tip: d.note !== "" ? d.note.charAt(0).toUpperCase() + d.note.slice(1) : qsTr("Shows new releases. Frametanium Plus doesn't install it."); tint: Material.hintTextColor }
+                        Chip { visible: d.installed && !d.verified && !d.trackOnly; text: qsTr("Not verified"); tip: qsTr("No checksum to check the installed download against"); tint: Material.color(Material.Orange, Material.Shade300) }
+                        Chip { visible: d.pinned; text: qsTr("Pinned"); tip: qsTr("Pinned to the top of Apps"); tint: Material.hintTextColor }
                     }
                 }
             }
@@ -141,6 +141,7 @@ Item {
                     visible: d.hasUpdate || (d.trackOnly && d.installedVersion !== d.latestVersion)
                     enabled: !d.busy
                     text: qsTr("Mark as updated")
+                    tip: qsTr("Hide this update without installing it")
                     flat: true
                     onClicked: d.markUpdated()
                 }
@@ -196,8 +197,8 @@ Item {
                         RowLayout {
                             spacing: 8
                             Label { text: rel.modelData.title; font.bold: true }
-                            Chip { visible: rel.modelData.prerelease; text: qsTr("Prerelease"); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
-                            Chip { visible: rel.modelData.isInstalled; text: qsTr("Installed"); tint: (Material.theme === Material.Dark ? "#EFB8C8" : "#7D5260") }
+                            Chip { visible: rel.modelData.prerelease; text: qsTr("Prerelease"); tip: qsTr("Marked as a pre-release on GitHub"); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
+                            Chip { visible: rel.modelData.isInstalled; text: qsTr("Installed"); tip: qsTr("The version on this Frame"); tint: (Material.theme === Material.Dark ? "#EFB8C8" : "#7D5260") }
                         }
                         Label { text: rel.modelData.date; color: Material.hintTextColor; font.pixelSize: Theme.small }
                     }
@@ -240,6 +241,7 @@ Item {
             SectionHeader { text: qsTr("Options") }
             ChoiceRow {
                 label: qsTr("Install as")
+                tip: qsTr("How updates go on the Frame")
                 value: d.options.kind
                 choices: [{ value: "auto", text: qsTr("Auto") }, { value: "installer", text: qsTr("Its installer") },
                           { value: "library", text: qsTr("Library app") }, { value: "appimage", text: qsTr("AppImage") },
@@ -248,6 +250,7 @@ Item {
             }
             SwitchRow {
                 label: qsTr("Include prereleases")
+                tip: qsTr("Also update to pre-releases")
                 isOn: d.options.includePrereleases
                 onSwitched: (on) => d.setOption("includePrereleases", on)
             }
@@ -259,35 +262,41 @@ Item {
             }
             SwitchRow {
                 label: qsTr("Add to Steam")
+                tip: qsTr("Give it an entry in the Steam library")
                 visible: d.kind !== "installer"
                 isOn: d.options.addToSteam
                 onSwitched: (on) => d.setOption("addToSteam", on)
             }
             SwitchRow {
                 label: qsTr("VR app")
+                tip: qsTr("Steam starts it in the headset, not in a window")
                 visible: d.steamVisible
                 isOn: d.options.vrApp
                 onSwitched: (on) => d.setOption("vrApp", on)
             }
             SwitchRow {
                 label: qsTr("Pinned")
+                tip: qsTr("Keep it at the top of Apps")
                 isOn: d.pinned
                 onSwitched: (on) => d.setPinned(on)
             }
             TextRow {
                 label: qsTr("Filter downloads by regex")
+                tip: qsTr("Which download to use when a release has several")
                 text: d.options.assetRegex
                 placeholder: qsTr("arm64 Linux")
                 onCommitted: (t) => { if (t !== d.options.assetRegex) d.setOption("assetRegex", t) }
             }
             TextRow {
                 label: qsTr("Exclude tags by regex")
+                tip: qsTr("Skip releases whose tag matches")
                 text: d.options.excludeTagsRegex
                 onCommitted: (t) => { if (t !== d.options.excludeTagsRegex) d.setOption("excludeTagsRegex", t) }
             }
             TextRow {
                 visible: d.options.kind === "library" || d.kind === "library"
                 label: qsTr("Program to run")
+                tip: qsTr("What the Steam entry starts")
                 text: d.options.program
                 placeholder: qsTr("Found automatically")
                 onCommitted: (t) => { if (t !== d.options.program) d.setOption("program", t) }
