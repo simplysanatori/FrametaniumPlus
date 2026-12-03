@@ -162,6 +162,7 @@ QJsonObject toJson(const Settings& s) {
     j["fetchArtAutomatically"] = s.fetchArtAutomatically;
     j["keepPreviousVersion"] = s.keepPreviousVersion;
     j["theme"] = s.theme;
+    j["background"] = s.background;
     j["textScale"] = s.textScale;
     return j;   // hasGithubToken / hasSteamGridDbKey come from the files, never stored here
 }
@@ -173,6 +174,7 @@ Settings settingsFrom(const QJsonObject& j) {
     s.fetchArtAutomatically = j["fetchArtAutomatically"].toBool(s.fetchArtAutomatically);
     s.keepPreviousVersion = j["keepPreviousVersion"].toBool(s.keepPreviousVersion);
     s.theme = j["theme"].toString(s.theme);
+    s.background = j["background"].toString(s.background);
     s.textScale = j["textScale"].toDouble(s.textScale);
     return s;
 }

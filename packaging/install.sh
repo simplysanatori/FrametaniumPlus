@@ -14,6 +14,11 @@ chmod +x "$dest.new/frametanium-plus" "$dest.new/run.sh" "$dest.new/update-all.s
 # Swap in by rename so a running copy keeps going until it's closed.
 rm -rf "$dest.old"; [ -d "$dest" ] && mv "$dest" "$dest.old"
 mv "$dest.new" "$dest"; rm -rf "$dest.old"
+# A command for the terminal: ~/.local/bin/frametanium-plus (or -dev), e.g. frametanium-plus --update-all --yes
+mkdir -p "$HOME/.local/bin"
+ln -sfn "$dest/run.sh" "$HOME/.local/bin/$name"
+# Background updates (Settings, In the background) now run this copy.
+"$dest/run.sh" --apply-background || true
 if "$dest/run.sh" --steam-entries $dev; then
     echo "Frametanium Plus $(cat "$dest/VERSION") installed. Open it from the Steam library."
 else

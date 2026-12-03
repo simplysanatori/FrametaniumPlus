@@ -75,4 +75,23 @@ std::optional<Running> find(const QStringList& pathsIn, const QStringList& names
     return std::nullopt;
 }
 
+std::optional<QString> steamGameRunning() {
+    const QString self = QString::number(::getpid());
+    for (const QString& pid : QDir("/proc").entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        if (pid == self) continue;
+        QFile cf("/proc/" + pid + "/cmdline");
+        if (!cf.open(QIODevice::ReadOnly)) continue;
+        const QList<QByteArray> args = cf.readAll().split('\0');
+        if (!args.contains("SteamLaunch")) continue;
+        bool ours = false;
+        QString appId;
+        for (const QByteArray& a : args) {
+            if (a.contains("frametanium-plus")) ours = true;
+            if (a.startsWith("AppId=")) appId = QString::fromLatin1(a);
+        }
+        if (!ours) return appId.isEmpty() ? QStringLiteral("a game") : appId;
+    }
+    return std::nullopt;
+}
+
 } // namespace ftp::procs

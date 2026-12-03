@@ -102,6 +102,7 @@ struct Settings {
     bool addToSteamByDefault = true;
     bool fetchArtAutomatically = true;
     bool keepPreviousVersion = true;
+    QString background = "off";    // off | check | install: a timer that starts with the Frame, every 6 hours
     QString theme = "dark";        // dark (default) | light | system; toggled top right
     double textScale = 1.0;
     bool hasGithubToken = false;   // the token itself never goes to the UI

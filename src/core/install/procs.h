@@ -10,5 +10,8 @@ struct Running { int pid = 0; QString name; };
 
 // paths: install folders or files (AppImage). names: process names from the app's config.
 std::optional<Running> find(const QStringList& paths, const QStringList& names);
+// A game Steam started (its launch wrapper has SteamLaunch AppId=...), other than Frametanium Plus itself.
+// Background updates wait while one runs. Returns its AppId=... argument.
+std::optional<QString> steamGameRunning();
 
 } // namespace ftp::procs

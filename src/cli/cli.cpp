@@ -1,6 +1,10 @@
 // Headless modes for scripts and SSH. Progress goes to stderr, results to stdout.
 #include "cli.h"
 #include "../core/api.h"
+#include "../core/background.h"
+#include "../core/http.h"
+#include "../core/install/procs.h"
+#include "../core/sources/github.h"
 #include "../core/steam/cefsteam.h"
 #include <QCoreApplication>
 #include <QFile>
@@ -8,6 +12,7 @@
 #include <QFutureWatcher>
 #include <QHash>
 #include <QRegularExpression>
+#include <QThread>
 #include <QTextStream>
 #include <cstdio>
 #include <unistd.h>
@@ -26,6 +31,8 @@ const char* const kUsage =
     "       frametanium-plus --add <github link or owner/name>\n"
     "       frametanium-plus --install <github link, owner/name or id>\n"
     "       frametanium-plus --import <file.json>   (our export, or frame-updates apps.json / installed.json)\n"
+    "       frametanium-plus --background   (what Settings, In the background says: off, check, or check and install)\n"
+    "       frametanium-plus --apply-background | --remove-background\n"
     "       frametanium-plus --steam-entries [--dev] | --remove-steam-entries [--dev]\n";
 
 bool interactive() { return ::isatty(0) && ::isatty(2); }
@@ -205,12 +212,42 @@ int steamEntries(bool remove, bool dev) {
     return rc;
 }
 
+// The timer's run. Exits background::kTryLater (systemd tries again in 15 minutes) while a game runs or
+// there's no network yet; any other outcome waits for the next timer.
+int runBackground(ICore& core) {
+    const QString mode = core.settings().background;
+    if (mode != "check" && mode != "install") { out() << "background updates are off\n" << Qt::flush; return 0; }
+    if (const auto game = procs::steamGameRunning()) {
+        out() << "a game is running (" << *game << "): trying again in 15 minutes\n" << Qt::flush;
+        return background::kTryLater;
+    }
+    // Soon after the Frame starts, Wi-Fi may not be up yet (a user service can't wait for it).
+    const QUrl probe(GitHub::defaultApiBase() + "/rate_limit");   // never counts against the limit
+    bool online = false;
+    for (int i = 0; i < 6 && !online; ++i) {
+        if (i) QThread::sleep(30);
+        online = http::get(probe, {}, {}, {}, 15000).status != 0;
+    }
+    if (!online) { out() << "no network: trying again in 15 minutes\n" << Qt::flush; return background::kTryLater; }
+    if (mode == "check") {
+        waitJob(core, core.checkAll(), false);
+        printTable(core);
+        return 0;
+    }
+    QString msg;
+    waitJob(core, core.updateAll(), true, &msg);   // --yes: running apps are skipped, new installers not trusted
+    out() << msg << "\n";
+    printTable(core);
+    return 0;
+}
+
 } // namespace
 
 bool isCliMode(const QStringList& args) {
     for (const auto& a : args)
         if (a == "--check" || a == "--add" || a == "--install" || a == "--list" || a == "--yes" || a == "--import" || a == "--steam-entries" ||
-            a == "--remove-steam-entries")
+            a == "--remove-steam-entries" ||
+            a == "--background" || a == "--apply-background" || a == "--remove-background")
             return true;
     // --update-all with no display: headless.
     if (args.contains("--update-all") && qEnvironmentVariableIsEmpty("DISPLAY") && qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY"))
@@ -225,6 +262,14 @@ int runCli(ICore& core, const QStringList& args) {
         return i >= 0 && i + 1 < args.size() ? args[i + 1] : QString();
     };
 
+    if (args.contains("--apply-background") || args.contains("--remove-background")) {
+        const QString dir = QCoreApplication::applicationDirPath();
+        const QString e = args.contains("--remove-background") ? background::removeIfOurs(dir)
+                                                                : background::apply(core.settings().background, dir);
+        if (!e.isEmpty()) { err() << "background updates: " << e << "\n"; return 1; }
+        return 0;
+    }
+    if (args.contains("--background")) return runBackground(core);
     if (args.contains("--steam-entries") || args.contains("--remove-steam-entries"))
         return steamEntries(args.contains("--remove-steam-entries"), args.contains("--dev"));
     if (args.contains("--import")) {

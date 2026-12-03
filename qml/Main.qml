@@ -100,6 +100,10 @@ ApplicationWindow {
         target: jobs
         function onMessage(text, error) { snackbar.show(text, error) }
     }
+    Connections {
+        target: appSettings
+        function onMessage(text, error) { snackbar.show(text, error) }
+    }
 
     ConfirmSheets {}
     Snackbar { id: snackbar; bottomOffset: stack.depth === 1 ? 90 : 0 }

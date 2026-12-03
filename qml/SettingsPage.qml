@@ -32,6 +32,14 @@ ScrollPage {
         isOn: appSettings.checkOnStart
         onSwitched: (on) => appSettings.checkOnStart = on
     }
+    ChoiceRow {
+        label: qsTr("In the background")
+        tip: qsTr("Starts with the Frame, then every 6 hours. Waits while a game runs.")
+        value: appSettings.background
+        choices: [{ value: "off", text: qsTr("Off") }, { value: "check", text: qsTr("Check") },
+                  { value: "install", text: qsTr("Check and install") }]
+        onPicked: (v) => appSettings.background = v
+    }
     SwitchRow {
         label: qsTr("Include prereleases by default")
         tip: qsTr("For apps you add from now on")
