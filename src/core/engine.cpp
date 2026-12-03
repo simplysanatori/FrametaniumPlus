@@ -890,12 +890,15 @@ ImportReport Engine::importFrameUpdates(const QByteArray& appsJson, const QByteA
         // These already have their Steam entries (their installers or made by hand).
         op.addToSteam = false;
         if (!o["env"].toObject().isEmpty()) rep.messages << c.name + ": installer environment settings were dropped";
-        // Installer arguments the built-in catalog knows about (e.g. FrameYap's --yes) fill in what the list lacks.
-        if (op.installerArgs.isEmpty()) {
-            const QString slug = GitHub::parseRepo(c.url).slug().toLower();
-            for (const auto& own : catalog::builtIn())
-                if (GitHub::parseRepo(own.entry.config.url).slug().toLower() == slug) { op.installerArgs = own.entry.config.options.installerArgs; break; }
-        }
+        // What the built-in catalog knows (FrameYap's --yes, LegendFrame's version marker) fills in what the list lacks.
+        const QString slug = GitHub::parseRepo(c.url).slug().toLower();
+        for (const auto& own : catalog::builtIn())
+            if (GitHub::parseRepo(own.entry.config.url).slug().toLower() == slug) {
+                const AppOptions& known = own.entry.config.options;
+                if (op.installerArgs.isEmpty()) op.installerArgs = known.installerArgs;
+                if (op.versionFile.isEmpty()) op.versionFile = known.versionFile;
+                break;
+            }
         const bool exists = m_store.app(c.id).has_value();
         m_store.putApp(c);
         exists ? rep.updated++ : rep.added++;

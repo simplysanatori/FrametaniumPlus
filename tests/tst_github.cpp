@@ -180,6 +180,9 @@ private slots:
         QCOMPARE(e.store().app("framecorder")->options.note, QString("updates itself (its framecorder-update timer)"));
         QCOMPARE(e.store().app("frameplayerx")->options.installerPath, QString("~/.local/share/frameplayerx-art/frametanium-install.sh"));
         QCOMPARE(e.store().app("frameyap")->options.versionFile, QString("~/.local/share/frameyap/current"));
+        // Filled in from the built-in catalog where the list has none.
+        QCOMPARE(e.store().app("frameyap")->options.installerArgs, QStringList{"--yes"});
+        QVERIFY(e.store().app("legendframe")->options.versionFile.endsWith("/Tomb Raider Legend/.legendframe-version"));
         QVERIFY(!e.store().app("azahar")->options.addToSteam);
         QVERIFY(e.store().isTrusted("simplysanatori/AzaharVR"));
         QCOMPARE(e.store().state("kartframe").installedVersion, QString("1.0.0"));

@@ -362,6 +362,18 @@ private slots:
         // By name only (comm is cut to 15 characters).
         QVERIFY(procs::find({}, {"a-very-long-process-name"}));
         QVERIFY(!procs::find({H("Applications/nothing")}, {"no-such-process-name"}));
+        // A name as a plain argument or inside shell code is not that program running; a script path or a Wine .exe is.
+        {
+            const auto run = [](const QStringList& a) { auto* q = new QProcess; q->start("sh", a); q->waitForStarted(); return q; };
+            QScopedPointer<QProcess> word(run({"-c", "sleep 30; :", "zzftpapp"}));
+            QScopedPointer<QProcess> code(run({"-c", "sleep 30; : /x/zzftpapp", "sh"}));
+            QVERIFY(!procs::find({}, {"zzftpapp"}));
+            QScopedPointer<QProcess> exe(run({"-c", "sleep 30; :", "Z:\\games\\Tomb Raider\\zzftpapp.exe"}));
+            QVERIFY(procs::find({}, {"zzftpapp.exe"}));
+            QScopedPointer<QProcess> script(run({"-c", "sleep 30; :", "/x/zzftpapp"}));
+            QVERIFY(procs::find({}, {"zzftpapp"}));
+            for (QProcess* q : {word.data(), code.data(), exe.data(), script.data()}) { q->kill(); q->waitForFinished(); }
+        }
 
         repo.add("v2", {{"run2-linux-arm64.tar.gz", tarGz({{"bin/x", fakeAarch64Elf(), true}})}});
         const int before = srv->seen.size();

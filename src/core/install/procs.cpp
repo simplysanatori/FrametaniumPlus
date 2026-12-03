@@ -2,6 +2,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
 #include <unistd.h>
 
 namespace ftp::procs {
@@ -22,6 +23,13 @@ bool under(const QString& p, const QString& root) {
     return !p.isEmpty() && !root.isEmpty() && (p == root || p.startsWith(root + "/"));
 }
 QString base(const QString& a) { return a.section('/', -1); }
+// An argument that names a program run by an interpreter or Wine (python3 /x/app.py, wine Z:\\x\\trl.exe):
+// near the front, a path or an .exe, never shell code or a plain word (timeout 900 plus --install galaxyframe).
+bool programArg(const QString& a, int i) {
+    static const QRegularExpression shell("[;|&$<>()`]"), space("\\s");
+    const bool exe = a.endsWith(".exe", Qt::CaseInsensitive);
+    return i < 4 && (exe || a.contains('/')) && !a.contains(shell) && (exe || !a.contains(space));
+}
 }
 
 std::optional<Running> find(const QStringList& pathsIn, const QStringList& names) {
@@ -60,7 +68,8 @@ std::optional<Running> find(const QStringList& pathsIn, const QStringList& names
         }
         if (!want.isEmpty()) {
             if (want15.contains(comm) || want.contains(base(exe))) return Running{pid.toInt(), shown};
-            for (const QString& a : args) if (want.contains(base(a))) return Running{pid.toInt(), base(a)};
+            for (int i = 0; i < args.size(); ++i)
+                if (programArg(args[i], i) && want.contains(base(args[i]))) return Running{pid.toInt(), base(args[i])};
         }
     }
     return std::nullopt;
