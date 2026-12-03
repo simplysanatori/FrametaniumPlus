@@ -206,6 +206,9 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
     }
     const bool track = app->options.trackOnly || app->options.kind == InstallKind::TrackOnly;
     const picker::Pick p = picker::pick(rels, app->options, {}, !track);
+    // Discover's Installable / Link only follows the latest check too (a track-only app can gain a Frame download).
+    rememberInstallable(GitHub::parseRepo(app->url).slug(), track ? picker::pick(rels, app->options).release.has_value()
+                                                                   : p.release.has_value());
     const AppState before = m_store.state(id);
     const Installed have = detectInstalled(*app, before, rels);
     QString msg;
@@ -677,6 +680,7 @@ void Engine::rememberInstallable(const QString& slug, bool installable) {
     QByteArray b;
     readFile(f, b);
     QJsonObject o = QJsonDocument::fromJson(b).object();
+    if (o.contains(slug.toLower()) && o[slug.toLower()].toBool() == installable) return;
     o[slug.toLower()] = installable;
     atomicWrite(f, QJsonDocument(o).toJson(QJsonDocument::Compact));
 }

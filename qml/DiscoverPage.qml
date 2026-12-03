@@ -18,7 +18,8 @@ Item {
         list.currentIndex = i
         const it = list.itemAtIndex(i)
         rowMenu.row = i
-        rowMenu.entry = { name: it.name, url: it.url, appId: it.appId, added: it.added, installable: it.installable, hidden: it.hidden }
+        rowMenu.entry = { name: it.name, url: it.url, appId: it.appId, added: it.added, installable: it.installable,
+                          linkChecked: it.linkChecked, resolving: it.resolving, hidden: it.hidden }
         rowMenu.popup(it, it.width - rowMenu.width - 16, it.height / 2)
     }
 
@@ -89,6 +90,10 @@ Item {
                 required property bool hidden
                 required property string url
                 required property string appId
+                required property bool resolving
+                // Track only for entries checked and found to have no Frame download; unchecked ones say Add
+                // (adding looks them up, and they become track only then if nothing fits).
+                readonly property bool trackOnly: linkChecked && !installable
                 readonly property bool showFocus: ListView.isCurrentItem && list.activeFocus && ui.keyboardMode
                 width: ListView.view.width
                 focusPolicy: Qt.NoFocus
@@ -145,8 +150,9 @@ Item {
                     }
                     FButton {
                         visible: !row.added
+                        enabled: !row.resolving
                         focusPolicy: Qt.NoFocus
-                        text: row.installable ? qsTr("Add") : qsTr("Track")
+                        text: row.resolving ? qsTr("Looking it up") : row.trackOnly ? qsTr("Track") : qsTr("Add")
                         flat: true
                         onClicked: page.addRow(row.index, false)
                     }
@@ -175,7 +181,7 @@ Item {
         width: 300
         MenuItem { visible: !!rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible; text: qsTr("Open"); onTriggered: page.openApp(discover.add(rowMenu.row, false)) }
         MenuItem { visible: !rowMenu.entry.added && !!rowMenu.entry.installable; height: visible ? implicitHeight : 0; enabled: visible; text: qsTr("Add and install"); onTriggered: page.addRow(rowMenu.row, true) }
-        MenuItem { visible: !rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible; text: rowMenu.entry.installable ? qsTr("Add") : qsTr("Track"); onTriggered: page.addRow(rowMenu.row, false) }
+        MenuItem { visible: !rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible && !rowMenu.entry.resolving; text: rowMenu.entry.linkChecked && !rowMenu.entry.installable ? qsTr("Track") : qsTr("Add"); onTriggered: page.addRow(rowMenu.row, false) }
         MenuItem { text: qsTr("QR code"); onTriggered: qrSheet.show(rowMenu.entry.name, rowMenu.entry.url) }
         MenuItem { text: rowMenu.entry.hidden ? qsTr("Unhide") : qsTr("Hide"); onTriggered: discover.setHidden(rowMenu.row, !rowMenu.entry.hidden) }
     }
