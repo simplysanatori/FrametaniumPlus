@@ -75,7 +75,8 @@ bool extract(const QString& archivePath, const QString& destDirIn, QString* erro
         }
         if (rel.startsWith("__MACOSX/") || rel == "__MACOSX") { archive_read_data_skip(a); continue; }
         const mode_t type = archive_entry_filetype(e);
-        if (type != AE_IFREG && type != AE_IFDIR && type != AE_IFLNK) {
+        const bool hard = archive_entry_hardlink(e) != nullptr;
+        if (!hard && type != AE_IFREG && type != AE_IFDIR && type != AE_IFLNK) {
             cleanup();
             return fail("unsupported file type in the download: " + name);
         }
@@ -146,7 +147,10 @@ bool extract(const QString& archivePath, const QString& destDirIn, QString* erro
 
 QString contentRoot(const QString& dir) {
     const QFileInfoList top = QDir(dir).entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
-    if (top.size() == 1 && top.first().isDir() && !top.first().isSymLink()) return top.first().absoluteFilePath();
+    // Not when that folder is a standard one (a release that is just bin/...).
+    static const QStringList plain{"bin", "lib", "lib64", "share", "usr", "libexec", "etc"};
+    if (top.size() == 1 && top.first().isDir() && !top.first().isSymLink() && !plain.contains(top.first().fileName()))
+        return top.first().absoluteFilePath();
     return dir;
 }
 
