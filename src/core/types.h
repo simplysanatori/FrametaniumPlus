@@ -93,7 +93,7 @@ struct Settings {
     bool addToSteamByDefault = true;
     bool fetchArtAutomatically = true;
     bool keepPreviousVersion = true;
-    QString theme = "dark";        // dark | light | system
+    QString theme = "light";       // light (default, like Obtainium) | dark | system
     double textScale = 1.0;
     bool hasGithubToken = false;   // the token itself never goes to the UI
     bool hasSteamGridDbKey = false;

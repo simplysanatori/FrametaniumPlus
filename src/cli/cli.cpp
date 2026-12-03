@@ -25,6 +25,7 @@ const char* const kUsage =
     "       frametanium-plus --update-all --yes\n"
     "       frametanium-plus --add <github link or owner/name>\n"
     "       frametanium-plus --install <github link, owner/name or id>\n"
+    "       frametanium-plus --import <file.json>   (our export, or frame-updates apps.json / installed.json)\n"
     "       frametanium-plus --steam-entries [--dev] | --remove-steam-entries [--dev]\n";
 
 bool interactive() { return ::isatty(0) && ::isatty(2); }
@@ -207,7 +208,7 @@ int steamEntries(bool remove, bool dev) {
 
 bool isCliMode(const QStringList& args) {
     for (const auto& a : args)
-        if (a == "--check" || a == "--add" || a == "--install" || a == "--list" || a == "--yes" || a == "--steam-entries" ||
+        if (a == "--check" || a == "--add" || a == "--install" || a == "--list" || a == "--yes" || a == "--import" || a == "--steam-entries" ||
             a == "--remove-steam-entries")
             return true;
     // --update-all with no display: headless.
@@ -225,6 +226,14 @@ int runCli(ICore& core, const QStringList& args) {
 
     if (args.contains("--steam-entries") || args.contains("--remove-steam-entries"))
         return steamEntries(args.contains("--remove-steam-entries"), args.contains("--dev"));
+    if (args.contains("--import")) {
+        QFile f(value("--import"));
+        if (!f.open(QIODevice::ReadOnly)) { err() << "can't read " << f.fileName() << "\n"; return 1; }
+        const ImportReport r = core.importJson(f.readAll());
+        for (const QString& m : r.messages) err() << "  " << m << "\n";
+        out() << "added " << r.added << ", updated " << r.updated << ", skipped " << r.skipped << "\n" << Qt::flush;
+        return 0;
+    }
     if (args.contains("--list")) {
         printTable(core);
         return 0;
