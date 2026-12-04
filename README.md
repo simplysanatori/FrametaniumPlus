@@ -1,25 +1,25 @@
 # Frametanium Plus
 
-A release manager for the Steam Frame: it installs apps from their release pages and keeps them updated.
+Obtainium for the Steam Frame. Add an app's GitHub, GitLab or Forgejo link (Codeberg, git.eden-emu.dev), and it installs the app and keeps it updated.
 
-Based on [Obtainium](https://github.com/ImranR98/Obtainium), rebuilt for the Frame.
+Built on [Obtainium](https://github.com/ImranR98/Obtainium): same layout and colours, rebuilt for the Frame.
 
 ![Frametanium Plus](docs/screenshot.png)
 
 ## Features
 
-- Add apps from a GitHub, GitLab or Forgejo link, or from **Discover**
-- Installs the Frame download: its installer, an ARM64 AppImage, or an archive
-- Adds each app to Steam, with art from SteamGridDB
-- **Update All** from the app, a launcher shortcut, or the terminal
-- Optional background updates after every reboot and every 6 hours
-- Roll an installed app back, or install another version
+- Looks and works like Obtainium
+- Keeps your apps updated
+- Option to add apps to your Steam library, with SteamGridDB art
+- Find new apps in **Discover**: awesome-steam-frame and a built-in catalog
+- Chips for updates and errors; hover anything for details
+- **Update All** from a launcher shortcut, or in the background
+- Roll installed apps back to a previous version
 
 ## How it works
 
 - It runs on the Frame as a flat window.
-- It reads each app's releases and picks the Frame download.
-- It runs the app's installer, swaps the AppImage, or unpacks the archive.
+- It picks each release's Frame download: the app's own installer, an ARM64 AppImage, or an archive.
 
 ## Requirements
 
