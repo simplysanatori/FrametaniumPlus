@@ -106,10 +106,12 @@ ApplicationWindow {
     }
 
     ConfirmSheets {}
+    ImportOfferSheet { id: importOffer; onClosed: { if (importOffer.imported) jobs.checkAll(); Qt.callLater(home.focusPage) } }
     Snackbar { id: snackbar; bottomOffset: stack.depth === 1 ? 90 : 0 }
 
     Component.onCompleted: {
         if (appSettings.checkOnStart) jobs.checkAll()
         Qt.callLater(home.focusPage)
+        Qt.callLater(importOffer.offer)
     }
 }

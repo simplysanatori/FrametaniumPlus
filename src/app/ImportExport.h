@@ -22,6 +22,9 @@ public:
     Q_INVOKABLE void exportTo(const QString& path);
     Q_INVOKABLE void importFrom(const QString& path);
     Q_INVOKABLE void importFrameUpdates();
+    // Other app managers with apps we don't have: [{key, name, apps, file}].
+    Q_INVOKABLE QVariantList managers() const;
+    Q_INVOKABLE void importManager(const QString& key);
 signals:
     void reportChanged();
 private:

@@ -90,6 +90,14 @@ It writes `out/frametanium-plus-<version>-linux-arm64.tar.gz`.
 
 Test new QML on the Frame, not only on the desktop. The Frame's Qt 6.10 looped forever on a `RowLayout` child whose width read the layout's width; Qt 6.12 didn't. Run it there with a hard timeout and `QT_FORCE_STDERR_LOGGING=1`.
 
+## Importing from other managers
+
+- On first start with an empty list, Plus offers to bring over apps from Frame Updates, Frametanium, and an Obtainium export (`obtainium-export*.json` in `~/Downloads` or `~/Documents`). It asks once; the answer is `import/asked` in `ui.ini`.
+- Frametanium: its built-in catalog (`~/.local/share/frametanium/service/catalog.json`), the user's `~/.config/frametanium/catalog.json` and `installed.json`, merged the way its `catalog()` does. The installed ones (their folder is there) and the ones the user added come over, with the installed tag, so nothing shows as an update.
+- Obtainium: GitHub, GitLab and Codeberg/Forgejo apps; prereleases and "fall back to older releases" carry over. APK filters, track only and its (Android) installed versions don't.
+- Repos the catalog knows come in the catalog's way. Repos already in the list are skipped.
+- FrameDrop keeps no app list Plus can read, so it isn't a source.
+
 ## Text entry
 
 Pad A on a text field runs `xdg-open steam://open/keyboard` when `SteamGameId` or `SteamClientLaunch` is set (started by Steam); otherwise it sends Return. Without Steam running, the URL would start Steam, hence the check. Physical keyboards go through Qt as usual.
@@ -99,6 +107,7 @@ Pad A on a text field runs `xdg-open steam://open/keyboard` when `SteamGameId` o
 - `FTPLUS_SCRIPT="wait:500;pad:down;key:Return;mouse:x,y;grab:/tmp/a.png;quit"` drives the window for screenshots (offscreen with `QT_QPA_PLATFORM=offscreen`). Also `pad:hold-down` / `pad:release-down`, `axis:ry,20000`, `wheel:x,y,-120`, `blur` (the window loses focus) and `prop:<objectName>,<property>`; the full list is in `src/app/main.cpp`.
 - `FTPLUS_INPUT_LOG=1` writes a once-a-second summary of pad axes, keys (ours or from elsewhere), wheel and window focus to `~/.local/share/frametanium-plus/logs/frametanium-plus.log`. The pad's name is logged on connect either way.
 - `FTPLUS_HOME` moves every path (tests use it).
+- `--fake` keeps its UI prefs in `ui-fake.ini`. `FTPLUS_FAKE_EMPTY=1` starts it with an empty list and two managers to import from.
 - `FTPLUS_GITHUB_API`, `FTPLUS_GITHUB_WEB`, `FTPLUS_SGDB_API`, `FTPLUS_AWESOME_URL`, `STEAM_CEF_PORT` point at fakes. `FTPLUS_HOST_BASE` (`host=url,…,*=url`) maps GitLab/Forgejo hosts to fakes.
 - `tools/fake-steam-cef.py` is a dev-only fake of Steam's CEF endpoint.
 

@@ -9,7 +9,8 @@ namespace ftp {
 
 UiState::UiState(bool fake, QObject* parent)
     : QObject(parent), m_fake(fake),
-      m_prefs(QDir::homePath() + "/.config/frametanium-plus/ui.ini", QSettings::IniFormat) {
+      // --fake keeps its own prefs, so test runs don't answer the first-start import for real.
+      m_prefs(QDir::homePath() + "/.config/frametanium-plus/" + (fake ? "ui-fake.ini" : "ui.ini"), QSettings::IniFormat) {
     qApp->installEventFilter(this);
 }
 

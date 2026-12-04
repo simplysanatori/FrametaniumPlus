@@ -10,6 +10,8 @@ ScrollPage {
     function focusDefault() { exportPath.forceActiveFocus() }
 
     ImportExport { id: io }
+    property var others: io.managers()
+    function found(key) { for (const m of others) if (m.key === key) return m; return null }
 
     Label { text: qsTr("Import/Export"); font.pixelSize: Theme.headline; font.bold: true }
 
@@ -34,6 +36,19 @@ ScrollPage {
         tip: qsTr("The Frame Updates app list")
         enabled: io.frameUpdatesFound
         onClicked: io.importFrameUpdates()
+    }
+    FButton {
+        text: qsTr("Import from Frametanium")
+        tip: page.found("frametanium") ? qsTr("New apps: %1").arg(page.found("frametanium").apps) : qsTr("Nothing new in Frametanium")
+        enabled: !!page.found("frametanium")
+        onClicked: { io.importManager("frametanium"); page.others = io.managers() }
+    }
+    FButton {
+        text: qsTr("Import from Obtainium")
+        tip: page.found("obtainium") ? page.found("obtainium").file
+                                     : qsTr("Export from Obtainium to Downloads or Documents, or import the file above")
+        enabled: !!page.found("obtainium")
+        onClicked: { io.importManager("obtainium"); page.others = io.managers() }
     }
 
     Label {
