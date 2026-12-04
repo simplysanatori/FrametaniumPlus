@@ -1,13 +1,19 @@
 {
  "version": 1,
+ "hidden": [
+  {
+   "url": "https://github.com/ajbeavers/moonlight-android-xr-steam-frame",
+   "reason": "superseded Lepton build"
+  }
+ ],
  "apps": [
   {
    "id": "azahar",
-   "name": "Azahar for Frame",
+   "name": "Azahar VR",
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/AzaharVR",
    "section": "Gaming",
-   "description": "",
+   "description": "3DS, DS, GBA and GB/GBC games in VR",
    "options": {
     "installAs": "installer",
     "versionFile": "~/Games/AzaharFrame/app/VERSION",
@@ -27,12 +33,15 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/KartFrame",
    "section": "Gaming",
-   "description": "",
+   "description": "Mario Kart Wii in VR",
    "options": {
     "installAs": "installer",
     "versionFile": "~/Games/KartFrame/app/VERSION",
     "processes": [
      "kartframe"
+    ],
+    "dataPaths": [
+     "~/.local/share/KartFrame"
     ],
     "addToSteam": false
    },
@@ -44,11 +53,14 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/GalaxyFrame",
    "section": "Gaming",
-   "description": "",
+   "description": "Super Mario Galaxy in VR",
    "options": {
     "installAs": "installer",
     "processes": [
      "galaxyframe"
+    ],
+    "dataPaths": [
+     "~/.local/share/GalaxyFrame"
     ],
     "addToSteam": false
    },
@@ -60,13 +72,16 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/PrimedFrame",
    "section": "Gaming",
-   "description": "",
+   "description": "Metroid Prime in VR",
    "options": {
     "installAs": "installer",
     "versionFile": "~/Games/PrimedFrame/app/VERSION",
     "processes": [
      "metroid_prime_port",
      "PrimedGun"
+    ],
+    "dataPaths": [
+     "~/.local/share/PrimedFrame/v2"
     ],
     "addToSteam": false
    },
@@ -78,7 +93,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/OpenFrame",
    "section": "Gaming",
-   "description": "",
+   "description": "Halo: Combat Evolved in VR",
    "options": {
     "installAs": "installer",
     "versionFile": "~/Games/OpenFrame/app/VERSION",
@@ -95,7 +110,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/LegendFrame",
    "section": "Gaming",
-   "description": "",
+   "description": "Tomb Raider: Legend in VR",
    "options": {
     "installAs": "installer",
     "processes": [
@@ -113,7 +128,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/AwakeningFrame",
    "section": "Gaming",
-   "description": "",
+   "description": "Link's Awakening in VR",
    "options": {
     "installAs": "installer",
     "includePrereleases": true,
@@ -131,7 +146,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/moonlight-xr-steam-frame",
    "section": "General",
-   "description": "",
+   "description": "Stream games and your desktop from your PC to a virtual screen",
    "options": {
     "installAs": "installer",
     "versionFile": "~/Games/MoonlightXRNative/app/VERSION",
@@ -144,11 +159,11 @@
   },
   {
    "id": "baiji",
-   "name": "Baiji VR",
+   "name": "Baiji VR Plus",
    "author": "simplysanatori",
-   "url": "https://github.com/simplysanatori/BaijiVR",
+   "url": "https://github.com/simplysanatori/BaijiVRPlus",
    "section": "Gaming",
-   "description": "",
+   "description": "GameCube and Wii games in VR",
    "options": {
     "installAs": "installer",
     "versionFile": "~/baiji/VERSION",
@@ -158,7 +173,10 @@
     ],
     "addToSteam": false
    },
-   "trustedInstaller": true
+   "trustedInstaller": true,
+   "aliases": [
+    "simplysanatori/BaijiVR"
+   ]
   },
   {
    "id": "framepassthrough",
@@ -166,7 +184,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/FramePassthrough",
    "section": "Visual",
-   "description": "",
+   "description": "Passthrough shortcuts for the Arcturus RGB camera",
    "options": {
     "installAs": "installer",
     "versionFile": "~/.local/share/FramePassthrough/app/VERSION",
@@ -198,9 +216,19 @@
    "section": "Gaming",
    "description": "",
    "options": {
-    "installAs": "track",
-    "trackOnly": true,
-    "note": "updates from its own start screen (Update to vX): it rebuilds the game"
+    "installAs": "appimage",
+    "appImagePath": "~/Applications/mkw-recomp/mkw-recomp-aarch64.AppImage"
+   }
+  },
+  {
+   "id": "botw-bettervr",
+   "name": "Breath of the Wild VR (BetterVR)",
+   "author": "Crementif",
+   "url": "https://github.com/Crementif/BotW-BetterVR",
+   "section": "Gaming",
+   "description": "",
+   "options": {
+    "installAs": "appimage"
    }
   },
   {
@@ -261,9 +289,9 @@
    "section": "Video Playing / Streaming / Recording",
    "description": "",
    "options": {
-    "installAs": "track",
-    "trackOnly": true,
-    "note": "updates itself (its framecorder-update timer)"
+    "installAs": "installer",
+    "installerFile": "framecorder-setup",
+    "addToSteam": false
    }
   },
   {
@@ -292,10 +320,8 @@
    "section": "Management",
    "description": "Install Quest games, Android apps, Linux apps and PC VR games on the Steam Frame.",
    "options": {
-    "installAs": "track",
-    "trackOnly": true,
-    "addToSteam": false,
-    "note": "updates itself"
+    "installAs": "library",
+    "program": "FramePort"
    }
   },
   {

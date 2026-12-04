@@ -28,6 +28,8 @@ struct AppOptions {
     QString program;               // Library app: program to run (relative to the install dir)
     QString installerPath;         // Installer override (e.g. FramePlayerX keeps its own installer)
     QStringList installerArgs;     // extra arguments for its installer (e.g. FrameYap needs --yes)
+    QString installerFile;         // its installer inside the download when it isn't install.sh (framecorder-setup)
+    QStringList dataPaths;         // its own data folders under ~, which Uninstall can also delete when asked
     QString appImagePath;          // AppImage: keep an existing path
     QString versionFile;           // adoption: VERSION file or symlink to re-read on every check
     QStringList processes;         // never update while one of these runs
@@ -110,7 +112,25 @@ struct Settings {
     bool hasSteamGridDbKey = false;
 };
 
+// What Uninstall would do, shown before it runs. Nothing outside these paths is touched.
+struct UninstallPlan {
+    QString blocked;               // why it can't be uninstalled here (empty = it can)
+    QString script;                // its own uninstall.sh, run with stdin closed
+    QStringList files;             // its install folder or program file (and the kept .old)
+    QStringList dataPaths;         // its own data folders: deleted only when asked
+    bool steamEntry = false;       // the Steam entry goes too
+    bool possible() const { return blocked.isEmpty(); }
+};
+
 struct ImportReport { int added = 0; int updated = 0; int skipped = 0; QStringList messages; };
+
+// Another app manager found here, with how many of its apps aren't in our list yet.
+struct OtherManager {
+    QString key;    // frame-updates | frametanium | obtainium
+    QString name;   // Frame Updates, Frametanium, Obtainium
+    int apps = 0;
+    QString file;   // Obtainium: the export file
+};
 
 // Result of a read-only query: value or an error message.
 template <typename T> struct Result {

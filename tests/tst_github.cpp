@@ -147,6 +147,55 @@ private slots:
             QVERIFY2(picker::assetScore(bad) < 0, bad);
         for (const char* good : {"x-linux-arm64.tar.gz", "x-aarch64.AppImage", "x-arm64.zip", "tool-linux-aarch64"})
             QVERIFY2(picker::assetScore(good) >= 0, good);
+        // An installer AppImage is not the app.
+        QVERIFY(picker::assetScore("Full_Keyboard_installer-aarch64.AppImage") < 0);
+    }
+
+    void neutralArchives() {
+        auto release = [](const QStringList& names) {
+            Release r;
+            r.tag = "v0.4.1";
+            for (const auto& n : names) r.assets << Asset{n, "u", 1, ""};
+            return QList<Release>{r};
+        };
+        // No arch anywhere: the plain tarball, not the checksums.
+        auto p = picker::pick(release({"frame-mic-tuner-0.4.1.tar.gz", "SHA256SUMS"}), {});
+        QVERIFY2(p.asset(), qPrintable(p.error));
+        QCOMPARE(p.asset()->name, QString("frame-mic-tuner-0.4.1.tar.gz"));
+        // A build of the same file for another OS or arch: the plain one is not for the Frame.
+        QVERIFY(!picker::pick(release({"tool-0.4.1.tar.gz", "tool-0.4.1-x86_64.tar.gz"}), {}).release);
+        QVERIFY(!picker::pick(release({"tool.tar.gz", "tool-windows.zip"}), {}).release);
+        QVERIFY(!picker::pick(release({"tool-0.4.1-src.tar.gz"}), {}).release);
+        // An arm64 build wins over a plain one.
+        p = picker::pick(release({"tool-0.4.1.tar.gz", "tool-0.4.1-arm64.tar.gz"}), {});
+        QCOMPARE(p.asset()->name, QString("tool-0.4.1-arm64.tar.gz"));
+        // x86-only stays out.
+        QVERIFY(!picker::pick(release({"tool-x86_64.AppImage"}), {}).release);
+        // The keyboard: the tarball, not its installer AppImage.
+        p = picker::pick(release({"framekeyboard-0.20.0-aarch64.tar.gz", "Full_Keyboard_installer-aarch64.AppImage", "SHA256SUMS"}), {});
+        QCOMPARE(p.asset()->name, QString("framekeyboard-0.20.0-aarch64.tar.gz"));
+    }
+
+    void fitsAndFilters() {
+        QCOMPARE(picker::fit("frame-mic-tuner-0.4.1.tar.gz"), picker::Fit::Frame);
+        QCOMPARE(picker::fit("framecorder-x86_64.AppImage"), picker::Fit::X86);
+        QCOMPARE(picker::fit("FramePort-linux-x64.tar.gz"), picker::Fit::X86);
+        QCOMPARE(picker::fit("FramePort-windows-x64.zip"), picker::Fit::Windows);
+        QCOMPARE(picker::fit("framecorder-setup.exe"), picker::Fit::Windows);
+        for (const char* none : {"SHA256SUMS", "x.tar.gz.sig", "FramePort-macos-arm64.zip", "framemate.apk", "framemate-agent.flatpak",
+                                 "frametop.framedrop.json", "x.msi", "FramePort-tour.mp4", "frameport-1.4.1-py3-none-any.whl"})
+            QVERIFY2(picker::fit(none) == picker::Fit::None, none);
+        const QString f = picker::filterFor("frame-mic-tuner-0.4.1.tar.gz", "v0.4.1");
+        const QRegularExpression re(f, QRegularExpression::CaseInsensitiveOption);
+        QVERIFY(re.match("frame-mic-tuner-0.4.1.tar.gz").hasMatch());
+        QVERIFY(re.match("frame-mic-tuner-0.5.0.tar.gz").hasMatch());
+        QVERIFY(!re.match("SHA256SUMS").hasMatch());
+        QVERIFY(!re.match("frame-mic-tuner-0.5.0.tar.gz.sha256").hasMatch());
+        const QRegularExpression kb(picker::filterFor("framekeyboard-0.20.0-aarch64.tar.gz", "0.20.0"));
+        QVERIFY(kb.match("framekeyboard-0.21.3-aarch64.tar.gz").hasMatch());
+        QVERIFY(!kb.match("framekeyboard-0.21.3-x86_64.tar.gz").hasMatch());
+        // No version in the name: the exact name.
+        QCOMPARE(picker::filterFor("FramePort-linux-arm64.tar.gz", "v1.4.1"), QString("^FramePort\\-linux\\-arm64\\.tar\\.gz$"));
     }
 
     void importedFrameUpdatesMatchTheirGlobs() {
@@ -176,8 +225,22 @@ private slots:
         QCOMPARE(sw.options.excludeTagsRegex, QString("^(?:nightly)$"));
         QVERIFY(!QRegularExpression(sw.options.assetRegex).match("Savage_Wind-0.7.0-nightly.1-aarch64.AppImage").hasMatch());
         QVERIFY(QRegularExpression(sw.options.assetRegex).match("Savage_Wind-0.7.0-beta.1-aarch64.AppImage").hasMatch());
-        QVERIFY(e.store().app("mkw")->options.trackOnly);
-        QCOMPARE(e.store().app("framecorder")->options.note, QString("updates itself (its framecorder-update timer)"));
+        // "Updates itself" apps install here too, the way the catalog says; a custom build stays track only.
+        const AppConfig mkw = *e.store().app("mkw");
+        QVERIFY(!mkw.options.trackOnly);
+        QCOMPARE(mkw.options.kind, InstallKind::AppImage);
+        QVERIFY(mkw.options.note.isEmpty());
+        QCOMPARE(e.store().state("mkw").installPath, h.path() + "/Applications/mkw-recomp/mkw-recomp-aarch64.AppImage");
+        const AppConfig fc = *e.store().app("framecorder");
+        QCOMPARE(fc.options.kind, InstallKind::Installer);
+        QCOMPARE(fc.options.installerFile, QString("framecorder-setup"));
+        QVERIFY(fc.options.note.isEmpty());
+        QVERIFY(!e.store().isTrusted("coah80/framecorder"));
+        const AppConfig botw = *e.store().app("botw-bettervr");
+        QVERIFY(!botw.options.trackOnly);
+        QCOMPARE(botw.options.kind, InstallKind::AppImage);
+        QVERIFY(botw.options.note.isEmpty());
+        QCOMPARE(e.store().app("baiji")->url, QString("https://github.com/simplysanatori/BaijiVRPlus"));
         QCOMPARE(e.store().app("frameplayerx")->options.installerPath, QString("~/.local/share/frameplayerx-art/frametanium-install.sh"));
         QCOMPARE(e.store().app("frameyap")->options.versionFile, QString("~/.local/share/frameyap/current"));
         // Filled in from the built-in catalog where the list has none.
@@ -188,6 +251,95 @@ private slots:
         QCOMPARE(e.store().state("kartframe").installedVersion, QString("1.0.0"));
         QCOMPARE(e.store().state("savagewind").installPath, h.path() + "/Applications/SavageWind/Savage_Wind-aarch64.AppImage");
         QCOMPARE(qint64(e.store().extra("savagewind")["mtime"].toDouble()), qint64(1764500000500));
+    }
+
+    void importsFrametanium() {
+        TempHome h;
+        const QString home = h.path();
+        writeText(home + "/.local/share/frametanium/service/catalog.json", fixture("frametanium/service-catalog.json"));
+        writeText(home + "/.config/frametanium/catalog.json", fixture("frametanium/catalog.json"));
+        writeText(home + "/.config/frametanium/installed.json", fixture("frametanium/installed.json"));
+        // What Frametanium sees as installed: the folders are there (framecorder's isn't).
+        for (const QString& d : {"/.local/share/frametanium/apps/kartframe", "/.local/share/frametanium/apps/toolx",
+                                 "/devkit-game/Ocarina_of_Time_SoH", "/devkit-game/FF7"})
+            QVERIFY(QDir().mkpath(home + d));
+        Engine e(Paths::fromEnvironment());
+        AppConfig baiji; baiji.id = "baiji"; baiji.name = "Baiji"; baiji.url = "https://github.com/simplysanatori/BaijiVR";
+        e.store().putApp(baiji);   // tracked under its old name already
+
+        QList<OtherManager> others = e.otherManagers();
+        QCOMPARE(others.size(), 1);
+        QCOMPARE(others[0].key, QString("frametanium"));
+        QCOMPARE(others[0].apps, 7);
+
+        const ImportReport r = e.importFromManager("frametanium");
+        QCOMPARE(r.added, 7);
+        QCOMPARE(r.skipped, 1);
+        // Not: its hidden one, a built-in the user re-added under another id, an uninstalled built-in, Frametanium.
+        for (const char* id : {"ff7", "xash", "rtcw", "frametanium"}) QVERIFY2(!e.store().app(id), id);
+        // Catalog apps come in the catalog's way, with the version Frametanium installed.
+        const AppConfig kf = *e.store().app("kartframe");
+        QCOMPARE(kf.options.kind, InstallKind::Installer);
+        QCOMPARE(kf.options.versionFile, QString("~/Games/KartFrame/app/VERSION"));
+        QCOMPARE(e.store().state("kartframe").installedVersion, QString("1.0.1"));
+        QCOMPARE(e.store().extra("kartframe")["installedTag"].toString(), QString("v1.0.1"));
+        QVERIFY(e.store().app("moonlight"));
+        QVERIFY(e.store().app("framecorder"));
+        QVERIFY(e.store().state("framecorder").installedVersion.isEmpty());   // its folder is gone
+        // A game: its zip, prereleases as Frametanium had them.
+        const AppConfig soh = *e.store().app("soh");
+        QCOMPARE(soh.url, QString("https://github.com/Cogential/Shipwright-frame"));
+        QVERIFY(soh.options.includePrereleases);
+        QVERIFY(!soh.options.trackOnly);
+        const QRegularExpression sohRe(soh.options.assetRegex);
+        QVERIFY(sohRe.match("soh-steam-frame-arm64.zip").hasMatch());
+        QVERIFY(!sohRe.match("soh-steam-frame-3d-arm64.zip").hasMatch());
+        QCOMPARE(e.store().state("soh").installedVersion, QString("9.1.2"));
+        // Installers it ran are trusted; an AppImage it never installed is just added.
+        QCOMPARE(e.store().app("toolx")->options.kind, InstallKind::Installer);
+        QVERIFY(e.store().isTrusted("someone/toolx"));
+        QCOMPARE(e.store().state("toolx").installedVersion, QString("0.3.0"));
+        QCOMPARE(e.store().app("frame-thing")->options.kind, InstallKind::AppImage);
+        QVERIFY(e.store().state("frame-thing").installedVersion.isEmpty());
+        QCOMPARE(e.store().app("my-xash")->url, QString("https://github.com/Cogential/xash3d-frame"));
+        QCOMPARE(e.store().apps().size(), 8);
+        // Asked again: nothing new.
+        QVERIFY(e.otherManagers().isEmpty());
+        QCOMPARE(e.importFromManager("frametanium").added, 0);
+    }
+
+    void importsObtainium() {
+        TempHome h;
+        const QString file = h.path() + "/Downloads/obtainium-export-2026-12-01.json";
+        writeText(file, fixture("obtainium/obtainium-export-2026-12-01.json"));
+        Engine e(Paths::fromEnvironment());
+        const QList<OtherManager> others = e.otherManagers();
+        QCOMPARE(others.size(), 1);
+        QCOMPARE(others[0].key, QString("obtainium"));
+        QCOMPARE(others[0].apps, 5);
+        QCOMPARE(others[0].file, file);
+
+        // The Import field reads it too.
+        const ImportReport r = e.importJson(fixture("obtainium/obtainium-export-2026-12-01.json"));
+        QCOMPARE(r.added, 5);
+        QCOMPARE(r.skipped, 2);
+        QCOMPARE(r.messages, QStringList{"2 not on GitHub, GitLab or Codeberg"});
+        const AppConfig fa = *e.store().app("frame-app");
+        QCOMPARE(fa.url, QString("https://github.com/someone/frame-app"));
+        QCOMPARE(fa.name, QString("Frame App"));
+        QVERIFY(fa.options.includePrereleases);
+        QVERIFY(!fa.options.fallbackToOlderReleases);
+        // Its APK filter, track only and Android version stay behind.
+        QVERIFY(fa.options.assetRegex.isEmpty());
+        QVERIFY(!fa.options.trackOnly);
+        QVERIFY(e.store().state("frame-app").installedVersion.isEmpty());
+        QCOMPARE(e.store().app("tool")->url, QString("https://gitlab.com/group/sub/tool"));
+        QCOMPARE(e.store().app("tool")->source, QString("gitlab"));
+        QCOMPARE(e.store().app("thing")->url, QString("https://codeberg.org/owner/thing"));
+        QCOMPARE(e.store().app("proj")->url, QString("https://git.example.org/owner/proj"));
+        QCOMPARE(e.store().app("proj")->source, QString("forgejo"));
+        QCOMPARE(e.store().app("azahar")->name, QString("Azahar VR"));
+        QVERIFY(e.otherManagers().isEmpty());
     }
 
     void parsesRecordedFeed() {

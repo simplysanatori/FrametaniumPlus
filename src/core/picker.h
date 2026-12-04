@@ -20,6 +20,13 @@ struct Pick {
 Pick pick(const QList<Release>& releases, const AppOptions& o, const QString& wantTag = {}, bool needAsset = true);
 QList<Asset> candidates(const QList<Asset>& assets, const QString& assetRegex);
 
+// What a file is for, in the pick sheet: the Frame (arm64 or no arch), x86-64 Linux (FEX), Windows (Proton), or
+// nothing Plus can install (checksums, other OSes, Flatpaks).
+enum class Fit { None, Frame, X86, Windows };
+Fit fit(const QString& name);
+// The download filter that keeps picking this file: the exact name, with the release's version generalised.
+QString filterFor(const QString& name, const QString& tag);
+
 // What to do with a download when the app says Auto: AppImage for .AppImage / bare files, else unpack.
 bool isArchive(const QString& name);
 bool isAppImage(const QString& name);

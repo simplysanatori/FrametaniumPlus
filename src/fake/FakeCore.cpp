@@ -110,6 +110,26 @@ FakeCore::FakeCore(QObject* parent) : ICore(parent) {
     cfg("frameplayerx").options.trackOnly = true;
     cfg("frameplayerx").options.note = "Updates itself";
     cfg("frameplayerx").categories = {"Media"};
+
+    // FTPLUS_FAKE_EMPTY: a first start, with Frametanium and an Obtainium export to bring over.
+    if (qEnvironmentVariableIsSet("FTPLUS_FAKE_EMPTY")) {
+        m_parked = m_apps;
+        m_apps.clear();
+        m_others = {{"frametanium", "Frametanium", 7, {}}, {"obtainium", "Obtainium", 3, "/home/you/Downloads/obtainium-export-2026-12-01.json"}};
+        const QString only = qEnvironmentVariable("FTPLUS_FAKE_EMPTY");   // or just one: FTPLUS_FAKE_EMPTY=obtainium
+        if (only != "1") m_others.removeIf([&](const OtherManager& m) { return m.key != only; });
+    }
+}
+
+QList<OtherManager> FakeCore::otherManagers() const { return m_others; }
+
+ImportReport FakeCore::importFromManager(const QString& key) {
+    ImportReport r;
+    m_others.removeIf([&](const OtherManager& m) { return m.key == key; });
+    for (const auto& c : std::as_const(m_parked)) { m_apps << c; r.added++; }
+    m_parked.clear();
+    emit appsChanged();
+    return r;
 }
 
 QString FakeCore::nameOf(const QString& id) const {
@@ -151,7 +171,9 @@ QFuture<Result<QList<Release>>> FakeCore::releases(const QString& id) {
     return later<QList<Release>>(this, 400, [id, latest]() -> Result<QList<Release>> {
         if (id == "frameyap") {
             Release r; r.tag = "v0.3.0"; r.title = "0.3.0"; r.date = QDateTime::currentDateTime().addDays(-3);
-            r.notes = "Windows and Android builds only for now."; r.assets << Asset{"frame-yap-0.3.0.apk", {}, 4200000, {}};
+            r.notes = "No arm64 build this time."; r.assets << Asset{"frame-yap-0.3.0.apk", {}, 4200000, {}}
+                << Asset{"frame-yap-0.3.0-x86_64.AppImage", {}, 61000000, {}} << Asset{"frame-yap-0.3.0-windows.zip", {}, 52000000, {}}
+                << Asset{"SHA256SUMS", {}, 200, {}};
             return ok(QList<Release>{r});
         }
         QList<Release> rs;
@@ -456,7 +478,18 @@ JobId FakeCore::rollback(const QString& id) {
     return startJob({s, d});
 }
 
-JobId FakeCore::removeApp(const QString& id, bool) {
+UninstallPlan FakeCore::uninstallPlan(const QString& id) const {
+    UninstallPlan p;
+    const AppState st = m_state.value(id);
+    if (st.installedVersion.isEmpty()) { p.blocked = "it isn't installed"; return p; }
+    if (st.kind == InstallKind::Installer) p.script = "/home/you/Games/" + id + "/app/uninstall.sh";
+    else p.files << "/home/you/Applications/" + id;
+    p.dataPaths << "/home/you/.local/share/" + id;
+    p.steamEntry = st.steamAppId.has_value();
+    return p;
+}
+
+JobId FakeCore::removeApp(const QString& id, bool, bool) {
     Stage s; s.appId = id; s.step = "Removing"; s.ticks = 5;
     Stage d; d.appId = id;
     d.action = [this, id](QString&) {

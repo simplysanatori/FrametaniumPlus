@@ -3,6 +3,7 @@
 #include "core/install/extract.h"
 #include "core/install/kinds.h"
 #include "core/install/procs.h"
+#include "core/picker.h"
 #include "fakehttp.h"
 #include "testutil.h"
 #include <QtTest>
@@ -190,6 +191,57 @@ private slots:
         QVERIFY2(o.ok, qPrintable(o.message));
         QCOMPARE(asks.kinds, QList<ConfirmKind>{ConfirmKind::PickProgram});
         QCOMPARE(eng->store().app("two")->options.program, QString("bin/b"));
+    }
+
+    // Picked by hand from the download sheet: an x86-64 tarball (FEX runs it) installs as a library app;
+    // a Windows zip says what's missing.
+    void pickedX86AndWindowsBuilds() {
+        QByteArray x86 = fakeAarch64Elf();
+        x86[18] = char(62);   // EM_X86_64
+        FakeRepo repo(*srv, "o/pc");
+        repo.add("v3.1", {{"pc-3.1-linux-x86_64.tar.gz", tarGz({{"pc/pc", x86, true}, {"pc/lib/libpc.so", x86, true}})},
+                          {"pc-3.1-windows.zip", tarGz({{"pc/pc.exe", "MZ", false}})}});
+        AppConfig c = addApp("pc", "o/pc");
+        c.options.assetRegex = picker::filterFor("pc-3.1-linux-x86_64.tar.gz", "v3.1");
+        eng->store().putApp(c);
+        Asks asks;
+        Outcome o = eng->install("pc", {}, asks.ctx());
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QCOMPARE(eng->store().app("pc")->options.program, QString("pc"));
+        QCOMPARE(eng->store().state("pc").kind, InstallKind::LibraryApp);
+
+        c.options.assetRegex = picker::filterFor("pc-3.1-windows.zip", "v3.1");
+        c.options.kind = InstallKind::LibraryApp;
+        c.options.program.clear();
+        eng->store().putApp(c);
+        o = eng->install("pc", "v3.1", asks.ctx());
+        QVERIFY(!o.ok);
+        QVERIFY2(o.message.contains("Windows build"), qPrintable(o.message));
+    }
+
+    // What Frametanium installed stays installed, and up to date, after our first check.
+    void frametaniumVersionsSurviveACheck() {
+        writeText(H(".local/share/frametanium/service/catalog.json"), fixture("frametanium/service-catalog.json"));
+        writeText(H(".config/frametanium/catalog.json"), fixture("frametanium/catalog.json"));
+        writeText(H(".config/frametanium/installed.json"), fixture("frametanium/installed.json"));
+        for (const QString& d : {".local/share/frametanium/apps/kartframe", ".local/share/frametanium/apps/toolx",
+                                 "devkit-game/Ocarina_of_Time_SoH"})
+            QVERIFY(QDir().mkpath(H(d)));
+        QCOMPARE(eng->importFromManager("frametanium").added, 8);
+        FakeRepo soh(*srv, "Cogential/Shipwright-frame");
+        soh.add("v9.1.2", {{"soh-steam-frame-arm64.zip", "zip"}, {"soh-steam-frame-3d-arm64.zip", "zip"}}, true);
+        FakeRepo tool(*srv, "someone/toolx");
+        tool.add("v0.3.0", {{"toolx-0.3.0-aarch64.tar.gz", "tgz"}});
+        FakeRepo kart(*srv, "simplysanatori/KartFrame");
+        kart.add("v1.0.1", {{"kartframe-1.0.1-linux-arm64.tar.gz", "tgz"}});
+        for (const char* id : {"soh", "toolx", "kartframe"}) {
+            QVERIFY2(eng->check(id, {}).ok, id);
+            const AppState st = eng->store().state(id);
+            QVERIFY2(!st.installedVersion.isEmpty(), id);
+            QVERIFY2(!st.updateAvailable, id);
+        }
+        QCOMPARE(eng->store().state("soh").installedVersion, QString("9.1.2"));
+        QCOMPARE(eng->store().state("toolx").installedVersion, QString("0.3.0"));
     }
 
     void runShQuoting() {
@@ -437,13 +489,13 @@ private slots:
         QCOMPARE(r.value->latestVersion, QString("1"));
         QCOMPARE(r.value->assetName, QString("Res-1-aarch64.AppImage"));
         QVERIFY(r.value->installable);
-        // Nothing for the Frame: track only, with the latest version still shown.
+        // Nothing for the Frame: not track only (its page offers the files), the latest version still shown.
         FakeRepo none(*srv, "o/winonly");
         none.add("v2.1", {{"w-windows-x64.zip", "x"}});
         const auto t = eng->resolve("o/winonly", AppOptions{});
         QVERIFY2(t.ok(), qPrintable(t.error));
         QVERIFY(!t.value->installable);
-        QVERIFY(t.value->config.options.trackOnly);
+        QVERIFY(!t.value->config.options.trackOnly);
         QCOMPARE(t.value->latestVersion, QString("2.1"));
         QVERIFY(t.value->assetName.isEmpty());
         QVERIFY(!eng->resolve("not a link", AppOptions{}).ok());

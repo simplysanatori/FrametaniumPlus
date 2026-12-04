@@ -156,6 +156,20 @@ QByteArray Core::exportJson() const {
     return m_engine->exportJson();
 }
 
+QList<OtherManager> Core::otherManagers() const {
+    m_persistPool.waitForDone();
+    return m_engine->otherManagers();
+}
+
+ImportReport Core::importFromManager(const QString& key) {
+    m_persistPool.waitForDone();
+    const ImportReport r = m_engine->importFromManager(key);
+    reload();
+    emit appsChanged();
+    for (auto it = m_states.begin(); it != m_states.end(); ++it) emit stateChanged(it.key());
+    return r;
+}
+
 ImportReport Core::importJson(const QByteArray& data) {
     m_persistPool.waitForDone();
     const ImportReport r = m_engine->importJson(data);
@@ -311,9 +325,11 @@ JobId Core::rollback(const QString& id) {
     return startJob(m_installPool, id, [this, id](const std::shared_ptr<Job>&, const JobContext& ctx) { return m_engine->rollback(id, ctx); });
 }
 
-JobId Core::removeApp(const QString& id, bool runUninstaller) {
-    return startJob(m_installPool, id, [this, id, runUninstaller](const std::shared_ptr<Job>&, const JobContext& ctx) {
-        return m_engine->remove(id, runUninstaller, ctx);
+UninstallPlan Core::uninstallPlan(const QString& id) const { return m_engine->uninstallPlan(id); }
+
+JobId Core::removeApp(const QString& id, bool uninstall, bool deleteData) {
+    return startJob(m_installPool, id, [this, id, uninstall, deleteData](const std::shared_ptr<Job>&, const JobContext& ctx) {
+        return m_engine->remove(id, uninstall, ctx, deleteData);
     });
 }
 

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-01T10:00:00.000",
+  "appVersion": "1.2.3",
+  "apps": [
+    {
+      "id": "dev.someone.frameapp",
+      "url": "https://github.com/someone/frame-app",
+      "author": "someone",
+      "name": "Frame App",
+      "installedVersion": "1.2.3",
+      "latestVersion": "1.2.3",
+      "apkUrls": "[[\"frame-app-arm64.apk\",\"https://github.com/someone/frame-app/releases/download/v1.2.3/frame-app-arm64.apk\"]]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":true,\"fallbackToOlderReleases\":false,\"trackOnly\":true,\"versionDetection\":true,\"apkFilterRegEx\":\"arm64\",\"invertAPKFilter\":false}",
+      "lastUpdateCheck": 1795000000000000,
+      "pinned": false,
+      "categories": [],
+      "overrideSource": null
+    },
+    {
+      "id": "org.example.tool",
+      "url": "https://gitlab.com/group/sub/tool",
+      "author": "group",
+      "name": "Tool",
+      "installedVersion": null,
+      "latestVersion": "2.0",
+      "apkUrls": "[]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":false}",
+      "overrideSource": null
+    },
+    {
+      "id": "org.example.thing",
+      "url": "https://codeberg.org/owner/thing",
+      "author": "owner",
+      "name": "Thing",
+      "installedVersion": "0.4",
+      "latestVersion": "0.4",
+      "apkUrls": "[]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{}",
+      "overrideSource": null
+    },
+    {
+      "id": "org.example.proj",
+      "url": "https://git.example.org/owner/proj",
+      "author": "owner",
+      "name": "Proj",
+      "installedVersion": null,
+      "latestVersion": "1.0",
+      "apkUrls": "[]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{}",
+      "overrideSource": "Codeberg"
+    },
+    {
+      "id": "org.fdroid.app",
+      "url": "https://f-droid.org/packages/org.fdroid.app",
+      "author": "F-Droid",
+      "name": "F-Droid App",
+      "installedVersion": "3.0",
+      "latestVersion": "3.0",
+      "apkUrls": "[]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{}",
+      "overrideSource": null
+    },
+    {
+      "id": "com.example.mirror",
+      "url": "https://www.apkmirror.com/apk/example/mirror/",
+      "author": "Example",
+      "name": "Mirror",
+      "installedVersion": null,
+      "latestVersion": "5",
+      "apkUrls": "[]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{}",
+      "overrideSource": null
+    },
+    {
+      "id": "dev.sanatori.azahar",
+      "url": "https://github.com/simplysanatori/AzaharVR",
+      "author": "simplysanatori",
+      "name": "AzaharVR",
+      "installedVersion": "1.5.2",
+      "latestVersion": "1.5.2",
+      "apkUrls": "[]",
+      "otherAssetUrls": "[]",
+      "preferredApkIndex": 0,
+      "additionalSettings": "{\"includePrereleases\":false}",
+      "overrideSource": null
+    }
+  ],
+  "settings": null
+}

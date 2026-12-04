@@ -39,13 +39,16 @@ public:
     void setSteamGridDbKey(const QString& key) override;
     QByteArray exportJson() const override;
     ImportReport importJson(const QByteArray& data) override;
+    QList<OtherManager> otherManagers() const override;
+    ImportReport importFromManager(const QString& key) override;
 
     JobId checkAll() override;
     JobId check(const QString& id) override;
     JobId install(const QString& id, const QString& tag = {}) override;
     JobId updateAll() override;
     JobId rollback(const QString& id) override;
-    JobId removeApp(const QString& id, bool runUninstaller) override;
+    JobId removeApp(const QString& id, bool uninstall, bool deleteData = false) override;
+    UninstallPlan uninstallPlan(const QString& id) const override;
     JobId addToSteam(const QString& id) override;
     JobId removeFromSteam(const QString& id) override;
     JobId applyArt(const QString& id, const ArtCandidate& art) override;

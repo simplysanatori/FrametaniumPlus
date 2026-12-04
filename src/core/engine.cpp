@@ -179,9 +179,7 @@ Result<ResolvedApp> Engine::resolve(const QString& url, const AppOptions& option
             return {std::nullopt, QStringLiteral("%1 is already in the list").arg(a.name)};
     r.installable = p.release.has_value();
     if (!p.release) {
-        // Nothing for the Frame: it can still be tracked.
-        c.options.trackOnly = true;
-        c.options.kind = InstallKind::TrackOnly;
+        // Nothing for the Frame by the default pick: its page lets the user pick a file.
         const picker::Pick any = picker::pick(rels, options, {}, false);
         if (any.release) r.latestVersion = version::normalize(any.release->tag);
     } else {
@@ -292,6 +290,8 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
     const picker::Pick p = picker::pick(rels, app->options, {}, !track);
     // Discover's Installable / Link only follows the latest check too (a track-only app can gain a Frame download).
     rememberInstallable(repo.key(), track ? picker::pick(rels, app->options).release.has_value() : p.release.has_value());
+    // No Frame download: the latest release is still shown (Install offers its files).
+    const picker::Pick any = p.release ? p : picker::pick(rels, app->options, {}, false);
     const AppState before = m_store.state(id);
     const Installed have = detectInstalled(*app, before, rels);
     QString msg;
@@ -305,8 +305,9 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
             s.lastError.clear();
         } else {
             s.lastError = p.error;
+            if (any.release) { s.latestVersion = version::normalize(any.release->tag); s.latestDate = any.release->date; }
         }
-        s.updateAvailable = !s.installedVersion.isEmpty() && !s.latestVersion.isEmpty() &&
+        s.updateAvailable = p.release && !s.installedVersion.isEmpty() && !s.latestVersion.isEmpty() &&
                             version::newer(s.latestVersion, s.installedVersion);
         if (!have.version.isEmpty() && s.kind == InstallKind::Auto && !track) {
             if (app->options.kind != InstallKind::Auto) s.kind = app->options.kind;
@@ -436,6 +437,11 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         if (!archive::extract(file, work.path() + "/unpacked", &e, ctx.cancelled)) return ctx.stop() ? cancelled() : Outcome::bad(e);
         root = archive::contentRoot(work.path() + "/unpacked");
         script = install::findInstallScript(root);
+        if (const QString f = app.options.installerFile; !f.isEmpty()) {
+            if (!install::validProgram(f) || !QFileInfo(root + "/" + f).isFile() || QFileInfo(root + "/" + f).isSymLink())
+                return Outcome::bad(QStringLiteral("%1 is not in this release").arg(f));
+            script = QFileInfo(root + "/" + f).absoluteFilePath();
+        }
         if (kind == InstallKind::Auto) kind = script.isEmpty() ? InstallKind::LibraryApp : InstallKind::Installer;
     }
     if (ctx.stop()) return cancelled();
@@ -449,7 +455,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         QString runScript = script;
         const bool override = !app.options.installerPath.isEmpty();
         if (override) runScript = paths().expand(app.options.installerPath);
-        if (runScript.isEmpty() || !QFileInfo(runScript).isFile()) return Outcome::bad(QStringLiteral("the release has no install.sh"));
+        if (runScript.isEmpty() || !QFileInfo(runScript).isFile()) return Outcome::bad(QStringLiteral("the release has no installer"));
         // Trust is per repo: the plain slug on GitHub, host/path elsewhere. The catalog is GitHub only.
         const RepoRef ref = sources::repoOf(app);
         const QString repo = ref.key();
@@ -483,7 +489,12 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
             if (!QFileInfo(root + "/" + program).isFile()) return Outcome::bad(QStringLiteral("%1 is not in this release").arg(program));
         } else if (!QFileInfo(root + "/run.sh").isFile()) {
             const QStringList found = install::findPrograms(root);
-            if (found.isEmpty()) return Outcome::bad(QStringLiteral("no program for the Frame found in the download"));
+            if (found.isEmpty()) {
+                // A Windows build would need Proton set on its Steam entry: not done here yet.
+                QDirIterator exe(root, {"*.exe", "*.EXE"}, QDir::Files, QDirIterator::Subdirectories);
+                if (exe.hasNext()) return Outcome::bad(QStringLiteral("this is a Windows build; Frametanium Plus can't set it up with Proton yet"));
+                return Outcome::bad(QStringLiteral("no program for the Frame found in the download"));
+            }
             if (found.size() == 1) program = found.first();
             else {
                 const QString a = ctx.ask(id, ConfirmKind::PickProgram, {{"choices", found}});
@@ -606,35 +617,118 @@ Outcome Engine::rollback(const QString& id, const JobContext& ctx) {
     return Outcome::good(QStringLiteral("back on %1").arg(st.previousVersion));
 }
 
-Outcome Engine::remove(const QString& id, bool runUninstaller, const JobContext& ctx) {
+namespace {
+// Folders apps share: never deleted, whatever an app says.
+const QStringList kShared{".config", ".local", ".local/share", ".local/bin", ".local/lib", ".local/state", ".cache", ".var",
+                          ".var/app", ".steam", ".local/share/Steam", ".local/share/Steam/steamapps",
+                          ".local/share/Steam/steamapps/common", ".local/share/applications", ".local/share/icons",
+                          ".config/systemd", ".config/systemd/user", "Applications", "Games", "Documents", "Downloads",
+                          "Desktop", "Music", "Pictures", "Videos", "bin", "src", "snap"};
+}
+
+// A path Uninstall may delete: inside ~ (not ~ or a shared folder), no link on the way, not Plus's own files.
+bool Engine::ownedPath(const QString& path) const {
+    const QString home = QFileInfo(paths().home).canonicalFilePath();
+    const QFileInfo fi(path);
+    if (home.isEmpty() || !fi.isAbsolute() || !fi.exists() || fi.isSymLink()) return false;
+    const QString clean = QDir::cleanPath(fi.absoluteFilePath());
+    if (fi.canonicalFilePath() != clean) return false;   // a link somewhere on the way
+    const QString rel = QDir(home).relativeFilePath(clean);
+    if (rel.isEmpty() || rel == "." || rel.startsWith("..") || kShared.contains(rel)) return false;
+    if (rel.count('/') == 0 && rel.startsWith('.')) return false;   // ~/.something is never one app's
+    for (const QString& own : {paths().dataDir, paths().configDir, paths().cacheDir}) {
+        const QString o = QDir::cleanPath(own);
+        if (clean == o || clean.startsWith(o + "/") || o.startsWith(clean + "/")) return false;
+    }
+    return !rel.contains("frametanium-plus");   // the app itself and its Dev copy
+}
+
+UninstallPlan Engine::uninstallPlan(const QString& id) const {
+    UninstallPlan plan;
+    const auto app = m_store.app(id);
+    if (!app) { plan.blocked = QStringLiteral("unknown app"); return plan; }
+    if (sources::repoOf(*app).key().compare("simplysanatori/FrametaniumPlus", Qt::CaseInsensitive) == 0) {
+        plan.blocked = QStringLiteral("this is Frametanium Plus itself");
+        return plan;
+    }
+    const AppState st = m_store.state(id);
+    const InstallKind kind = app->options.trackOnly ? InstallKind::TrackOnly : st.kind;
+    bool unsafe = false;
+    auto take = [&](QStringList& to, const QString& p) {
+        if (!QFileInfo::exists(p)) return;
+        if (ownedPath(p)) to << QDir::cleanPath(p); else unsafe = true;
+    };
+    if (kind == InstallKind::LibraryApp) {
+        take(plan.files, appDir(id));
+    } else if (kind == InstallKind::AppImage) {
+        const QString f = st.installPath.isEmpty() ? programPath(*app, st) : st.installPath;
+        if (QFileInfo(f).isFile()) { take(plan.files, f); take(plan.files, f + ".old"); }
+    } else {
+        // Its own installer put it there: its own uninstall.sh, next to what it installed.
+        QStringList dirs;
+        if (!st.installPath.isEmpty()) dirs << st.installPath;
+        if (!app->options.versionFile.isEmpty()) dirs << versionFileDir(paths().expand(app->options.versionFile));
+        for (const QString& d : dirs) {
+            for (const char* n : {"uninstall.sh", "tools/uninstall.sh", "bin/uninstall.sh"}) {
+                const QString f = d + "/" + n;
+                if (QFileInfo(f).isFile() && ownedPath(f)) { plan.script = QDir::cleanPath(f); break; }
+            }
+            if (!plan.script.isEmpty()) break;
+        }
+    }
+    for (const QString& d : app->options.dataPaths) take(plan.dataPaths, paths().expand(d));
+    plan.steamEntry = st.steamAppId.has_value();
+    if (plan.files.isEmpty() && plan.script.isEmpty()) {
+        plan.blocked = unsafe ? QStringLiteral("its files are outside what Frametanium Plus may delete")
+                       : kind == InstallKind::LibraryApp || kind == InstallKind::AppImage || st.installedVersion.isEmpty()
+                           ? QStringLiteral("it isn't installed")
+                           : QStringLiteral("no uninstaller is known for it");
+        plan.dataPaths.clear();
+    }
+    return plan;
+}
+
+Outcome Engine::remove(const QString& id, bool uninstall, const JobContext& ctx, bool deleteData) {
     const auto app = m_store.app(id);
     if (!app) return Outcome::bad(QStringLiteral("unknown app"));
     const AppState st = m_store.state(id);
     QString note;
-    if (runUninstaller && (st.kind == InstallKind::LibraryApp || st.kind == InstallKind::AppImage)) {
+    if (uninstall) {
+        const UninstallPlan plan = uninstallPlan(id);
+        if (!plan.possible()) return Outcome::bad(plan.blocked);
         StoreLock::Hold hold(paths().lockFile(), [&] { return !ctx.stop(); });
         if (!hold.ok()) return Outcome::bad(QStringLiteral("cancelled"));
         if (const auto r = procs::find(watchPaths(*app, st), app->options.processes))
             return Outcome::bad(QStringLiteral("%1 is running (%2): close it first").arg(app->name, r->name));
-        ctx.step(id, QStringLiteral("Removing"), 30);
-        if (st.steamAppId && m_steam) {
+        if (!plan.script.isEmpty()) {
+            ctx.step(id, QStringLiteral("Running its uninstaller"), 20);
+            log(id, "running " + plan.script);
+            const auto r = install::runInstaller(plan.script, QFileInfo(plan.script).absolutePath(), logFile(id), installerTimeoutMs,
+                                                 ctx.cancelled, qEnvironmentVariable("FTPLUS_HOME"));
+            if (r.cancelled) { Outcome o = Outcome::bad(QStringLiteral("cancelled")); o.cancelled = true; return o; }
+            if (!r.ok) return fail(id, QStringLiteral("its uninstaller stopped (exit %1), so it is still installed; see %2")
+                                           .arg(r.exitCode).arg(paths().contract(logFile(id))));
+        }
+        ctx.step(id, QStringLiteral("Removing"), 60);
+        auto del = [&](const QString& p) {
+            const QFileInfo fi(p);
+            if (fi.isDir() && !fi.isSymLink()) QDir(p).removeRecursively(); else QFile::remove(p);
+            log(id, "deleted " + p);
+        };
+        for (const QString& f : plan.files) del(f);
+        if (!plan.files.isEmpty() && QFileInfo(plan.files.first()).absolutePath() == appDir(id)) QDir().rmdir(appDir(id));
+        if (deleteData) for (const QString& d : plan.dataPaths) del(d);
+        if (st.steamAppId) {
             QString e;
-            if (!m_steam->removeShortcut(*st.steamAppId, &e)) note = "; the Steam entry stays: " + e;
+            if (!m_steam) note = QStringLiteral("; Steam is not reachable, so its entry stays");
+            else if (!m_steam->removeShortcut(*st.steamAppId, &e)) note = "; the Steam entry stays: " + e;
         }
-        if (st.kind == InstallKind::LibraryApp) QDir(appDir(id)).removeRecursively();
-        else if (!st.installPath.isEmpty() && app->options.appImagePath.isEmpty()) {
-            QFile::remove(st.installPath);
-            QFile::remove(st.installPath + ".old");
-            QDir().rmdir(QFileInfo(st.installPath).absolutePath());
-        }
-    } else if (runUninstaller && st.kind == InstallKind::Installer) {
-        note = "; its files are left in place (no uninstaller is known)";
     }
     m_store.removeApp(id);
     m_store.removeState(id);
-    log(id, "removed" + note);
+    log(id, (uninstall ? "uninstalled" : "no longer tracked") + note);
     ctx.step(id, QStringLiteral("Done"), 100);
-    return Outcome::good(QStringLiteral("removed%1").arg(note));
+    return Outcome::good((uninstall ? QStringLiteral("uninstalled") : QStringLiteral("removed")) + note);
 }
 
 // ---- Steam ----
@@ -801,13 +895,18 @@ Result<QList<CatalogEntry>> Engine::catalog(bool refresh) {
         const QString slug = GitHub::parseRepo(c.config.url).slug().toLower();
         c.added = added.contains(slug);
         bySlug.insert(slug, out.size());
-        for (const auto& al : e.aliases) bySlug.insert(al.toLower(), out.size());
+        for (const auto& al : e.aliases) {
+            bySlug.insert(al.toLower(), out.size());
+            if (added.contains(al.toLower())) c.added = true;   // added before the repo was renamed
+        }
         out << c;
     }
     QSet<QString> ids;
     for (const auto& c : out) ids.insert(c.config.id);
+    const auto hidden = catalog::hiddenByCatalog();
     for (CatalogEntry c : catalog::parseAwesome(md)) {
         const QString slug = GitHub::parseRepo(c.config.url).slug().toLower();
+        if (hidden.contains(slug)) continue;
         if (bySlug.contains(slug)) {
             CatalogEntry& mine = out[bySlug.value(slug)];
             if (mine.description.isEmpty()) mine.description = c.description;
@@ -840,6 +939,9 @@ ImportReport Engine::importJson(const QByteArray& data) {
     QJsonParseError pe;
     const QJsonDocument doc = QJsonDocument::fromJson(data, &pe);
     if (doc.isNull()) { rep.messages << "not JSON: " + pe.errorString(); return rep; }
+    // Obtainium's export: its apps carry additionalSettings (a bare list in old versions).
+    const QJsonArray list = doc.isArray() ? doc.array() : doc.object()["apps"].toArray();
+    if (!list.isEmpty() && list.first().toObject().contains("additionalSettings")) return importObtainium(data);
     if (doc.isArray()) return importFrameUpdates(data);   // frame-updates apps.json
     const QJsonObject root = doc.object();
     if (root.contains("apps") && root["apps"].isArray()) {
@@ -894,11 +996,13 @@ ImportReport Engine::importFrameUpdates(const QByteArray& appsJson, const QByteA
         for (const auto& t : o["skip_tags"].toArray()) skip << QRegularExpression::escape(t.toString());
         if (!skip.isEmpty()) op.excludeTagsRegex = "^(?:" + skip.join('|') + ")$";
         const QString kind = o["kind"].toString();
+        // "self" (it updates itself) is installable here too: its download decides the kind.
         if (kind == "installer") op.kind = InstallKind::Installer;
-        else if (kind == "appimage") op.kind = InstallKind::AppImage;
+        else if (kind == "appimage" || (kind == "self" && picker::isAppImage(o["asset"].toString()))) op.kind = InstallKind::AppImage;
+        else if (kind == "self") op.kind = InstallKind::Auto;
         else { op.kind = InstallKind::TrackOnly; op.trackOnly = true; }
-        op.note = o["note"].toString();
-        if (op.trackOnly && op.note.isEmpty()) op.note = kind == "self" ? "updates itself" : "not updated here";
+        op.note = kind == "self" ? QString() : o["note"].toString();
+        if (op.trackOnly && op.note.isEmpty()) op.note = "not updated here";
         op.installerPath = o["installer"].toString();
         for (const auto& v : o["args"].toArray()) op.installerArgs << v.toString();
         if (kind == "appimage" || kind == "self") op.appImagePath = o["path"].toString();
@@ -909,19 +1013,29 @@ ImportReport Engine::importFrameUpdates(const QByteArray& appsJson, const QByteA
         op.addToSteam = false;
         if (!o["env"].toObject().isEmpty()) rep.messages << c.name + ": installer environment settings were dropped";
         // What the built-in catalog knows (FrameYap's --yes, LegendFrame's version marker) fills in what the list lacks.
-        const QString slug = GitHub::parseRepo(c.url).slug().toLower();
-        for (const auto& own : catalog::builtIn())
-            if (GitHub::parseRepo(own.entry.config.url).slug().toLower() == slug) {
-                const AppOptions& known = own.entry.config.options;
-                if (op.installerArgs.isEmpty()) op.installerArgs = known.installerArgs;
-                if (op.versionFile.isEmpty()) op.versionFile = known.versionFile;
-                break;
+        if (const auto own = catalog::builtInFor(repo)) {
+            const AppOptions& known = own->entry.config.options;
+            if (op.installerArgs.isEmpty()) op.installerArgs = known.installerArgs;
+            if (op.versionFile.isEmpty()) op.versionFile = known.versionFile;
+            if (op.installerFile.isEmpty()) op.installerFile = known.installerFile;
+            if (op.program.isEmpty()) op.program = known.program;
+            if (op.dataPaths.isEmpty()) op.dataPaths = known.dataPaths;
+            // How the catalog installs it wins over "it updates itself" / "not updated here".
+            if (op.trackOnly && !known.trackOnly) {
+                op.trackOnly = false;
+                op.kind = known.kind;
+                op.note.clear();
+                if (op.appImagePath.isEmpty()) op.appImagePath = known.appImagePath;
             }
+            if (kind == "self") { op.kind = known.kind; op.trackOnly = known.trackOnly; op.note = known.note; }
+            // An old repo name (BaijiVR) moves to the new one.
+            c.url = own->entry.config.url;
+        }
         const bool exists = m_store.app(c.id).has_value();
         m_store.putApp(c);
         exists ? rep.updated++ : rep.added++;
         // frame-updates already ran these installers without asking.
-        if (op.kind == InstallKind::Installer) m_store.setTrusted(repo, true);
+        if (kind == "installer") m_store.setTrusted(repo, true);
         m_store.updateState(c.id, [&](AppState& s) {
             if (op.trackOnly) s.kind = InstallKind::TrackOnly;
             else if (s.kind == InstallKind::Auto) s.kind = op.kind;
@@ -960,6 +1074,238 @@ ImportReport Engine::importFrameUpdatesFromDisk() {
     }
     readFile(h + "/.local/share/frame-updates/installed.json", installed);
     return importFrameUpdates(apps, installed);
+}
+
+namespace {
+// One app another manager brings in, with the version it installed (none when it isn't installed).
+struct Incoming { AppConfig config; QString tag; qint64 time = 0; bool trust = false; };
+
+// The repos we track, also under the catalog's current name (BaijiVR is BaijiVRPlus now).
+QSet<QString> trackedKeys(const QList<AppConfig>& apps) {
+    QSet<QString> keys;
+    for (const auto& a : apps) {
+        const RepoRef r = sources::repoOf(a);
+        keys << r.key().toLower();
+        if (r.kind == SourceKind::GitHub)
+            if (const auto own = catalog::builtInFor(r.slug())) keys << sources::parse(own->entry.config.url).key().toLower();
+    }
+    return keys;
+}
+
+// A GitHub repo the catalog knows comes in the catalog's way; anything else as the other manager had it.
+AppConfig configFor(const RepoRef& ref, const QString& id, const QString& name) {
+    if (ref.kind == SourceKind::GitHub)
+        if (const auto own = catalog::builtInFor(ref.slug())) return own->entry.config;
+    AppConfig c;
+    c.id = id.toLower();
+    c.name = name.isEmpty() ? ref.name : name;
+    c.author = ref.owner.section('/', 0, 0);
+    c.url = ref.url();
+    if (ref.kind != SourceKind::GitHub) c.source = sources::kindName(ref.kind);
+    c.options.fallbackToOlderReleases = true;
+    return c;
+}
+
+// Frametanium's list as its catalog() builds it: built-ins by id, the user's entries change or add, a repo the
+// user added replaces the built-in one, hidden ones go. Brings the installed ones and the ones the user added.
+QList<Incoming> fromFrametanium(const QByteArray& builtinJson, const QByteArray& userJson, const QByteArray& installedJson,
+                                const QString& home) {
+    QMap<QString, QJsonObject> apps;
+    for (const auto& v : QJsonDocument::fromJson(builtinJson).array())
+        if (const QJsonObject o = v.toObject(); !o["id"].toString().isEmpty()) apps[o["id"].toString()] = o;
+    const QJsonArray users = QJsonDocument::fromJson(userJson).array();
+    QHash<QString, QString> addedRepo;   // lowercase repo -> the user's id
+    for (const auto& v : users)
+        if (const QJsonObject o = v.toObject(); !o["id"].toString().isEmpty() && !o["repo"].toString().isEmpty())
+            addedRepo[o["repo"].toString().toLower()] = o["id"].toString();
+    for (auto it = apps.begin(); it != apps.end();)
+        it = addedRepo.value(it->value("repo").toString().toLower(), it.key()) != it.key() ? apps.erase(it) : std::next(it);
+    QSet<QString> mine;
+    for (const auto& v : users) {
+        const QJsonObject o = v.toObject();
+        const QString id = o["id"].toString();
+        if (id.isEmpty()) continue;
+        QJsonObject merged = apps.value(id);
+        for (auto k = o.begin(); k != o.end(); ++k) merged[k.key()] = k.value();
+        apps[id] = merged;
+        if (!o["hidden"].toBool() && !o["repo"].toString().isEmpty()) mine << id;   // added, not a built-in's settings
+    }
+    const QJsonObject installed = QJsonDocument::fromJson(installedJson).object();
+    QList<Incoming> out;
+    for (auto it = apps.cbegin(); it != apps.cend(); ++it) {
+        const QJsonObject& p = it.value();
+        const QString id = it.key();
+        if (p["hidden"].toBool() || id == "frametanium") continue;   // not Frametanium itself
+        const RepoRef ref = GitHub::parseRepo(p["repo"].toString());
+        if (!ref.valid() || ref.slug().compare("simplysanatori/FrametaniumPlus", Qt::CaseInsensitive) == 0) continue;
+        const QJsonObject inst = installed[id].toObject();
+        const QString mode = inst["mode"].toString(p["mode"].toString("game"));
+        // Installed the way Frametanium tells: its folder is there (games: ~/devkit-game/<gameid>).
+        const QString gameid = p["gameid"].toString();
+        const QString folder = mode == "game" ? (gameid.isEmpty() ? QString() : home + "/devkit-game/" + gameid)
+                             : mode == "auto" ? QString() : home + "/.local/share/frametanium/apps/" + id;
+        const bool present = !folder.isEmpty() && QFileInfo(folder).isDir();
+        if (!present && !mine.contains(id)) continue;   // only its catalog, not one of the user's apps
+        Incoming in;
+        in.config = configFor(ref, id, p["name"].toString());
+        AppOptions& op = in.config.options;
+        if (!catalog::builtInFor(ref.slug())) {
+            const QString asset = p["asset"].toString();
+            if (!asset.isEmpty()) op.assetRegex = globToRegex(asset);
+            if (mode == "installer") { op.kind = InstallKind::Installer; op.addToSteam = false; }
+            else if (p["type"].toString() == "appimage" || picker::isAppImage(asset)) op.kind = InstallKind::AppImage;
+        }
+        op.includePrereleases = op.includePrereleases || p["prereleases"].toBool();
+        in.trust = mode == "installer" && present;   // Frametanium already ran its installer
+        const QString tag = inst["tag"].toString();
+        if (present && !tag.isEmpty() && tag != "unknown") {
+            in.tag = tag;
+            in.time = qint64(inst["time"].toDouble());
+        }
+        out << in;
+    }
+    return out;
+}
+
+// Obtainium's export: {"apps": [...]} (or a bare list in old versions). Its installed versions are Android ones.
+QList<Incoming> fromObtainium(const QByteArray& data, ImportReport& rep) {
+    const QJsonDocument doc = QJsonDocument::fromJson(data);
+    const QJsonArray list = doc.isArray() ? doc.array() : doc.object()["apps"].toArray();
+    QList<Incoming> out;
+    int other = 0;
+    for (const auto& v : list) {
+        const QJsonObject o = v.toObject();
+        RepoRef ref = sources::parse(o["url"].toString());
+        const QString via = o["overrideSource"].toString();   // its source class when the host isn't the usual one
+        if (ref.kind == SourceKind::Unknown && via == "GitLab") ref = sources::withKind(ref, SourceKind::GitLab);
+        else if (ref.kind == SourceKind::Unknown && via == "Codeberg") ref = sources::withKind(ref, SourceKind::Forgejo);
+        else if (ref.kind == SourceKind::GitHub && !via.isEmpty() && via != "GitHub") ref = {};
+        if (!ref.valid() || ref.kind == SourceKind::Unknown) { other++; continue; }
+        const QJsonObject extra = QJsonDocument::fromJson(o["additionalSettings"].toString().toUtf8()).object();
+        Incoming in;
+        in.config = configFor(ref, ref.name, o["name"].toString());
+        AppOptions& op = in.config.options;
+        op.includePrereleases = op.includePrereleases || extra["includePrereleases"].toBool();
+        if (extra.contains("fallbackToOlderReleases")) op.fallbackToOlderReleases = extra["fallbackToOlderReleases"].toBool();
+        out << in;
+    }
+    rep.skipped += other;
+    if (other) rep.messages << QStringLiteral("%1 not on GitHub, GitLab or Codeberg").arg(other);
+    return out;
+}
+
+void addIncoming(Store& store, const QList<Incoming>& list, ImportReport& rep) {
+    QSet<QString> have = trackedKeys(store.apps());
+    for (Incoming in : list) {
+        AppConfig& c = in.config;
+        const RepoRef ref = sources::repoOf(c);
+        if (have.contains(ref.key().toLower())) { rep.skipped++; continue; }
+        have << ref.key().toLower();
+        c.id = store.uniqueId(c.id.isEmpty() ? ref.name.toLower() : c.id);
+        store.putApp(c);
+        rep.added++;
+        if (in.trust) store.setTrusted(ref.key(), true);
+        if (in.tag.isEmpty()) continue;
+        // What it installed, so it doesn't show as an update.
+        store.updateState(c.id, [&](AppState& s) {
+            s.installedVersion = version::normalize(in.tag);
+            if (in.time > 0) s.installedAt = QDateTime::fromSecsSinceEpoch(in.time);
+            if (s.kind == InstallKind::Auto) s.kind = c.options.kind;
+            if (c.options.kind == InstallKind::AppImage && s.installPath.isEmpty() && !c.options.appImagePath.isEmpty())
+                s.installPath = store.paths().expand(c.options.appImagePath);
+        });
+        store.updateExtra(c.id, [&](QJsonObject& e) { e["installedTag"] = in.tag; });
+    }
+}
+
+int newApps(const QList<Incoming>& list, const QSet<QString>& have) {
+    QSet<QString> seen;
+    for (const auto& in : list) {
+        const QString k = sources::repoOf(in.config).key().toLower();
+        if (!have.contains(k)) seen << k;
+    }
+    return int(seen.size());
+}
+
+// The newest obtainium-export*.json in ~/Downloads or ~/Documents.
+QString obtainiumExport(const QString& home) {
+    QFileInfo best;
+    for (const QString& d : {home + "/Downloads", home + "/Documents"})
+        for (const QFileInfo& f : QDir(d).entryInfoList({"obtainium-export*.json"}, QDir::Files))
+            if (!f.isSymLink() && (!best.exists() || f.lastModified() > best.lastModified())) best = f;
+    return best.exists() ? best.absoluteFilePath() : QString();
+}
+
+struct FrametaniumFiles { QByteArray builtin, user, installed; bool found = false; };
+FrametaniumFiles frametaniumFiles(const QString& home) {
+    FrametaniumFiles f;
+    const bool a = readFile(home + "/.local/share/frametanium/service/catalog.json", f.builtin);
+    const bool b = readFile(home + "/.config/frametanium/catalog.json", f.user);
+    const bool c = readFile(home + "/.config/frametanium/installed.json", f.installed);
+    f.found = a || b || c;
+    return f;
+}
+} // namespace
+
+ImportReport Engine::importFrametanium(const QByteArray& builtinJson, const QByteArray& userJson, const QByteArray& installedJson) {
+    ImportReport rep;
+    addIncoming(m_store, fromFrametanium(builtinJson, userJson, installedJson, paths().home), rep);
+    return rep;
+}
+
+ImportReport Engine::importObtainium(const QByteArray& exportJson) {
+    ImportReport rep;
+    const QList<Incoming> list = fromObtainium(exportJson, rep);
+    addIncoming(m_store, list, rep);
+    return rep;
+}
+
+QList<OtherManager> Engine::otherManagers() const {
+    QList<OtherManager> out;
+    const QString h = paths().home;
+    const QSet<QString> have = trackedKeys(m_store.apps());
+    QByteArray fu;
+    if (readFile(h + "/.config/frame-updates/apps.json", fu)) {
+        QSet<QString> fresh;
+        for (const auto& v : QJsonDocument::fromJson(fu).array()) {
+            const RepoRef r = GitHub::parseRepo(v.toObject()["repo"].toString());
+            if (!r.valid()) continue;
+            const auto own = catalog::builtInFor(r.slug());
+            const QString k = (own ? sources::parse(own->entry.config.url) : r).key().toLower();
+            if (!have.contains(k)) fresh << k;
+        }
+        if (!fresh.isEmpty()) out << OtherManager{"frame-updates", "Frame Updates", int(fresh.size()), {}};
+    }
+    if (const FrametaniumFiles f = frametaniumFiles(h); f.found)
+        if (const int n = newApps(fromFrametanium(f.builtin, f.user, f.installed, h), have))
+            out << OtherManager{"frametanium", "Frametanium", n, {}};
+    if (const QString file = obtainiumExport(h); !file.isEmpty()) {
+        QByteArray data;
+        ImportReport ignored;
+        if (readFile(file, data))
+            if (const int n = newApps(fromObtainium(data, ignored), have))
+                out << OtherManager{"obtainium", "Obtainium", n, file};
+    }
+    return out;
+}
+
+ImportReport Engine::importFromManager(const QString& key) {
+    const QString h = paths().home;
+    if (key == "frame-updates") return importFrameUpdatesFromDisk();
+    if (key == "frametanium") {
+        const FrametaniumFiles f = frametaniumFiles(h);
+        if (!f.found) { ImportReport r; r.messages << "no Frametanium lists found"; return r; }
+        return importFrametanium(f.builtin, f.user, f.installed);
+    }
+    if (key == "obtainium") {
+        QByteArray data;
+        const QString file = obtainiumExport(h);
+        if (file.isEmpty() || !readFile(file, data)) { ImportReport r; r.messages << "no obtainium-export file in Downloads or Documents"; return r; }
+        return importObtainium(data);
+    }
+    ImportReport r;
+    r.messages << "unknown app manager " + key;
+    return r;
 }
 
 } // namespace ftp

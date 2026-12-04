@@ -1,0 +1,48 @@
+[
+  {
+    "id": "soh",
+    "name": "Ocarina of Time (Ship of Harkinian)",
+    "repo": "Cogential/Shipwright-frame",
+    "asset": "soh-steam-frame-arm64.zip",
+    "type": "zip",
+    "gameid": "Ocarina_of_Time_SoH",
+    "launch": "run.sh",
+    "data": "~/.local/share/soh",
+    "prereleases": true,
+    "mode": "game"
+  },
+  {
+    "id": "ff7",
+    "name": "Final Fantasy VII",
+    "repo": "Cogential/ff7-frame",
+    "asset": "ff7-frame-arm64.zip",
+    "type": "zip",
+    "gameid": "FF7",
+    "mode": "game"
+  },
+  {
+    "id": "xash",
+    "name": "Half-Life (Xash3D)",
+    "repo": "Cogential/xash3d-frame",
+    "asset": "xash-frame-arm64.zip",
+    "type": "zip",
+    "gameid": "Xash3D",
+    "mode": "game"
+  },
+  {
+    "id": "rtcw",
+    "name": "Return to Castle Wolfenstein",
+    "repo": "Cogential/rtcw-frame",
+    "asset": "rtcw-frame-arm64.zip",
+    "type": "zip",
+    "gameid": "RTCW",
+    "mode": "game"
+  },
+  {
+    "id": "frametanium",
+    "name": "Frametanium",
+    "repo": "Cogential/frametanium",
+    "asset": "frametanium-*.tar.gz",
+    "mode": "installer"
+  }
+]

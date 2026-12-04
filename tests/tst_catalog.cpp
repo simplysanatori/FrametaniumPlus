@@ -15,8 +15,16 @@ class TestCatalog : public QObject { Q_OBJECT
 private slots:
     void builtInCatalog() {
         const auto own = catalog::builtIn();
-        QCOMPARE(own.size(), 19);
+        QCOMPARE(own.size(), 20);
         QVERIFY(catalog::trustedByCatalog("simplysanatori/AzaharVR"));
+        QVERIFY(catalog::trustedByCatalog("simplysanatori/BaijiVRPlus"));
+        QVERIFY(catalog::trustedByCatalog("simplysanatori/BaijiVR"));   // its old name
+        // Every one of ours has a line for Discover; nothing is track only for "updates itself".
+        for (const auto& e : own) {
+            if (e.entry.config.author == "simplysanatori") QVERIFY2(!e.entry.description.isEmpty(), qPrintable(e.entry.config.id));
+            QVERIFY2(!e.entry.config.options.note.contains("itself"), qPrintable(e.entry.config.id));
+        }
+        QVERIFY(catalog::hiddenByCatalog().contains("ajbeavers/moonlight-android-xr-steam-frame"));
         QVERIFY(catalog::trustedByCatalog("SimplySanatori/kartframe"));
         QVERIFY(!catalog::trustedByCatalog("DaVarga/bs-manager"));
         for (const auto& e : own) {
@@ -63,6 +71,9 @@ private slots:
         QVERIFY(by["frameyap"].description.contains("voice"));
         QCOMPARE(by["frameyap"].origin, QString("catalog"));
         QVERIFY(by["fex"].origin == "awesome-steam-frame" && !by["fex"].checked);
+        // A superseded build never shows.
+        for (const auto& e : *r.value) QVERIFY(!e.config.url.contains("moonlight-android-xr-steam-frame"));
+        QCOMPARE(by["moonlight"].description, QString("Stream games and your desktop from your PC to a virtual screen"));
         // Ids stay unique (two FrameTop forks).
         QSet<QString> ids;
         for (const auto& e : *r.value) { QVERIFY2(!ids.contains(e.config.id), qPrintable(e.config.id)); ids.insert(e.config.id); }

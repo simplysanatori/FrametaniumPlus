@@ -34,7 +34,9 @@ public:
     Q_INVOKABLE QString check(const QString& id);
     Q_INVOKABLE QString install(const QString& id, const QString& tag = {});
     Q_INVOKABLE QString rollback(const QString& id);
-    Q_INVOKABLE QString remove(const QString& id, bool runUninstaller);
+    Q_INVOKABLE QString remove(const QString& id, bool uninstall, bool deleteData = false);
+    // What Uninstall would do: blocked (why not), script, files, dataPaths, steamEntry.
+    Q_INVOKABLE QVariantMap uninstallPlan(const QString& id) const;
     Q_INVOKABLE QString addToSteam(const QString& id);
     Q_INVOKABLE QString removeFromSteam(const QString& id);
     QString applyArt(const QString& id, const ArtCandidate& art);

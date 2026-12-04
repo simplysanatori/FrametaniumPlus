@@ -156,6 +156,100 @@ private slots:
         QVERIFY(fake.shortcuts.isEmpty());
     }
 
+    void uninstallRemovesFilesSteamAndAskedData() {
+        TempHome home;
+        FakeHttp srv;
+        qputenv("FTPLUS_GITHUB_API", srv.base().toUtf8());
+        FakeCef fake;
+        CefSteam steam(fake.port, 0);
+        Engine eng(Paths::fromEnvironment());
+        eng.setSteam(&steam);
+        srv.route("/repos/o/ai/releases?per_page=20", QJsonDocument(QJsonArray{releaseJson(srv.base(), "v1", {{"ai-aarch64.AppImage", "img"}})}).toJson());
+        srv.route("/dl/v1/ai-aarch64.AppImage", "img");
+        AppConfig c;
+        c.id = "ai";
+        c.name = "AI";
+        c.url = "https://github.com/o/ai";
+        // Its own data, two shared folders and a link out of ~: only the first may go.
+        QDir().mkpath(home.path() + "/.local/share/AI/saves");
+        QDir().mkpath(home.path() + "/Games");
+        QTemporaryDir outside;
+        QFile::link(outside.path(), home.path() + "/.local/share/ai-link");
+        c.options.dataPaths = {"~/.local/share/AI", "~/.local/share", "~/Games", "~/.local/share/ai-link", "/etc"};
+        eng.store().putApp(c);
+        QVERIFY(eng.install("ai", {}, JobContext{}).ok);
+        const AppState st = eng.store().state("ai");
+        QVERIFY(st.steamAppId);
+        const UninstallPlan plan = eng.uninstallPlan("ai");
+        QVERIFY2(plan.possible(), qPrintable(plan.blocked));
+        QCOMPARE(plan.files, QStringList{home.path() + "/Applications/ai/ai.AppImage"});
+        QCOMPARE(plan.dataPaths, QStringList{home.path() + "/.local/share/AI"});
+        QVERIFY(plan.steamEntry);
+        // Uninstall with the data.
+        const Outcome o = eng.remove("ai", true, JobContext{}, true);
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QVERIFY(!QFileInfo::exists(home.path() + "/Applications/ai"));
+        QVERIFY(!QFileInfo::exists(home.path() + "/.local/share/AI"));
+        QVERIFY(QFileInfo::exists(home.path() + "/Games"));
+        QVERIFY(QFileInfo::exists(outside.path()));
+        QVERIFY(!eng.store().app("ai"));
+        QMutexLocker l(&fake.m);
+        QVERIFY(fake.shortcuts.isEmpty());
+    }
+
+    void uninstallRunsItsUninstaller() {
+        TempHome home;
+        Engine eng(Paths::fromEnvironment());
+        const QString app = home.path() + "/Games/Tool/app";
+        QDir().mkpath(app + "/tools");
+        writeText(app + "/VERSION", "1.0.0\n");
+        // It must not be able to read anything: stdin is closed.
+        writeText(app + "/tools/uninstall.sh", "read -r x || true\nrm -rf \"$HOME/Games/Tool/app\"\n");
+        AppConfig c;
+        c.id = "tool";
+        c.name = "Tool";
+        c.url = "https://github.com/o/tool";
+        c.options.kind = InstallKind::Installer;
+        c.options.versionFile = "~/Games/Tool/app/VERSION";
+        eng.store().putApp(c);
+        eng.store().updateState("tool", [](AppState& s) { s.installedVersion = "1.0.0"; s.kind = InstallKind::Installer; });
+        const UninstallPlan plan = eng.uninstallPlan("tool");
+        QCOMPARE(plan.script, app + "/tools/uninstall.sh");
+        QVERIFY(plan.files.isEmpty());
+        QVERIFY(eng.remove("tool", true, JobContext{}).ok);
+        QVERIFY(!QFileInfo::exists(app));
+        QVERIFY(!eng.store().app("tool"));
+
+        // A failing uninstaller keeps it tracked.
+        QDir().mkpath(app + "/tools");
+        writeText(app + "/VERSION", "1.0.0\n");
+        writeText(app + "/uninstall.sh", "exit 3\n");
+        eng.store().putApp(c);
+        eng.store().updateState("tool", [](AppState& s) { s.installedVersion = "1.0.0"; s.kind = InstallKind::Installer; });
+        const Outcome bad = eng.remove("tool", true, JobContext{});
+        QVERIFY(!bad.ok);
+        QVERIFY2(bad.message.contains("exit 3"), qPrintable(bad.message));
+        QVERIFY(eng.store().app("tool"));
+
+        // None known: say so, nothing happens; Stop tracking still works.
+        QFile::remove(app + "/uninstall.sh");
+        QFile::remove(app + "/tools/uninstall.sh");
+        QCOMPARE(eng.uninstallPlan("tool").blocked, QString("no uninstaller is known for it"));
+        QVERIFY(!eng.remove("tool", true, JobContext{}).ok);
+        QVERIFY(eng.remove("tool", false, JobContext{}).ok);
+        QVERIFY(QFileInfo::exists(app + "/VERSION"));
+
+        // Never Frametanium Plus itself.
+        AppConfig self;
+        self.id = "plus";
+        self.name = "Frametanium Plus";
+        self.url = "https://github.com/simplysanatori/FrametaniumPlus";
+        eng.store().putApp(self);
+        QCOMPARE(eng.uninstallPlan("plus").blocked, QString("this is Frametanium Plus itself"));
+        QVERIFY(!eng.ownedPath(eng.paths().dataDir));
+        QVERIFY(!eng.ownedPath(home.path()));
+    }
+
     void steamFailureDoesNotBreakInstall() {
         TempHome home;
         FakeHttp srv;

@@ -61,6 +61,8 @@ QJsonObject toJson(const AppOptions& o) {
     putIf(j, "program", o.program);
     putIf(j, "installerPath", o.installerPath);
     if (!o.installerArgs.isEmpty()) j["installerArgs"] = QJsonArray::fromStringList(o.installerArgs);
+    putIf(j, "installerFile", o.installerFile);
+    if (!o.dataPaths.isEmpty()) j["dataPaths"] = arr(o.dataPaths);
     putIf(j, "appImagePath", o.appImagePath);
     putIf(j, "versionFile", o.versionFile);
     if (!o.processes.isEmpty()) j["processes"] = arr(o.processes);
@@ -80,6 +82,8 @@ AppOptions optionsFrom(const QJsonObject& j) {
     o.program = j["program"].toString();
     o.installerPath = j["installerPath"].toString();
     for (const auto& v : j["installerArgs"].toArray()) o.installerArgs << v.toString();
+    o.installerFile = j["installerFile"].toString();
+    o.dataPaths = strs(j["dataPaths"]);
     o.appImagePath = j["appImagePath"].toString();
     o.versionFile = j["versionFile"].toString();
     o.processes = strs(j["processes"]);

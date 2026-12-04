@@ -39,6 +39,7 @@ QString findInstallScript(const QString& root) {
 QString firstLines(const QString& path, int n) {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return {};
+    if (f.peek(4) == "\x7f" "ELF") return QStringLiteral("(a compiled program, not a script)");
     QStringList out;
     while (out.size() < n && !f.atEnd()) out << QString::fromUtf8(f.readLine(4096)).trimmed();
     return out.join('\n');
@@ -49,8 +50,18 @@ RunResult runInstaller(const QString& script, const QString& srcRoot, const QStr
     RunResult res;
     QDir().mkpath(QFileInfo(logFile).absolutePath());
     QProcess p;
-    p.setProgram("/bin/bash");
-    p.setArguments(QStringList{script} + args);
+    // A script goes through bash; a compiled installer (framecorder-setup) runs itself.
+    QFile sf(script);
+    const bool program = sf.open(QIODevice::ReadOnly) && sf.peek(4) == "\x7f" "ELF";
+    sf.close();
+    if (program) {
+        QFile::setPermissions(script, QFile::permissions(script) | QFileDevice::ExeOwner);
+        p.setProgram(script);
+        p.setArguments(args);
+    } else {
+        p.setProgram("/bin/bash");
+        p.setArguments(QStringList{script} + args);
+    }
     p.setWorkingDirectory(srcRoot);
     p.setProcessEnvironment(cleanEnv(srcRoot, homeOverride));
     p.setStandardInputFile(QProcess::nullDevice());
@@ -125,19 +136,22 @@ QString safeVersionDir(const QString& version) {
     return v;
 }
 
-bool isElfAarch64(const QString& path) {
+// The ELF machine of a program (EXEC or DYN), 0 when it isn't one.
+static int elfMachine(const QString& path) {
     QFile f(path);
-    if (!f.open(QIODevice::ReadOnly)) return false;
+    if (!f.open(QIODevice::ReadOnly)) return 0;
     const QByteArray h = f.read(20);
-    if (h.size() < 20 || !h.startsWith("\x7f" "ELF")) return false;
+    if (h.size() < 20 || !h.startsWith("\x7f" "ELF")) return 0;
     const bool le = h[5] == 1;
     const int machine = le ? (uchar(h[18]) | uchar(h[19]) << 8) : (uchar(h[19]) | uchar(h[18]) << 8);
     const int type = le ? (uchar(h[16]) | uchar(h[17]) << 8) : (uchar(h[17]) | uchar(h[16]) << 8);
-    return machine == 183 && (type == 2 || type == 3);   // EM_AARCH64; EXEC or DYN
+    return type == 2 || type == 3 ? machine : 0;
 }
 
+bool isElfAarch64(const QString& path) { return elfMachine(path) == 183; }   // EM_AARCH64
+
 QStringList findPrograms(const QString& root) {
-    QStringList out;
+    QStringList out, x86;   // x86-64 ones (they run through FEX) only when nothing native is there
     QDirIterator it(root, QDir::Files | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
     while (it.hasNext()) {
         const QFileInfo fi(it.next());
@@ -145,9 +159,12 @@ QStringList findPrograms(const QString& root) {
         const QString rel = QDir(root).relativeFilePath(fi.absoluteFilePath());
         const QString n = fi.fileName().toLower();
         if (n.endsWith(".so") || n.contains(".so.")) continue;
-        if (isElfAarch64(fi.absoluteFilePath())) out << rel;
+        const int machine = elfMachine(fi.absoluteFilePath());
+        if (machine == 183) out << rel;
+        else if (machine == 62) x86 << rel;   // EM_X86_64
         else if (!rel.contains('/') && n.endsWith(".sh") && n != "install.sh" && n != "uninstall.sh") out << rel;
     }
+    if (out.isEmpty()) out = x86;
     out.sort();
     return out;
 }

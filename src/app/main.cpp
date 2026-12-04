@@ -19,6 +19,7 @@
 #include <QQuickItem>
 #include <QQuickStyle>
 #include <QQuickWindow>
+#include <QStyleHints>
 #include <QTimer>
 
 namespace {
@@ -29,7 +30,8 @@ bool hasDisplay() {
 }
 
 // Dev only: FTPLUS_SCRIPT="wait:500;pad:down;key:Return;focus;grab:/tmp/a.png;quit" drives the window through the
-// same path the gamepad uses (pad:<a|b|x|y|lb|rb|start|select|up|down|left|right>, key:<Qt key name>,
+// same path the gamepad uses (pad:<a|b|x|...|right> or pad:hold-<b> / pad:release-<b>, axis:<lx|ly|rx|ry>,<v>,
+// wheel:<x,y,angle>, blur (focus out), prop:<objectName>,<property>, key:<Qt key name>,
 // type:<text>, mouse:<x,y>, focus = print the focused item, grab:<png path>, quit).
 void runScript(QQmlApplicationEngine& engine, ftp::Gamepad& pad, const QString& script) {
     pad.setIgnoreFocus(true);
@@ -52,6 +54,24 @@ void runScript(QQmlApplicationEngine& engine, ftp::Gamepad& pad, const QString& 
                 {"select", ftp::Gamepad::Select}, {"up", ftp::Gamepad::Up}, {"down", ftp::Gamepad::Down},
                 {"left", ftp::Gamepad::Left}, {"right", ftp::Gamepad::Right}};
             if (map.contains(arg)) { pad.button(map[arg], true); pad.button(map[arg], false); }
+            else if (arg.startsWith("hold-") && map.contains(arg.mid(5))) pad.button(map[arg.mid(5)], true);
+            else if (arg.startsWith("release-") && map.contains(arg.mid(8))) pad.button(map[arg.mid(8)], false);
+        } else if (cmd == "axis") {   // axis:<lx|ly|rx|ry>,<value>
+            static const QHash<QString, ftp::Gamepad::Axis> axes{{"lx", ftp::Gamepad::LeftX}, {"ly", ftp::Gamepad::LeftY},
+                                                                  {"rx", ftp::Gamepad::RightX}, {"ry", ftp::Gamepad::RightY}};
+            if (axes.contains(arg.section(',', 0, 0))) pad.axis(axes[arg.section(',', 0, 0)], arg.section(',', 1, 1).toInt());
+        } else if (cmd == "wheel" && w) {   // wheel:x,y,angle (120 = one notch down when negative)
+            const QPointF at(arg.section(',', 0, 0).toDouble(), arg.section(',', 1, 1).toDouble());
+            QWheelEvent ev(at, w->mapToGlobal(at), QPoint(), QPoint(0, arg.section(',', 2, 2).toInt()), Qt::NoButton, Qt::NoModifier,
+                           Qt::NoScrollPhase, false);
+            QCoreApplication::sendEvent(w, &ev);
+        } else if (cmd == "blur" && w) {   // what a flicker to inactive does to the window's focus
+            QFocusEvent out(QEvent::FocusOut, Qt::ActiveWindowFocusReason);
+            QCoreApplication::sendEvent(w, &out);
+        } else if (cmd == "prop" && w) {   // prop:<objectName>,<property> prints it
+            if (QObject* o = w->findChild<QObject*>(arg.section(',', 0, 0)))
+                qInfo("%s.%s = %s", qPrintable(arg.section(',', 0, 0)), qPrintable(arg.section(',', 1, 1)),
+                      qPrintable(o->property(qPrintable(arg.section(',', 1, 1))).toString()));
         } else if (cmd == "key" && w) {
             static const QHash<QString, int> keys{{"Up", Qt::Key_Up}, {"Down", Qt::Key_Down}, {"Left", Qt::Key_Left},
                 {"Right", Qt::Key_Right}, {"Return", Qt::Key_Return}, {"Escape", Qt::Key_Escape}, {"Space", Qt::Key_Space},
@@ -115,6 +135,8 @@ int main(int argc, char** argv) {
 
     QQuickStyle::setStyle("Material");
     QGuiApplication app(argc, argv);
+    // A wheel notch moves 5 lines (120 px) in our lists and pages, not 3: Steam Input can map a stick to the wheel.
+    app.styleHints()->setWheelScrollLines(5);
     ftp::ICore* core = makeCore(&app);
     // Closing never waits on the network: requests in flight stop and the workers end, while Qt is still whole.
     QObject::connect(&app, &QCoreApplication::aboutToQuit, core, [core] { ftp::http::abortAll(); core->shutdown(); });

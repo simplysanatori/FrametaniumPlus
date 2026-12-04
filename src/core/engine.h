@@ -63,7 +63,10 @@ public:
     Outcome check(const QString& id, const JobContext& ctx);
     Outcome install(const QString& id, const QString& tag, const JobContext& ctx);
     Outcome rollback(const QString& id, const JobContext& ctx);
-    Outcome remove(const QString& id, bool runUninstaller, const JobContext& ctx);
+    // uninstall = false: only stops tracking it. deleteData also deletes the plan's data folders.
+    Outcome remove(const QString& id, bool uninstall, const JobContext& ctx, bool deleteData = false);
+    UninstallPlan uninstallPlan(const QString& id) const;
+    bool ownedPath(const QString& path) const;   // one Uninstall may delete
     Outcome addToSteam(const QString& id, const JobContext& ctx);
     Outcome removeFromSteam(const QString& id, const JobContext& ctx);
     // Downloads the art (png/jpeg only) and puts it on the app's Steam entry; icons go to icons/<id>.<ext>.
@@ -79,6 +82,12 @@ public:
     ImportReport importFrameUpdates(const QByteArray& appsJson, const QByteArray& installedJson = {});
     // The frame-updates files in their usual places (~/.config/frame-updates/apps.json, ~/.local/share/...).
     ImportReport importFrameUpdatesFromDisk();
+    // Cogential's Frametanium: its built-in catalog, the user's catalog.json and installed.json.
+    ImportReport importFrametanium(const QByteArray& builtinJson, const QByteArray& userJson, const QByteArray& installedJson);
+    // Obtainium's Settings → Export file: GitHub, GitLab and Codeberg apps only.
+    ImportReport importObtainium(const QByteArray& exportJson);
+    QList<OtherManager> otherManagers() const;
+    ImportReport importFromManager(const QString& key);
 
     // ---- helpers ----
     QString appDir(const QString& id) const { return paths().applications + "/" + id; }

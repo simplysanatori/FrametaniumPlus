@@ -31,7 +31,8 @@ const char* const kUsage =
     "       frametanium-plus --update-all --yes\n"
     "       frametanium-plus --add <link or owner/name>   (GitHub, GitLab or Forgejo)\n"
     "       frametanium-plus --install <link, owner/name or id>\n"
-    "       frametanium-plus --import <file.json>   (our export, or frame-updates apps.json / installed.json)\n"
+    "       frametanium-plus --import <file.json>   (our export, frame-updates apps.json / installed.json, an Obtainium export)\n"
+    "       frametanium-plus --import frame-updates|frametanium|obtainium   (from where that manager keeps its list)\n"
     "       frametanium-plus --background   (what Settings, In the background says: off, check, or check and install)\n"
     "       frametanium-plus --apply-background | --remove-background\n"
     "       frametanium-plus --steam-entries [--dev] | --remove-steam-entries [--dev]\n";
@@ -281,9 +282,14 @@ int runCli(ICore& core, const QStringList& args) {
     if (args.contains("--steam-entries") || args.contains("--remove-steam-entries"))
         return steamEntries(args.contains("--remove-steam-entries"), args.contains("--dev"));
     if (args.contains("--import")) {
-        QFile f(value("--import"));
-        if (!f.open(QIODevice::ReadOnly)) { err() << "can't read " << f.fileName() << "\n"; return 1; }
-        const ImportReport r = core.importJson(f.readAll());
+        const QString what = value("--import");
+        ImportReport r;
+        if (QStringList{"frame-updates", "frametanium", "obtainium"}.contains(what)) r = core.importFromManager(what);
+        else {
+            QFile f(what);
+            if (!f.open(QIODevice::ReadOnly)) { err() << "can't read " << f.fileName() << "\n"; return 1; }
+            r = core.importJson(f.readAll());
+        }
         for (const QString& m : r.messages) err() << "  " << m << "\n";
         out() << "added " << r.added << ", updated " << r.updated << ", skipped " << r.skipped << "\n" << Qt::flush;
         return 0;

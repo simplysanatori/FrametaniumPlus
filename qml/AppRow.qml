@@ -144,7 +144,7 @@ ItemDelegate {
                     spacing: 6
                     Chip { visible: row.error !== ""; text: qsTr("Error"); tip: row.error; tint: Material.color(Material.Red, Material.Shade300) }
                     Chip { visible: row.devBuild; text: qsTr("Dev build"); tip: qsTr("A development build. Update All skips it."); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
-                    Chip { visible: row.trackOnly; text: qsTr("Track only"); tip: row.note !== "" ? row.sentence(row.note) : qsTr("Shows new releases. Frametanium Plus doesn't install it."); tint: Material.hintTextColor }
+                    Chip { visible: row.trackOnly; text: qsTr("Track only"); tip: row.note !== "" ? row.sentence(row.note) : qsTr("Shows new releases. Pick a download to install it here."); tint: Material.hintTextColor }
                     Chip { visible: row.hasUpdate && !row.busy; text: qsTr("Update"); tip: qsTr("Update to %1").arg(row.latestVersion); filled: true; clickable: true; onClicked: row.update() }
                 }
                 Label {

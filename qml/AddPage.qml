@@ -121,7 +121,7 @@ ScrollPage {
                 }
             }
             Chip { visible: add.alreadyAdded; text: qsTr("Already added"); tip: qsTr("Already in your apps") }
-            Chip { visible: !add.alreadyAdded && !add.previewInstallable; text: qsTr("Track only"); tip: qsTr("No download for the Frame. Frametanium Plus can only track it."); tint: Material.hintTextColor }
+            Chip { visible: !add.alreadyAdded && !add.previewInstallable; text: qsTr("No Frame download"); tip: qsTr("Install on its page lets you pick a file"); tint: Material.hintTextColor }
         }
     }
 

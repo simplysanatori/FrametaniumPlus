@@ -61,4 +61,16 @@ void ImportExport::importFrameUpdates() {
     setReport(describe(total), true);
 }
 
+QVariantList ImportExport::managers() const {
+    QVariantList out;
+    for (const auto& m : Services::core->otherManagers())
+        out << QVariantMap{{"key", m.key}, {"name", m.name}, {"apps", m.apps}, {"file", m.file}};
+    return out;
+}
+
+void ImportExport::importManager(const QString& key) {
+    const ImportReport r = Services::core->importFromManager(key);
+    setReport(describe(r), r.added + r.updated > 0 || r.messages.isEmpty());
+}
+
 } // namespace ftp

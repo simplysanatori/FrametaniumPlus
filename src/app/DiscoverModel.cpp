@@ -151,7 +151,6 @@ QString DiscoverModel::addChecked(const CatalogEntry& e, bool install) {
         c.options.includePrereleases = s.prereleasesByDefault;
         c.options.addToSteam = s.addToSteamByDefault;
     }
-    if (!e.installable) { c.options.trackOnly = true; c.options.kind = InstallKind::TrackOnly; }
     // addApp replaces an app with the same id: never take one that is in use.
     const auto apps = Services::core->apps();
     auto taken = [&](const QString& id) { return std::any_of(apps.begin(), apps.end(), [&](const AppConfig& a) { return a.id == id; }); };
