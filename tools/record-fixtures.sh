@@ -1,5 +1,5 @@
 #!/bin/bash
-# One-off: records GitHub release lists for the tests (tests/fixtures/github/<owner>__<repo>.releases.json).
+# One-off: records release lists for the tests (tests/fixtures/github/<owner>__<repo>.releases.json, and GitLab, Forgejo).
 # Trimmed to the fields we read. Run by hand, never in a loop or from the tests.
 set -euo pipefail
 out="$(dirname "$0")/../tests/fixtures/github"
@@ -19,3 +19,13 @@ for r in simplysanatori/AzaharVR baketnk/frame-yap; do
   gh api "repos/$r" | jq '{full_name, name, description, html_url, owner: {login: .owner.login}, default_branch}' \
     > "$out/${r%%/*}__${r##*/}.repo.json"
 done
+# GitLab and Forgejo, the same way (tests/fixtures/gitlab, tests/fixtures/forgejo).
+fx="$(dirname "$0")/../tests/fixtures"
+mkdir -p "$fx/forgejo" "$fx/gitlab"
+curl -fsS "https://git.eden-emu.dev/api/v1/repos/eden-emu/eden/releases?limit=2" | jq '[.[] | {tag_name, name, draft, prerelease,
+    created_at, published_at, body: ((.body // "") | .[0:400]), assets: [.assets[] | {name, size, browser_download_url}]}]' \
+  > "$fx/forgejo/eden-emu__eden.releases.json"
+curl -fsS "https://gitlab.com/api/v4/projects/gitlab-org%2Fcli/releases?per_page=2" | jq '[.[] | {tag_name, name, created_at,
+    released_at, upcoming_release, description: ((.description // "") | .[0:400]),
+    assets: {count: .assets.count, sources: .assets.sources, links: [.assets.links[] | {name, url, direct_asset_url, link_type}]}}]' \
+  > "$fx/gitlab/gitlab-org__cli.releases.json"

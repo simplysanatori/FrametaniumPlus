@@ -1,28 +1,15 @@
 // GitHub releases with an ETag cache, the rate limit and an optional token.
 // The token only goes to the API base (api.github.com); downloads never get it.
 #pragma once
-#include "../types.h"
+#include "source.h"
 #include <QDateTime>
 #include <QJsonObject>
 #include <functional>
 
 namespace ftp {
 
-struct RepoRef {
-    QString owner, name;
-    QString slug() const { return owner + "/" + name; }
-    QString url() const { return "https://github.com/" + slug(); }
-    bool valid() const { return !owner.isEmpty() && !name.isEmpty(); }
-};
-
 // One entry of github.com/<owner>/<repo>/releases.atom: the tag and when the release (or tag) last changed.
 struct FeedEntry { QString tag; QString updated; };
-
-struct FetchError {
-    QString message;
-    bool rateLimited = false;
-    bool notFound = false;
-};
 
 class GitHub {
 public:

@@ -5,6 +5,7 @@
 #include "../core/http.h"
 #include "../core/install/procs.h"
 #include "../core/sources/github.h"
+#include "../core/sources/source.h"
 #include "../core/steam/cefsteam.h"
 #include <QCoreApplication>
 #include <QFile>
@@ -28,8 +29,8 @@ const char* const kUsage =
     "usage: frametanium-plus --list\n"
     "       frametanium-plus --check\n"
     "       frametanium-plus --update-all --yes\n"
-    "       frametanium-plus --add <github link or owner/name>\n"
-    "       frametanium-plus --install <github link, owner/name or id>\n"
+    "       frametanium-plus --add <link or owner/name>   (GitHub, GitLab or Forgejo)\n"
+    "       frametanium-plus --install <link, owner/name or id>\n"
     "       frametanium-plus --import <file.json>   (our export, or frame-updates apps.json / installed.json)\n"
     "       frametanium-plus --background   (what Settings, In the background says: off, check, or check and install)\n"
     "       frametanium-plus --apply-background | --remove-background\n"
@@ -145,15 +146,15 @@ template <typename T> T waitFuture(QFuture<T> f) {
     return f.result();
 }
 
-// The id for an existing app, by id or by its GitHub link.
+// The id for an existing app, by id or by its link.
 QString findApp(ICore& core, const QString& arg) {
     for (const auto& a : core.apps()) if (a.id == arg) return a.id;
-    QString slug = arg.trimmed();
-    slug.remove(QRegularExpression("^(https?://)?(www\\.)?github\\.com/", QRegularExpression::CaseInsensitiveOption));
-    slug = slug.section('/', 0, 1);
-    if (slug.endsWith(".git")) slug.chop(4);
-    for (const auto& a : core.apps())
-        if (a.url.section("github.com/", 1).section('/', 0, 1).compare(slug, Qt::CaseInsensitive) == 0) return a.id;
+    const RepoRef want = sources::parse(arg);
+    if (!want.valid()) return {};
+    for (const auto& a : core.apps()) {
+        const RepoRef have = sources::repoOf(a);
+        if (sources::withKind(want, have.kind).key().compare(have.key(), Qt::CaseInsensitive) == 0) return a.id;
+    }
     return {};
 }
 

@@ -40,7 +40,8 @@ struct AppConfig {
     QString id;                    // stable, lowercase
     QString name;
     QString author;
-    QString url;                   // https://github.com/owner/repo
+    QString url;                   // https://github.com/owner/repo (or GitLab, Forgejo)
+    QString source;                // gitlab | forgejo; empty = GitHub (or what the link's host says)
     QStringList categories;
     bool pinned = false;
     AppOptions options;

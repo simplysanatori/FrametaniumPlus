@@ -52,6 +52,7 @@ struct TempHome {
         qputenv("FTPLUS_GITHUB_WEB", "http://127.0.0.1:1");
         qputenv("FTPLUS_SGDB_API", "http://127.0.0.1:1");
         qputenv("FTPLUS_AWESOME_URL", "http://127.0.0.1:1/README.md");
+        qputenv("FTPLUS_HOST_BASE", "*=http://127.0.0.1:1");   // GitLab and Forgejo hosts
     }
     ~TempHome() { qputenv("FTPLUS_HOME", "/nonexistent/ftplus-test-home"); }
     QString path() const { return dir.path(); }

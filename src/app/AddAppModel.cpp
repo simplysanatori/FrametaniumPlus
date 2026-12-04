@@ -5,10 +5,10 @@
 namespace ftp {
 
 namespace {
-// A full link: preview it. Anything else (words, owner/, owner/na…): search GitHub for suggestions, and preview
-// when a suggestion matches exactly or on Enter.
+// A full link (GitHub, GitLab, Forgejo): preview it. Anything else (words, owner/, owner/na…): search GitHub for
+// suggestions, and preview when a suggestion matches exactly or on Enter.
 bool isLink(const QString& t) {
-    static const QRegularExpression re(R"(^(?:https?://)?(?:www\.)?github\.com/[\w.-]+/[\w.-]+/?$)", QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression re(R"(^(?:https?://)?[\w-]+(?:\.[\w-]+)+(?::\d+)?/[\w.-]+/[\w.-]+(?:/\S*)?$)", QRegularExpression::CaseInsensitiveOption);
     return re.match(t).hasMatch();
 }
 bool isOwnerName(const QString& t) {

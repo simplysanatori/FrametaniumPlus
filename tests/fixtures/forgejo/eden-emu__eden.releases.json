@@ -1,0 +1,369 @@
+[
+  {
+    "tag_name": "v0.2.1",
+    "name": "Eden v0.2.1",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-06-01T19:57:41+02:00",
+    "published_at": "2026-06-01T19:57:41+02:00",
+    "body": "## Changelog\n\nThis is a hotfix release for 0.2.0, addressing some crashes and bugs that occurred in certain situations. CPU and graphics performance will remain largely the same.\n\nThis release does *not* use SDL3, and remains on SDL2.\n\n# Universal\n\n- The Windows auto updater now accounts for the current build ID and will properly fetch the corresponding build to your currently installed Eden\n- Fix",
+    "assets": [
+      {
+        "name": "Eden-Android-v0.2.1-chromeos.apk",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Android-v0.2.1-chromeos.apk"
+      },
+      {
+        "name": "Eden-Android-v0.2.1-legacy.apk",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Android-v0.2.1-legacy.apk"
+      },
+      {
+        "name": "Eden-Android-v0.2.1-optimized.apk",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Android-v0.2.1-optimized.apk"
+      },
+      {
+        "name": "Eden-Android-v0.2.1-standard.apk",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Android-v0.2.1-standard.apk"
+      },
+      {
+        "name": "Eden-Linux-aarch64-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-aarch64-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-aarch64-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-aarch64-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-amd64-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-amd64-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-amd64-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-amd64-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-legacy-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-legacy-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-legacy-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-legacy-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-rog-ally-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-rog-ally-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-rog-ally-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-rog-ally-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-steamdeck-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-steamdeck-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-steamdeck-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-steamdeck-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-aarch64-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-aarch64-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-aarch64-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-aarch64-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-amd64-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-amd64-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-amd64-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-amd64-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-legacy-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-legacy-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-legacy-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-legacy-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-rog-ally-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-rog-ally-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-rog-ally-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-rog-ally-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-steamdeck-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-steamdeck-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.1-steamdeck-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Linux-v0.2.1-steamdeck-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Windows-v0.2.1-amd64-clang-pgo.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Windows-v0.2.1-amd64-clang-pgo.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.1-amd64-gcc-standard.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Windows-v0.2.1-amd64-gcc-standard.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.1-amd64-msvc-standard.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Windows-v0.2.1-amd64-msvc-standard.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.1-arm64-clang-pgo.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Windows-v0.2.1-arm64-clang-pgo.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.1-arm64-clang-standard.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Windows-v0.2.1-arm64-clang-standard.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.1-rog-ally-clang-pgo.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Windows-v0.2.1-rog-ally-clang-pgo.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.1-rog-ally-gcc-standard.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-Windows-v0.2.1-rog-ally-gcc-standard.zip"
+      },
+      {
+        "name": "Eden-macOS-v0.2.1.dmg",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-macOS-v0.2.1.dmg"
+      },
+      {
+        "name": "Eden-v0.2.1.torrent",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/Eden-v0.2.1.torrent"
+      },
+      {
+        "name": "eden-room-aarch64-unknown-linux-musl",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/eden-room-aarch64-unknown-linux-musl"
+      },
+      {
+        "name": "eden-room-x86_64-unknown-linux-musl",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.1/eden-room-x86_64-unknown-linux-musl"
+      }
+    ]
+  },
+  {
+    "tag_name": "v0.2.0",
+    "name": "Eden v0.2.0",
+    "draft": false,
+    "prerelease": false,
+    "created_at": "2026-05-13T19:14:59+02:00",
+    "published_at": "2026-05-13T19:14:59+02:00",
+    "body": "## Changelog\r\n\r\nThis is the first anniversary of Eden's inception, on May 10, 2025. It has been quite a hectic journey thus far, from drama, to server nukes, to DMCAs, to sysadmin nightmares, to exotic hardware/OS ports, to constant threats from all angles. Yet still, we survive, with countless improvements, bug fixes, performance enhancements, features, and so much more to show for it.\r\n\r\nThank y",
+    "assets": [
+      {
+        "name": "Eden-Android-v0.2.0-chromeos.apk",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Android-v0.2.0-chromeos.apk"
+      },
+      {
+        "name": "Eden-Android-v0.2.0-legacy.apk",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Android-v0.2.0-legacy.apk"
+      },
+      {
+        "name": "Eden-Android-v0.2.0-optimized.apk",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Android-v0.2.0-optimized.apk"
+      },
+      {
+        "name": "Eden-Android-v0.2.0-standard.apk",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Android-v0.2.0-standard.apk"
+      },
+      {
+        "name": "Eden-Linux-aarch64-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-aarch64-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-aarch64-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-aarch64-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-amd64-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-amd64-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-amd64-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-amd64-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-legacy-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-legacy-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-legacy-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-legacy-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-rog-ally-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-rog-ally-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-rog-ally-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-rog-ally-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-steamdeck-clang-pgo.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-steamdeck-clang-pgo.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-steamdeck-gcc-standard.AppImage.zsync",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-steamdeck-gcc-standard.AppImage.zsync"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-aarch64-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-aarch64-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-aarch64-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-aarch64-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-amd64-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-amd64-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-amd64-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-amd64-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-legacy-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-legacy-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-legacy-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-legacy-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-rog-ally-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-rog-ally-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-rog-ally-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-rog-ally-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-steamdeck-clang-pgo.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-steamdeck-clang-pgo.AppImage"
+      },
+      {
+        "name": "Eden-Linux-v0.2.0-steamdeck-gcc-standard.AppImage",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Linux-v0.2.0-steamdeck-gcc-standard.AppImage"
+      },
+      {
+        "name": "Eden-Windows-v0.2.0-amd64-clang-pgo.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Windows-v0.2.0-amd64-clang-pgo.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.0-amd64-gcc-standard.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Windows-v0.2.0-amd64-gcc-standard.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.0-amd64-msvc-standard.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Windows-v0.2.0-amd64-msvc-standard.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.0-arm64-clang-pgo.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Windows-v0.2.0-arm64-clang-pgo.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.0-arm64-clang-standard.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Windows-v0.2.0-arm64-clang-standard.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.0-rog-ally-clang-pgo.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Windows-v0.2.0-rog-ally-clang-pgo.zip"
+      },
+      {
+        "name": "Eden-Windows-v0.2.0-rog-ally-gcc-standard.zip",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-Windows-v0.2.0-rog-ally-gcc-standard.zip"
+      },
+      {
+        "name": "Eden-macOS-v0.2.0.dmg",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/Eden-macOS-v0.2.0.dmg"
+      },
+      {
+        "name": "eden-room-aarch64-unknown-linux-musl",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/eden-room-aarch64-unknown-linux-musl"
+      },
+      {
+        "name": "eden-room-x86_64-unknown-linux-musl",
+        "size": 0,
+        "browser_download_url": "https://stable.eden-emu.dev/v0.2.0/eden-room-x86_64-unknown-linux-musl"
+      }
+    ]
+  }
+]
