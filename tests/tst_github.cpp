@@ -147,6 +147,55 @@ private slots:
             QVERIFY2(picker::assetScore(bad) < 0, bad);
         for (const char* good : {"x-linux-arm64.tar.gz", "x-aarch64.AppImage", "x-arm64.zip", "tool-linux-aarch64"})
             QVERIFY2(picker::assetScore(good) >= 0, good);
+        // An installer AppImage is not the app.
+        QVERIFY(picker::assetScore("Full_Keyboard_installer-aarch64.AppImage") < 0);
+    }
+
+    void neutralArchives() {
+        auto release = [](const QStringList& names) {
+            Release r;
+            r.tag = "v0.4.1";
+            for (const auto& n : names) r.assets << Asset{n, "u", 1, ""};
+            return QList<Release>{r};
+        };
+        // No arch anywhere: the plain tarball, not the checksums.
+        auto p = picker::pick(release({"frame-mic-tuner-0.4.1.tar.gz", "SHA256SUMS"}), {});
+        QVERIFY2(p.asset(), qPrintable(p.error));
+        QCOMPARE(p.asset()->name, QString("frame-mic-tuner-0.4.1.tar.gz"));
+        // A build of the same file for another OS or arch: the plain one is not for the Frame.
+        QVERIFY(!picker::pick(release({"tool-0.4.1.tar.gz", "tool-0.4.1-x86_64.tar.gz"}), {}).release);
+        QVERIFY(!picker::pick(release({"tool.tar.gz", "tool-windows.zip"}), {}).release);
+        QVERIFY(!picker::pick(release({"tool-0.4.1-src.tar.gz"}), {}).release);
+        // An arm64 build wins over a plain one.
+        p = picker::pick(release({"tool-0.4.1.tar.gz", "tool-0.4.1-arm64.tar.gz"}), {});
+        QCOMPARE(p.asset()->name, QString("tool-0.4.1-arm64.tar.gz"));
+        // x86-only stays out.
+        QVERIFY(!picker::pick(release({"tool-x86_64.AppImage"}), {}).release);
+        // The keyboard: the tarball, not its installer AppImage.
+        p = picker::pick(release({"framekeyboard-0.20.0-aarch64.tar.gz", "Full_Keyboard_installer-aarch64.AppImage", "SHA256SUMS"}), {});
+        QCOMPARE(p.asset()->name, QString("framekeyboard-0.20.0-aarch64.tar.gz"));
+    }
+
+    void fitsAndFilters() {
+        QCOMPARE(picker::fit("frame-mic-tuner-0.4.1.tar.gz"), picker::Fit::Frame);
+        QCOMPARE(picker::fit("framecorder-x86_64.AppImage"), picker::Fit::X86);
+        QCOMPARE(picker::fit("FramePort-linux-x64.tar.gz"), picker::Fit::X86);
+        QCOMPARE(picker::fit("FramePort-windows-x64.zip"), picker::Fit::Windows);
+        QCOMPARE(picker::fit("framecorder-setup.exe"), picker::Fit::Windows);
+        for (const char* none : {"SHA256SUMS", "x.tar.gz.sig", "FramePort-macos-arm64.zip", "framemate.apk", "framemate-agent.flatpak",
+                                 "frametop.framedrop.json", "x.msi", "FramePort-tour.mp4", "frameport-1.4.1-py3-none-any.whl"})
+            QVERIFY2(picker::fit(none) == picker::Fit::None, none);
+        const QString f = picker::filterFor("frame-mic-tuner-0.4.1.tar.gz", "v0.4.1");
+        const QRegularExpression re(f, QRegularExpression::CaseInsensitiveOption);
+        QVERIFY(re.match("frame-mic-tuner-0.4.1.tar.gz").hasMatch());
+        QVERIFY(re.match("frame-mic-tuner-0.5.0.tar.gz").hasMatch());
+        QVERIFY(!re.match("SHA256SUMS").hasMatch());
+        QVERIFY(!re.match("frame-mic-tuner-0.5.0.tar.gz.sha256").hasMatch());
+        const QRegularExpression kb(picker::filterFor("framekeyboard-0.20.0-aarch64.tar.gz", "0.20.0"));
+        QVERIFY(kb.match("framekeyboard-0.21.3-aarch64.tar.gz").hasMatch());
+        QVERIFY(!kb.match("framekeyboard-0.21.3-x86_64.tar.gz").hasMatch());
+        // No version in the name: the exact name.
+        QCOMPARE(picker::filterFor("FramePort-linux-arm64.tar.gz", "v1.4.1"), QString("^FramePort\\-linux\\-arm64\\.tar\\.gz$"));
     }
 
     void importedFrameUpdatesMatchTheirGlobs() {
