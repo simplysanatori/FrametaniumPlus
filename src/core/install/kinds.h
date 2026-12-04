@@ -46,4 +46,14 @@ bool placeVersion(const QString& staging, const QString& appDir, const QString& 
 void pruneVersions(const QString& appDir, const QStringList& keep);
 QString currentVersionDir(const QString& appDir);  // what current points at, empty if none
 
+// ---- Windows (Proton) ----
+// The .exe files at the top of an unpacked Windows build, without setups, uninstallers and crash handlers.
+QStringList findWindowsPrograms(const QString& root);
+
+// ---- Android (Lepton) ----
+bool leptonInstalled(const QString& home);         // Steam → Library → Tools → Lepton
+// Steam's launch wrapper ("<it> %command%"): turns Lepton's Android home screen off once adb answers, so later
+// launches go straight to the app. The same for every app.
+QByteArray leptonLauncherScript();
+
 } // namespace ftp::install

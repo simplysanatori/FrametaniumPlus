@@ -267,6 +267,106 @@ private slots:
         QVERIFY(!eng.ownedPath(home.path()));
     }
 
+    void picksProton() {
+        auto t = [](const char* n, const char* d) { return CompatTool{n, d}; };
+        // By the display name: proton_513 is 5.13, older than proton_9.
+        QCOMPARE(pickProton({t("proton_experimental", "Proton Experimental"), t("proton_513", "Proton 5.13-6"),
+                             t("proton_9", "Proton 9.0-4"), t("proton_10", "Proton 10.0-3")}),
+                 QString("proton_10"));
+        QCOMPARE(pickProton({t("proton_hotfix", "Proton Hotfix"), t("proton_experimental", "Proton Experimental")}),
+                 QString("proton_experimental"));
+        QCOMPARE(pickProton({t("GE-Proton10-25", "GE-Proton10-25"), t("steamlinuxruntime_sniper", "Steam Linux Runtime 3.0")}),
+                 QString("GE-Proton10-25"));
+        QVERIFY(pickProton({t("steamlinuxruntime_sniper", "Steam Linux Runtime 3.0")}).isEmpty());
+    }
+
+    // Android and Windows apps always get an entry, with Lepton or the newest Proton set once; Linux kinds set none.
+    void engineSetsCompatTools() {
+        TempHome home;
+        FakeHttp srv;
+        qputenv("FTPLUS_GITHUB_API", srv.base().toUtf8());
+        FakeCef fake;
+        CefSteam steam(fake.port, 0);
+        Engine eng(Paths::fromEnvironment());
+        eng.setSteam(&steam);
+        QTemporaryDir d;
+        makeArchive(d.path() + "/g.zip", {{"Game/Game.exe", "MZ"}});
+        makeArchive(d.path() + "/t.tar.gz", {{"tool/bin/tool", fakeAarch64Elf(), true}});
+        const QByteArray zip = readBytes(d.path() + "/g.zip"), tar = readBytes(d.path() + "/t.tar.gz");
+        const QList<FakeAsset> assets{{"app-1.apk", "apk"}, {"Game-windows.zip", zip}, {"tool-linux-arm64.tar.gz", tar}};
+        srv.route("/repos/o/x/releases?per_page=20", QJsonDocument(QJsonArray{releaseJson(srv.base(), "v1", assets)}).toJson());
+        for (const auto& a : assets) srv.route(("/dl/v1/" + a.name).toUtf8(), a.data);
+        auto add = [&](const QString& id, const QString& regex) {
+            AppConfig c;
+            c.id = id;
+            c.name = id;
+            c.url = "https://github.com/o/x";
+            c.options.assetRegex = regex;
+            c.options.addToSteam = id == "tool";   // Android and Windows get an entry anyway
+            eng.store().putApp(c);
+            const Outcome o = eng.install(id, {}, JobContext{});
+            QVERIFY2(o.ok && !o.message.contains("not added to Steam"), qPrintable(o.message));
+        };
+        const QString A = home.path() + "/Applications";
+
+        add("droid", "\\.apk$");
+        const SteamAppId droid = eng.store().state("droid").steamAppId.value_or(0);
+        QVERIFY(droid);
+        {
+            QMutexLocker l(&fake.m);
+            QCOMPARE(fake.shortcuts[droid].exe, A + "/droid/droid.apk");
+            QCOMPARE(fake.shortcuts[droid].dir, A + "/droid");
+            QCOMPARE(fake.shortcuts[droid].compatTool, QString("lepton"));
+            QCOMPARE(fake.shortcuts[droid].launchOptions, A + "/droid/lepton-launch.sh %command%");
+            fake.ops.clear();
+        }
+        // An update keeps the entry and leaves what the user may have changed alone.
+        QVERIFY(eng.install("droid", "v1", JobContext{}).ok);
+        {
+            QMutexLocker l(&fake.m);
+            QVERIFY2(!fake.ops.contains("compat"), qPrintable(fake.ops.join(',')));
+        }
+
+        add("game", "windows\\.zip$");
+        const SteamAppId game = eng.store().state("game").steamAppId.value_or(0);
+        QVERIFY(game && game != droid);
+        {
+            QMutexLocker l(&fake.m);
+            QCOMPARE(fake.shortcuts[game].exe, A + "/game/current/Game.exe");
+            QCOMPARE(fake.shortcuts[game].dir, A + "/game/current");
+            QCOMPARE(fake.shortcuts[game].compatTool, QString("proton_10"));
+            QCOMPARE(fake.shortcuts[game].launchOptions, QString());
+            fake.ops.clear();
+        }
+
+        // The prefix is the app's own data: offered on Uninstall, deleted only when asked.
+        QDir().mkpath(home.path() + "/.local/share/Steam/steamapps/compatdata/" + QString::number(game) + "/pfx");
+        const UninstallPlan plan = eng.uninstallPlan("game");
+        QCOMPARE(plan.dataPaths, QStringList{home.path() + "/.local/share/Steam/steamapps/compatdata/" + QString::number(game)});
+        QCOMPARE(plan.files, QStringList{A + "/game"});
+
+        add("tool", "linux-arm64");
+        {
+            QMutexLocker l(&fake.m);
+            QVERIFY(!fake.ops.contains("tools") && !fake.ops.contains("compat"));
+            QVERIFY(fake.shortcuts[*eng.store().state("tool").steamAppId].compatTool.isEmpty());
+        }
+        QVERIFY(eng.uninstallPlan("tool").dataPaths.isEmpty());
+
+        // Steam offers no Proton: the app is installed, its entry made, and the note says why it won't start.
+        {
+            QMutexLocker l(&fake.m);
+            fake.tools = QJsonArray{};
+        }
+        AppConfig c = *eng.store().app("game");
+        c.id = "game2";
+        c.name = "game2";
+        eng.store().putApp(c);
+        const Outcome o = eng.install("game2", {}, JobContext{});
+        QVERIFY(o.ok);
+        QVERIFY2(o.message.contains("Steam offers no Proton"), qPrintable(o.message));
+    }
+
     void steamFailureDoesNotBreakInstall() {
         TempHome home;
         FakeHttp srv;

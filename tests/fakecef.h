@@ -2,6 +2,7 @@
 // upgrade and Runtime.evaluate of our /*op*/ scripts against an in-memory shortcut list.
 #pragma once
 #include <QCryptographicHash>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMap>
@@ -13,12 +14,17 @@
 
 class FakeCef : public QThread {
 public:
-    struct Shortcut { QString name, exe, dir; bool vr = false; QString icon; };
+    struct Shortcut { QString name, exe, dir; bool vr = false; QString icon; QString compatTool, launchOptions; };
     QMutex m;
     QMap<quint32, Shortcut> shortcuts;
     QStringList ops;                         // op names in order
     QList<QJsonObject> opArgs;
     QMap<quint32, QMap<int, QString>> art;   // appid -> kind -> mime
+    // GetAvailableCompatTools: the names Steam uses on a PC (older tools are proton_513, proton_63).
+    QJsonArray tools{QJsonObject{{"name", "proton_experimental"}, {"display", "Proton Experimental"}},
+                     QJsonObject{{"name", "proton_513"}, {"display", "Proton 5.13-6"}},
+                     QJsonObject{{"name", "proton_10"}, {"display", "Proton 10.0-3"}},
+                     QJsonObject{{"name", "proton_9"}, {"display", "Proton 9.0-4"}}};
     int dropSets = 0;                        // ignore this many "set" calls (Steam not ready yet)
     quint32 nextId = 3000000001u;
     std::atomic<int> port{0};
@@ -129,6 +135,12 @@ private:
         if (op == "remove") { shortcuts.remove(id); return 1; }
         if (op == "art") { art[id][a["kind"].toInt()] = a["mime"].toString(); return 1; }
         if (op == "icon") { shortcuts[id].icon = a["path"].toString(); return 1; }
+        if (op == "tools") return tools;
+        if (op == "compat") {
+            shortcuts[id].compatTool = a["tool"].toString();
+            shortcuts[id].launchOptions = a["opts"].toString();
+            return 1;
+        }
         return QJsonValue();
     }
 };

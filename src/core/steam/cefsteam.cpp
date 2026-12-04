@@ -1,6 +1,9 @@
 #include "cefsteam.h"
 #include "cef.h"
+#include "../version.h"
+#include <QJsonArray>
 #include <QJsonDocument>
+#include <QRegularExpression>
 #include <QThread>
 
 namespace ftp {
@@ -31,9 +34,35 @@ const char* body(const QByteArray& op) {
     if (op == "remove") return "(()=>{SteamClient.Apps.RemoveShortcut(a.id);return 1;})()";
     if (op == "art") return "(async()=>{await SteamClient.Apps.SetCustomArtworkForApp(a.id,a.data,a.mime,a.kind);return 1;})()";
     if (op == "icon") return "(()=>{SteamClient.Apps.SetShortcutIcon(a.id,a.path);return 1;})()";
+    // The tools Steam offers this entry; Steam's global list when it offers none.
+    if (op == "tools")
+        return "(async()=>{let t=await SteamClient.Apps.GetAvailableCompatTools(a.id);const S=SteamClient.Settings;"
+               "if((!t||!t.length)&&S&&S.GetGlobalCompatTools)t=await S.GetGlobalCompatTools();"
+               "return (t||[]).map(x=>({name:x.strToolName,display:x.strDisplayName}));})()";
+    if (op == "compat")
+        return "(()=>{const A=SteamClient.Apps;A.SpecifyCompatTool(a.id,a.tool);A.SetShortcutLaunchOptions(a.id,a.opts);return 1;})()";
     return nullptr;
 }
 } // namespace
+
+QString pickProton(const QList<CompatTool>& tools) {
+    // By the display name ("Proton 9.0-4"): tool names like proton_513 and proton_9 don't sort.
+    static const QRegularExpression numbered("^proton\\s+(\\d+(\\.\\d+)*)", QRegularExpression::CaseInsensitiveOption);
+    QString best, bestVersion, experimental, other;
+    for (const auto& t : tools) {
+        if (t.name.isEmpty()) continue;
+        const auto m = numbered.match(t.display.trimmed());
+        if (m.hasMatch()) {
+            if (best.isEmpty() || version::newer(m.captured(1), bestVersion)) { best = t.name; bestVersion = m.captured(1); }
+            continue;
+        }
+        const QString both = (t.name + " " + t.display).toLower();
+        if (!both.contains("proton")) continue;
+        if (both.contains("experimental")) { if (experimental.isEmpty()) experimental = t.name; }
+        else if (other.isEmpty()) other = t.name;
+    }
+    return !best.isEmpty() ? best : !experimental.isEmpty() ? experimental : other;
+}
 
 CefSteam::CefSteam(int port, int settleMs) : m_port(port < 0 ? cef::port() : port), m_settleMs(settleMs) {}
 
@@ -125,6 +154,21 @@ bool CefSteam::setArtwork(SteamAppId appid, ArtKind kind, const QByteArray& data
 bool CefSteam::setIcon(SteamAppId appid, const QString& iconPath, QString* error) {
     bool ok;
     run("icon", {{"id", idArg(appid)}, {"path", iconPath}}, error, &ok);
+    return ok;
+}
+
+std::optional<QList<CompatTool>> CefSteam::compatTools(SteamAppId appid, QString* error) {
+    bool ok;
+    const QJsonValue v = run("tools", {{"id", idArg(appid)}}, error, &ok);
+    if (!ok) return std::nullopt;
+    QList<CompatTool> out;
+    for (const QJsonValue& t : v.toArray()) out << CompatTool{t["name"].toString(), t["display"].toString()};
+    return out;
+}
+
+bool CefSteam::setCompatTool(SteamAppId appid, const QString& tool, const QString& launchOptions, QString* error) {
+    bool ok;
+    run("compat", {{"id", idArg(appid)}, {"tool", tool}, {"opts", launchOptions}}, error, &ok);
     return ok;
 }
 

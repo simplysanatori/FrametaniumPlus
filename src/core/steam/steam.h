@@ -6,6 +6,10 @@
 
 namespace ftp {
 
+struct CompatTool { QString name; QString display; };   // strToolName (proton_experimental), strDisplayName
+// The newest numbered Proton by its display name, else Proton Experimental, else any other Proton; empty if none.
+QString pickProton(const QList<CompatTool>& tools);
+
 class SteamLibrary {
 public:
     virtual ~SteamLibrary() = default;
@@ -19,6 +23,10 @@ public:
     // png or jpeg only. Icon goes through setIcon with a file.
     virtual bool setArtwork(SteamAppId appid, ArtKind kind, const QByteArray& data, const QString& mime, QString* error) = 0;
     virtual bool setIcon(SteamAppId appid, const QString& iconPath, QString* error) = 0;
+    // The compatibility tools Steam offers for this entry (for an .exe: its Proton versions).
+    virtual std::optional<QList<CompatTool>> compatTools(SteamAppId appid, QString* error) = 0;
+    // Runs the entry through `tool` (lepton, proton_...; empty = none) with these launch options.
+    virtual bool setCompatTool(SteamAppId appid, const QString& tool, const QString& launchOptions, QString* error) = 0;
 };
 
 } // namespace ftp

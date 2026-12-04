@@ -94,6 +94,9 @@ public:
     // ---- helpers ----
     QString appDir(const QString& id) const { return paths().applications + "/" + id; }
     QString programPath(const AppConfig& app, const AppState& st, const QString& assetName = {}) const;
+    bool oneFile(const QString& id, const AppState& st) const;   // installed as one file (rollback swaps .old)
+    // Steam keeps a Proton or Lepton app's own data (prefix, Android container) under compatdata/<appid>.
+    QString compatDataDir(SteamAppId appid) const;
     QStringList watchPaths(const AppConfig& app, const AppState& st) const;
     void log(const QString& id, const QString& line) const;
     QString logFile(const QString& id) const;

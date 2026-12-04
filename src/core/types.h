@@ -13,7 +13,8 @@ namespace ftp {
 using JobId = quint64;
 using SteamAppId = quint32;   // Frame appids are above 2^31
 
-enum class InstallKind { Auto, Installer, LibraryApp, AppImage, TrackOnly };
+// Android: an APK run by Lepton; Windows: an .exe (or a folder with one) run by Proton. Both need a Steam entry.
+enum class InstallKind { Auto, Installer, LibraryApp, AppImage, TrackOnly, Android, Windows };
 enum class ArtKind { Portrait, Wide, Hero, Logo, Icon };
 enum class ConfirmKind { TrustInstaller, PickAsset, PickProgram, CloseRunningApp };
 
@@ -25,7 +26,7 @@ struct AppOptions {
     QString excludeTagsRegex;
     bool trackOnly = false;
     InstallKind kind = InstallKind::Auto;
-    QString program;               // Library app: program to run (relative to the install dir)
+    QString program;               // Library app (or Windows): program to run (relative to the install dir)
     QString installerPath;         // Installer override (e.g. FramePlayerX keeps its own installer)
     QStringList installerArgs;     // extra arguments for its installer (e.g. FrameYap needs --yes)
     QStringList uninstallerArgs;   // the same for its uninstall.sh (the keyboard's asks y/N without --yes)
