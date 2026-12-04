@@ -267,6 +267,26 @@
    }
   },
   {
+   "id": "steam-frame-full-keyboard",
+   "name": "Full Keyboard",
+   "author": "TaiKeid",
+   "url": "https://github.com/TaiKeid/steam-frame-full-keyboard",
+   "section": "Keyboard/Mouse",
+   "description": "A full-size alternative to the Frame's built-in keyboard",
+   "options": {
+    "installAs": "installer",
+    "assetRegex": "^framekeyboard-.*-aarch64\\.tar\\.gz$",
+    "uninstallerArgs": [
+     "--yes"
+    ],
+    "program": "~/.local/bin/framekeyboard",
+    "processes": [
+     "framekeyboard"
+    ],
+    "addToSteam": true
+   }
+  },
+  {
    "id": "bsmanager",
    "name": "BSManager",
    "author": "DaVarga",

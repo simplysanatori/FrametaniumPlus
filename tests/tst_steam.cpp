@@ -239,6 +239,23 @@ private slots:
         QVERIFY(eng.remove("tool", false, JobContext{}).ok);
         QVERIFY(QFileInfo::exists(app + "/VERSION"));
 
+        // The uninstall.sh kept from the release it came in (GalaxyFrame's isn't copied anywhere), with its helper
+        // next to it and the app's uninstallerArgs.
+        const QString rel = home.path() + "/rel";
+        QDir().mkpath(rel + "/steam-frame");
+        writeText(rel + "/steam-frame/helper.txt", "ok\n");
+        writeText(rel + "/steam-frame/uninstall.sh",
+                  "[ \"$1\" = --yes ] || exit 7\n[ -f \"$(dirname \"$0\")/helper.txt\" ] || exit 8\nrm -rf \"$HOME/Games/Tool/app\"\n");
+        c.options.uninstallerArgs = {"--yes"};
+        eng.store().putApp(c);
+        eng.store().updateState("tool", [](AppState& s) { s.installedVersion = "1.0.0"; s.kind = InstallKind::Installer; });
+        eng.keepUninstaller("tool", rel);
+        QCOMPARE(eng.uninstallPlan("tool").script, eng.keptUninstallerDir("tool") + "/uninstall.sh");
+        const Outcome kept = eng.remove("tool", true, JobContext{});
+        QVERIFY2(kept.ok, qPrintable(kept.message));
+        QVERIFY(!QFileInfo::exists(app));
+        QVERIFY(!QFileInfo::exists(eng.keptUninstallerDir("tool")));
+
         // Never Frametanium Plus itself.
         AppConfig self;
         self.id = "plus";

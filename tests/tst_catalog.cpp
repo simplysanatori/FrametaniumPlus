@@ -15,7 +15,7 @@ class TestCatalog : public QObject { Q_OBJECT
 private slots:
     void builtInCatalog() {
         const auto own = catalog::builtIn();
-        QCOMPARE(own.size(), 20);
+        QCOMPARE(own.size(), 21);
         QVERIFY(catalog::trustedByCatalog("simplysanatori/AzaharVR"));
         QVERIFY(catalog::trustedByCatalog("simplysanatori/BaijiVRPlus"));
         QVERIFY(catalog::trustedByCatalog("simplysanatori/BaijiVR"));   // its old name

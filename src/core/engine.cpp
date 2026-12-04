@@ -474,6 +474,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         if (r.cancelled) return cancelled();
         if (!r.ok) return Outcome::bad(r.error + "; see " + paths().contract(logFile(id)));
         installPath = app.options.versionFile.isEmpty() ? QString() : versionFileDir(paths().expand(app.options.versionFile));
+        keepUninstaller(id, root.isEmpty() ? work.path() : root);
     } else if (kind == InstallKind::AppImage) {
         installPath = programPath(app, before, asset.name);
         QString e;
@@ -558,7 +559,8 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     log(id, QStringLiteral("installed %1 (%2, %3)").arg(rel.tag, json::kindName(kind), verified ? "verified" : "not verified"));
 
     QString note;
-    if (kind != InstallKind::Installer && app.options.addToSteam && m_steam) {
+    const bool ownEntry = kind == InstallKind::Installer && !app.options.program.startsWith("~/") && !app.options.program.startsWith('/');
+    if (!ownEntry && app.options.addToSteam && m_steam) {
         ctx.step(id, QStringLiteral("Adding to Steam"), 95);
         const Outcome s = steamAfterInstall(app, ctx);
         if (!s.ok) note = "; not added to Steam: " + s.message;
@@ -643,6 +645,28 @@ bool Engine::ownedPath(const QString& path) const {
     return !rel.contains("frametanium-plus");   // the app itself and its Dev copy
 }
 
+QString Engine::keptUninstallerDir(const QString& id) const { return paths().dataDir + "/uninstallers/" + id; }
+
+// Keeps the release's uninstall.sh and the small files next to it (helpers like steam-cef.py), so Uninstall works
+// for installers that don't copy it anywhere. Regular files up to 2 MB, no links, not recursive.
+void Engine::keepUninstaller(const QString& id, const QString& root) {
+    const QString keep = keptUninstallerDir(id);
+    QDir(keep).removeRecursively();
+    QString from;
+    for (const char* n : {"uninstall.sh", "tools/uninstall.sh", "bin/uninstall.sh", "steam-frame/uninstall.sh"}) {
+        const QFileInfo f(root + "/" + n);
+        if (f.isFile() && !f.isSymLink()) { from = f.absolutePath(); break; }
+    }
+    if (from.isEmpty()) return;
+    QDir().mkpath(keep);
+    for (const QFileInfo& f : QDir(from).entryInfoList(QDir::Files | QDir::Hidden)) {
+        if (f.isSymLink() || f.size() > 2 * 1024 * 1024) continue;
+        QFile::copy(f.absoluteFilePath(), keep + "/" + f.fileName());
+        QFile(keep + "/" + f.fileName()).setPermissions(f.permissions());
+    }
+    log(id, "kept its uninstaller in " + paths().contract(keep));
+}
+
 UninstallPlan Engine::uninstallPlan(const QString& id) const {
     UninstallPlan plan;
     const auto app = m_store.app(id);
@@ -675,6 +699,9 @@ UninstallPlan Engine::uninstallPlan(const QString& id) const {
             }
             if (!plan.script.isEmpty()) break;
         }
+        // Many installers don't copy their uninstall.sh: the copy kept from the release it came in.
+        const QFileInfo kept(keptUninstallerDir(id) + "/uninstall.sh");
+        if (plan.script.isEmpty() && kept.isFile() && !kept.isSymLink()) plan.script = kept.absoluteFilePath();
     }
     for (const QString& d : app->options.dataPaths) take(plan.dataPaths, paths().expand(d));
     plan.steamEntry = st.steamAppId.has_value();
@@ -704,12 +731,13 @@ Outcome Engine::remove(const QString& id, bool uninstall, const JobContext& ctx,
             ctx.step(id, QStringLiteral("Running its uninstaller"), 20);
             log(id, "running " + plan.script);
             const auto r = install::runInstaller(plan.script, QFileInfo(plan.script).absolutePath(), logFile(id), installerTimeoutMs,
-                                                 ctx.cancelled, qEnvironmentVariable("FTPLUS_HOME"));
+                                                 ctx.cancelled, qEnvironmentVariable("FTPLUS_HOME"), app->options.uninstallerArgs);
             if (r.cancelled) { Outcome o = Outcome::bad(QStringLiteral("cancelled")); o.cancelled = true; return o; }
             if (!r.ok) return fail(id, QStringLiteral("its uninstaller stopped (exit %1), so it is still installed; see %2")
                                            .arg(r.exitCode).arg(paths().contract(logFile(id))));
         }
         ctx.step(id, QStringLiteral("Removing"), 60);
+        QDir(keptUninstallerDir(id)).removeRecursively();
         auto del = [&](const QString& p) {
             const QFileInfo fi(p);
             if (fi.isDir() && !fi.isSymLink()) QDir(p).removeRecursively(); else QFile::remove(p);
@@ -736,8 +764,12 @@ Outcome Engine::remove(const QString& id, bool uninstall, const JobContext& ctx,
 Outcome Engine::steamAfterInstall(const AppConfig& app, const JobContext& ctx) {
     Q_UNUSED(ctx);
     const AppState st = m_store.state(app.id);
-    const QString exe = st.kind == InstallKind::LibraryApp ? appDir(app.id) + "/run.sh" : st.installPath;
-    if (exe.isEmpty()) return Outcome::bad(QStringLiteral("nothing to start"));
+    // An installer that makes no Steam entry of its own: "program" names what it installed (~/... or /...).
+    const QString prog = app.options.program;
+    const bool progPath = st.kind == InstallKind::Installer && (prog.startsWith("~/") || prog.startsWith('/'));
+    const QString exe = st.kind == InstallKind::LibraryApp ? appDir(app.id) + "/run.sh"
+                        : progPath ? paths().expand(prog) : st.installPath;
+    if (exe.isEmpty() || (progPath && !QFileInfo(exe).isFile())) return Outcome::bad(QStringLiteral("nothing to start"));
     SteamAppId id = 0;
     QString e;
     if (!m_steam->ensureShortcut(app.name, exe, QFileInfo(exe).absolutePath(), app.options.vrApp, id, &e, st.steamAppId))
@@ -761,6 +793,11 @@ Outcome Engine::addToSteam(const QString& id, const JobContext& ctx) {
             if (found) break;
         }
         if (!found) found = m_steam->findShortcut({}, app->name, &e);
+        if (!found && (app->options.program.startsWith("~/") || app->options.program.startsWith('/'))) {
+            const Outcome o = steamAfterInstall(*app, ctx);
+            if (o.ok) autoArt(*app, ctx);
+            return o;
+        }
         if (!found) return Outcome::bad(e.isEmpty() ? QStringLiteral("its Steam entry was not found") : e);
         m_store.updateState(id, [&](AppState& s) { s.steamAppId = *found; });
         return Outcome::good(QStringLiteral("found its Steam entry"));

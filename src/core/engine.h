@@ -66,6 +66,8 @@ public:
     // uninstall = false: only stops tracking it. deleteData also deletes the plan's data folders.
     Outcome remove(const QString& id, bool uninstall, const JobContext& ctx, bool deleteData = false);
     UninstallPlan uninstallPlan(const QString& id) const;
+    QString keptUninstallerDir(const QString& id) const;
+    void keepUninstaller(const QString& id, const QString& root);
     bool ownedPath(const QString& path) const;   // one Uninstall may delete
     Outcome addToSteam(const QString& id, const JobContext& ctx);
     Outcome removeFromSteam(const QString& id, const JobContext& ctx);
