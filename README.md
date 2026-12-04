@@ -1,6 +1,6 @@
 # Frametanium Plus
 
-A GitHub release manager for the Steam Frame: it installs apps from their release pages and keeps them updated.
+A release manager for the Steam Frame: it installs apps from their release pages and keeps them updated.
 
 Based on [Obtainium](https://github.com/ImranR98/Obtainium), rebuilt for the Frame.
 
@@ -8,7 +8,7 @@ Based on [Obtainium](https://github.com/ImranR98/Obtainium), rebuilt for the Fra
 
 ## Features
 
-- Add apps from a GitHub link, or from **Discover**
+- Add apps from a GitHub, GitLab or Forgejo link, or from **Discover**
 - Installs the Frame download: its installer, an ARM64 AppImage, or an archive
 - Adds each app to Steam, with art from SteamGridDB
 - **Update All** from the app, a launcher shortcut, or the terminal

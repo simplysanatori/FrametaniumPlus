@@ -6,7 +6,7 @@ The full reference. The [README](../README.md) has the short version.
 
 - **Apps**: your apps. **Check for updates**, **Update All**, sort, filter, **Updates only**.
 - **Discover**: apps from [awesome-steam-frame](https://github.com/kosantosbik/awesome-steam-frame) and the built-in catalog. **Refresh** reloads the list.
-- **Add App**: paste a GitHub link or `owner/name`. It shows the latest release before you add it.
+- **Add App**: paste a link or a GitHub `owner/name`. It shows the latest release before you add it. Links can be GitHub, GitLab (gitlab.com or another GitLab site) or Forgejo/Gitea (Codeberg, git.eden-emu.dev and others). GitLab and Forgejo apps must be public.
 - **Import/Export**: save your app list to a file, load one, or **Import from frame-updates**.
 - **Settings**: see below.
 
@@ -102,8 +102,8 @@ The installer adds `~/.local/bin/frametanium-plus`. `~/.local/bin` isn't on the 
 ~/.local/bin/frametanium-plus --list
 ~/.local/bin/frametanium-plus --check
 ~/.local/bin/frametanium-plus --update-all --yes
-~/.local/bin/frametanium-plus --add <github link or owner/name>
-~/.local/bin/frametanium-plus --install <github link, owner/name or id>
+~/.local/bin/frametanium-plus --add <link or owner/name>
+~/.local/bin/frametanium-plus --install <link, owner/name or id>
 ~/.local/bin/frametanium-plus --import <file.json>
 ~/.local/bin/frametanium-plus --background
 ```

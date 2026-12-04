@@ -5,7 +5,7 @@
 First release.
 
 - Proper Obtainium, but for the Steam Frame.
-- Add apps from a GitHub link, or from **Discover** (awesome-steam-frame and a built-in catalog).
+- Add apps from a GitHub, GitLab or Forgejo link (Codeberg, git.eden-emu.dev), or from **Discover** (awesome-steam-frame and a built-in catalog).
 - Installs the download meant for the Frame: its installer, an ARM64 AppImage, or an archive.
 - Adds each app to Steam as a non-Steam game, with art from SteamGridDB.
 - **Update All** from the app, the Start button, a launcher shortcut, or the terminal.

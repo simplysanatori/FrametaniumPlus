@@ -24,6 +24,13 @@ The technical detail kept out of the README: how it works, how to build and test
 - All signals arrive on the GUI thread.
 - Each job's cancel flag reaches every HTTP request on its thread (`http::ThreadCancel`). The app calls `ICore::shutdown()` on `aboutToQuit`, while Qt is still whole; worker threads stop getting timer events once the application object is being torn down.
 
+## Sources
+
+- `src/core/sources/source.cpp`: GitLab (`/api/v4/projects/<path>/releases`) and Forgejo/Gitea (`/api/v1/repos/<o>/<r>/releases`). Public repos only; the GitHub token is never sent to them.
+- gitlab.com is GitLab; codeberg.org and git.eden-emu.dev are Forgejo. Another host is probed once when the app is added (`/api/v1/version`, then the GitLab project API) and the kind is kept in the app's `source` field.
+- Trust, duplicates and Discover use `RepoRef::key()`: the slug on GitHub, `host/path` elsewhere. Catalog trust is GitHub only.
+- No feed or ETag cache for these: one API call per app per check.
+
 ## GitHub
 
 - Checks read `releases.atom` first. It isn't rate-limited. The API is called only for new tags, so a full check of about 20 apps uses a handful of the 60 unauthenticated calls an hour.
@@ -91,7 +98,7 @@ Pad A on a text field runs `xdg-open steam://open/keyboard` when `SteamGameId` o
 
 - `FTPLUS_SCRIPT="wait:500;pad:down;key:Return;mouse:x,y;grab:/tmp/a.png;quit"` drives the window for screenshots (offscreen with `QT_QPA_PLATFORM=offscreen`).
 - `FTPLUS_HOME` moves every path (tests use it).
-- `FTPLUS_GITHUB_API`, `FTPLUS_GITHUB_WEB`, `FTPLUS_SGDB_API`, `FTPLUS_AWESOME_URL`, `STEAM_CEF_PORT` point at fakes.
+- `FTPLUS_GITHUB_API`, `FTPLUS_GITHUB_WEB`, `FTPLUS_SGDB_API`, `FTPLUS_AWESOME_URL`, `STEAM_CEF_PORT` point at fakes. `FTPLUS_HOST_BASE` (`host=url,…,*=url`) maps GitLab/Forgejo hosts to fakes.
 - `tools/fake-steam-cef.py` is a dev-only fake of Steam's CEF endpoint.
 
 ## How this was made
