@@ -181,10 +181,17 @@ int steamEntries(bool remove, bool dev) {
     const QString dir = QCoreApplication::applicationDirPath();
     const QString sfx = dev ? QStringLiteral(" (Dev)") : QString();
     struct Entry { QString name, exe; };
-    const QList<Entry> entries{{"Frametanium Plus" + sfx, dir + "/run.sh"},
-                               {"Frametanium Plus: Update All" + sfx, dir + "/update-all.sh"}};
+    const QList<Entry> entries{{"Frametanium Plus" + sfx, dir + "/run.sh"}};
     CefSteam steam;
     int rc = 0;
+    // Update All used to be a second Steam entry; it's a launcher shortcut now (install.sh). Drop the old entry.
+    {
+        QString error;
+        if (const auto old = steam.findShortcut(dir + "/update-all.sh", {}, &error)) {
+            if (steam.removeShortcut(*old, &error)) out() << "removed the old Update All entry\n";
+            else err() << "old Update All entry: " << error << "\n";
+        }
+    }
     for (const Entry& e : entries) {
         QString error;
         if (remove) {
