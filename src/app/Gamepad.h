@@ -33,6 +33,7 @@ signals:
 private:
     void poll();
     void sendKey(int key, bool down, bool autoRepeat = false);
+    bool openSteamKeyboard();
     bool active() const;
     void releaseAll();
     void axis(int axis, int value);

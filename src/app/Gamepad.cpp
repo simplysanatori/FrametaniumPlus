@@ -1,6 +1,7 @@
 #include "Gamepad.h"
 #include <QGuiApplication>
 #include <QKeyEvent>
+#include <QProcess>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <SDL3/SDL.h>
@@ -77,6 +78,19 @@ void Gamepad::sendKey(int key, bool down, bool autoRepeat) {
     QCoreApplication::sendEvent(w, &ev);
 }
 
+namespace {
+// Steam sets these for anything it starts, non-Steam entries included. Without Steam running,
+// steam:// would start Steam instead, so don't try.
+bool startedFromSteam() {
+    return qEnvironmentVariableIsSet("SteamGameId") || qEnvironmentVariableIsSet("SteamClientLaunch");
+}
+} // namespace
+
+bool Gamepad::openSteamKeyboard() {
+    if (!startedFromSteam()) return false;
+    return QProcess::startDetached("xdg-open", {"steam://open/keyboard"});
+}
+
 void Gamepad::button(Button b, bool down) {
     if (!active()) { releaseAll(); return; }
     switch (b) {
@@ -100,6 +114,8 @@ void Gamepad::button(Button b, bool down) {
                 qw = qobject_cast<QQuickWindow*>(QGuiApplication::topLevelWindows().first());
             QQuickItem* f = qw ? qw->activeFocusItem() : nullptr;
             const bool text = f && (f->inherits("QQuickTextInput") || f->inherits("QQuickTextEdit"));
+            // Started from Steam: A on a text field brings up Steam's keyboard; its Enter key accepts.
+            if (text && openSteamKeyboard()) return;
             m_aKey = text ? Qt::Key_Return : Qt::Key_Space;
             sendKey(m_aKey, true);
         } else if (m_aKey) {
