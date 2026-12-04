@@ -322,15 +322,19 @@
    "section": "Controls",
    "description": "Multi-screen KDE Plasma desktop and 3D mouse for the Steam Frame.",
    "options": {
-    "installAs": "track",
-    "trackOnly": true,
-    "addToSteam": false,
-    "note": "update with its own installer (Frametop Installer, or Frametop → Update Frametop… in SteamVR)",
-    "versionFile": "~/frametop"
+    "installAs": "installer",
+    "assetRegex": "^Frametop\\.zip$",
+    "installerFile": "install-release.sh",
+    "installerArgs": [
+     "--yes"
+    ],
+    "versionFile": "~/.local/share/frametop/releases/current",
+    "addToSteam": false
    },
    "aliases": [
     "DeeJanuz/frametop"
-   ]
+   ],
+   "trustedInstaller": true
   },
   {
    "id": "frameport",

@@ -116,6 +116,8 @@ private slots:
     void sureArtMatch() {
         QVERIFY(SteamGridDb::sureMatch("chromium-webxr-steam-frame", "Chromium"));
         QVERIFY(!SteamGridDb::sureMatch("chromium-webxr-steam-frame", "Chromium Man Clicker"));
+        QVERIFY(SteamGridDb::sureMatch("Chromium WebXR", "Chromium (browser)"));
+        QVERIFY(!SteamGridDb::sureMatch("Chromium WebXR", "Ungoogled Chromium (Program)"));
         QVERIFY(SteamGridDb::sureMatch("Super Mario Galaxy VR", "Super Mario Galaxy"));
         QVERIFY(!SteamGridDb::sureMatch("Moonlight XR for Frame", "VR"));
         QVERIFY(SteamGridDb::sureMatch("BSManager", "BSManager"));

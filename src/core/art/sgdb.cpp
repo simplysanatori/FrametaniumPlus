@@ -36,10 +36,15 @@ QStringList words(const QString& s) {
         if (!skip.contains(w)) out << w;
     return out;
 }
+
+// A qualifier SteamGridDB adds, "Chromium (browser)", isn't part of the name.
+QStringList resultWords(QString s) {
+    return words(s.remove(QRegularExpression(QStringLiteral("\\([^)]*\\)"))));
+}
 }
 
 bool SteamGridDb::sureMatch(const QString& appName, const QString& resultName) {
-    const QStringList app = words(appName), res = words(resultName);
+    const QStringList app = words(appName), res = resultWords(resultName);
     if (app.isEmpty() || res.isEmpty()) return false;
     for (const QString& w : res) if (!app.contains(w)) return false;
     return res.size() * 2 >= app.size();
@@ -58,7 +63,7 @@ bool SteamGridDb::searchGame(const QString& name, int& gameId, QString* error, b
         for (const auto& v : data) {
             const QJsonObject o = v.toObject();
             const QString n = o["name"].toString();
-            if (sureMatch(name, n) && words(n).size() > best) { best = words(n).size(); gameId = o["id"].toInt(); }
+            if (sureMatch(name, n) && resultWords(n).size() > best) { best = resultWords(n).size(); gameId = o["id"].toInt(); }
         }
     }
     if (gameId <= 0 && error) *error = QStringLiteral("SteamGridDB has no sure match for %1").arg(name);
