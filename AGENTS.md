@@ -96,7 +96,8 @@ Pad A on a text field runs `xdg-open steam://open/keyboard` when `SteamGameId` o
 
 ## Dev tools
 
-- `FTPLUS_SCRIPT="wait:500;pad:down;key:Return;mouse:x,y;grab:/tmp/a.png;quit"` drives the window for screenshots (offscreen with `QT_QPA_PLATFORM=offscreen`).
+- `FTPLUS_SCRIPT="wait:500;pad:down;key:Return;mouse:x,y;grab:/tmp/a.png;quit"` drives the window for screenshots (offscreen with `QT_QPA_PLATFORM=offscreen`). Also `pad:hold-down` / `pad:release-down`, `axis:ry,20000`, `wheel:x,y,-120`, `blur` (the window loses focus) and `prop:<objectName>,<property>`; the full list is in `src/app/main.cpp`.
+- `FTPLUS_INPUT_LOG=1` writes a once-a-second summary of pad axes, keys (ours or from elsewhere), wheel and window focus to `~/.local/share/frametanium-plus/logs/frametanium-plus.log`. The pad's name is logged on connect either way.
 - `FTPLUS_HOME` moves every path (tests use it).
 - `FTPLUS_GITHUB_API`, `FTPLUS_GITHUB_WEB`, `FTPLUS_SGDB_API`, `FTPLUS_AWESOME_URL`, `STEAM_CEF_PORT` point at fakes. `FTPLUS_HOST_BASE` (`host=url,…,*=url`) maps GitLab/Forgejo hosts to fakes.
 - `tools/fake-steam-cef.py` is a dev-only fake of Steam's CEF endpoint.
