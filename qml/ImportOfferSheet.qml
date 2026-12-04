@@ -44,7 +44,12 @@ Sheet {
             highlighted: true
             onClicked: {
                 ui.setPref("import/asked", true)
-                for (const m of sheet.managers) io.importManager(m.key)
+                let lines = []
+                for (const m of sheet.managers) {
+                    io.importManager(m.key)
+                    lines.push(m.name + ": " + io.report.split("\n").join(", "))
+                }
+                jobs.message(lines.join("\n"), false)
                 sheet.imported = true
                 sheet.answer()
             }

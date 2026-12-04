@@ -116,6 +116,8 @@ FakeCore::FakeCore(QObject* parent) : ICore(parent) {
         m_parked = m_apps;
         m_apps.clear();
         m_others = {{"frametanium", "Frametanium", 7, {}}, {"obtainium", "Obtainium", 3, "/home/you/Downloads/obtainium-export-2026-12-01.json"}};
+        const QString only = qEnvironmentVariable("FTPLUS_FAKE_EMPTY");   // or just one: FTPLUS_FAKE_EMPTY=obtainium
+        if (only != "1") m_others.removeIf([&](const OtherManager& m) { return m.key != only; });
     }
 }
 
