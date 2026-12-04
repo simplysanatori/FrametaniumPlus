@@ -156,6 +156,20 @@ QByteArray Core::exportJson() const {
     return m_engine->exportJson();
 }
 
+QList<OtherManager> Core::otherManagers() const {
+    m_persistPool.waitForDone();
+    return m_engine->otherManagers();
+}
+
+ImportReport Core::importFromManager(const QString& key) {
+    m_persistPool.waitForDone();
+    const ImportReport r = m_engine->importFromManager(key);
+    reload();
+    emit appsChanged();
+    for (auto it = m_states.begin(); it != m_states.end(); ++it) emit stateChanged(it.key());
+    return r;
+}
+
 ImportReport Core::importJson(const QByteArray& data) {
     m_persistPool.waitForDone();
     const ImportReport r = m_engine->importJson(data);

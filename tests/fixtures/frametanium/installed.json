@@ -1,0 +1,38 @@
+{
+  "kartframe": {
+    "tag": "v1.0.1",
+    "previous": "v1.0.0",
+    "time": 1793894314,
+    "mode": "installer"
+  },
+  "soh": {
+    "tag": "v9.1.2",
+    "previous": null,
+    "time": 1794000000,
+    "mode": "game"
+  },
+  "toolx": {
+    "tag": "v0.3.0",
+    "previous": "v0.2.0",
+    "time": 1795100000,
+    "mode": "installer"
+  },
+  "framecorder": {
+    "tag": "v0.2.0",
+    "previous": "v0.1.2",
+    "time": 1795812393,
+    "mode": "installer"
+  },
+  "ff7": {
+    "tag": "v1.0",
+    "previous": null,
+    "time": 1794000000,
+    "mode": "game"
+  },
+  "frametanium": {
+    "tag": "v0.9.0",
+    "previous": "v0.8.0",
+    "time": 1795812393,
+    "mode": "installer"
+  }
+}

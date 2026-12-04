@@ -46,7 +46,10 @@ public:
     virtual void setGithubToken(const QString& token) = 0;      // empty clears
     virtual void setSteamGridDbKey(const QString& key) = 0;
     virtual QByteArray exportJson() const = 0;
-    virtual ImportReport importJson(const QByteArray& data) = 0;   // our format and frame-updates apps.json/installed.json
+    virtual ImportReport importJson(const QByteArray& data) = 0;   // ours, frame-updates apps.json/installed.json, Obtainium's export
+    // Frame Updates, Frametanium, or an Obtainium export in ~/Downloads or ~/Documents, when they have apps we don't.
+    virtual QList<OtherManager> otherManagers() const = 0;
+    virtual ImportReport importFromManager(const QString& key) = 0;
 
     // ---- jobs ----
     virtual JobId checkAll() = 0;

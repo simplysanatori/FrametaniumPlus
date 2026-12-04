@@ -110,6 +110,24 @@ FakeCore::FakeCore(QObject* parent) : ICore(parent) {
     cfg("frameplayerx").options.trackOnly = true;
     cfg("frameplayerx").options.note = "Updates itself";
     cfg("frameplayerx").categories = {"Media"};
+
+    // FTPLUS_FAKE_EMPTY: a first start, with Frametanium and an Obtainium export to bring over.
+    if (qEnvironmentVariableIsSet("FTPLUS_FAKE_EMPTY")) {
+        m_parked = m_apps;
+        m_apps.clear();
+        m_others = {{"frametanium", "Frametanium", 7, {}}, {"obtainium", "Obtainium", 3, "/home/you/Downloads/obtainium-export-2026-12-01.json"}};
+    }
+}
+
+QList<OtherManager> FakeCore::otherManagers() const { return m_others; }
+
+ImportReport FakeCore::importFromManager(const QString& key) {
+    ImportReport r;
+    m_others.removeIf([&](const OtherManager& m) { return m.key == key; });
+    for (const auto& c : std::as_const(m_parked)) { m_apps << c; r.added++; }
+    m_parked.clear();
+    emit appsChanged();
+    return r;
 }
 
 QString FakeCore::nameOf(const QString& id) const {

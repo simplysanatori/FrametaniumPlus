@@ -39,6 +39,8 @@ public:
     void setSteamGridDbKey(const QString& key) override;
     QByteArray exportJson() const override;
     ImportReport importJson(const QByteArray& data) override;
+    QList<OtherManager> otherManagers() const override;
+    ImportReport importFromManager(const QString& key) override;
 
     JobId checkAll() override;
     JobId check(const QString& id) override;

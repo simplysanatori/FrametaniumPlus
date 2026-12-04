@@ -253,6 +253,95 @@ private slots:
         QCOMPARE(qint64(e.store().extra("savagewind")["mtime"].toDouble()), qint64(1764500000500));
     }
 
+    void importsFrametanium() {
+        TempHome h;
+        const QString home = h.path();
+        writeText(home + "/.local/share/frametanium/service/catalog.json", fixture("frametanium/service-catalog.json"));
+        writeText(home + "/.config/frametanium/catalog.json", fixture("frametanium/catalog.json"));
+        writeText(home + "/.config/frametanium/installed.json", fixture("frametanium/installed.json"));
+        // What Frametanium sees as installed: the folders are there (framecorder's isn't).
+        for (const QString& d : {"/.local/share/frametanium/apps/kartframe", "/.local/share/frametanium/apps/toolx",
+                                 "/devkit-game/Ocarina_of_Time_SoH", "/devkit-game/FF7"})
+            QVERIFY(QDir().mkpath(home + d));
+        Engine e(Paths::fromEnvironment());
+        AppConfig baiji; baiji.id = "baiji"; baiji.name = "Baiji"; baiji.url = "https://github.com/simplysanatori/BaijiVR";
+        e.store().putApp(baiji);   // tracked under its old name already
+
+        QList<OtherManager> others = e.otherManagers();
+        QCOMPARE(others.size(), 1);
+        QCOMPARE(others[0].key, QString("frametanium"));
+        QCOMPARE(others[0].apps, 7);
+
+        const ImportReport r = e.importFromManager("frametanium");
+        QCOMPARE(r.added, 7);
+        QCOMPARE(r.skipped, 1);
+        // Not: its hidden one, a built-in the user re-added under another id, an uninstalled built-in, Frametanium.
+        for (const char* id : {"ff7", "xash", "rtcw", "frametanium"}) QVERIFY2(!e.store().app(id), id);
+        // Catalog apps come in the catalog's way, with the version Frametanium installed.
+        const AppConfig kf = *e.store().app("kartframe");
+        QCOMPARE(kf.options.kind, InstallKind::Installer);
+        QCOMPARE(kf.options.versionFile, QString("~/Games/KartFrame/app/VERSION"));
+        QCOMPARE(e.store().state("kartframe").installedVersion, QString("1.0.1"));
+        QCOMPARE(e.store().extra("kartframe")["installedTag"].toString(), QString("v1.0.1"));
+        QVERIFY(e.store().app("moonlight"));
+        QVERIFY(e.store().app("framecorder"));
+        QVERIFY(e.store().state("framecorder").installedVersion.isEmpty());   // its folder is gone
+        // A game: its zip, prereleases as Frametanium had them.
+        const AppConfig soh = *e.store().app("soh");
+        QCOMPARE(soh.url, QString("https://github.com/Cogential/Shipwright-frame"));
+        QVERIFY(soh.options.includePrereleases);
+        QVERIFY(!soh.options.trackOnly);
+        const QRegularExpression sohRe(soh.options.assetRegex);
+        QVERIFY(sohRe.match("soh-steam-frame-arm64.zip").hasMatch());
+        QVERIFY(!sohRe.match("soh-steam-frame-3d-arm64.zip").hasMatch());
+        QCOMPARE(e.store().state("soh").installedVersion, QString("9.1.2"));
+        // Installers it ran are trusted; an AppImage it never installed is just added.
+        QCOMPARE(e.store().app("toolx")->options.kind, InstallKind::Installer);
+        QVERIFY(e.store().isTrusted("someone/toolx"));
+        QCOMPARE(e.store().state("toolx").installedVersion, QString("0.3.0"));
+        QCOMPARE(e.store().app("frame-thing")->options.kind, InstallKind::AppImage);
+        QVERIFY(e.store().state("frame-thing").installedVersion.isEmpty());
+        QCOMPARE(e.store().app("my-xash")->url, QString("https://github.com/Cogential/xash3d-frame"));
+        QCOMPARE(e.store().apps().size(), 8);
+        // Asked again: nothing new.
+        QVERIFY(e.otherManagers().isEmpty());
+        QCOMPARE(e.importFromManager("frametanium").added, 0);
+    }
+
+    void importsObtainium() {
+        TempHome h;
+        const QString file = h.path() + "/Downloads/obtainium-export-2026-12-01.json";
+        writeText(file, fixture("obtainium/obtainium-export-2026-12-01.json"));
+        Engine e(Paths::fromEnvironment());
+        const QList<OtherManager> others = e.otherManagers();
+        QCOMPARE(others.size(), 1);
+        QCOMPARE(others[0].key, QString("obtainium"));
+        QCOMPARE(others[0].apps, 5);
+        QCOMPARE(others[0].file, file);
+
+        // The Import field reads it too.
+        const ImportReport r = e.importJson(fixture("obtainium/obtainium-export-2026-12-01.json"));
+        QCOMPARE(r.added, 5);
+        QCOMPARE(r.skipped, 2);
+        QCOMPARE(r.messages, QStringList{"2 not on GitHub, GitLab or Codeberg"});
+        const AppConfig fa = *e.store().app("frame-app");
+        QCOMPARE(fa.url, QString("https://github.com/someone/frame-app"));
+        QCOMPARE(fa.name, QString("Frame App"));
+        QVERIFY(fa.options.includePrereleases);
+        QVERIFY(!fa.options.fallbackToOlderReleases);
+        // Its APK filter, track only and Android version stay behind.
+        QVERIFY(fa.options.assetRegex.isEmpty());
+        QVERIFY(!fa.options.trackOnly);
+        QVERIFY(e.store().state("frame-app").installedVersion.isEmpty());
+        QCOMPARE(e.store().app("tool")->url, QString("https://gitlab.com/group/sub/tool"));
+        QCOMPARE(e.store().app("tool")->source, QString("gitlab"));
+        QCOMPARE(e.store().app("thing")->url, QString("https://codeberg.org/owner/thing"));
+        QCOMPARE(e.store().app("proj")->url, QString("https://git.example.org/owner/proj"));
+        QCOMPARE(e.store().app("proj")->source, QString("forgejo"));
+        QCOMPARE(e.store().app("azahar")->name, QString("Azahar VR"));
+        QVERIFY(e.otherManagers().isEmpty());
+    }
+
     void parsesRecordedFeed() {
         QList<FeedEntry> e;
         QVERIFY(GitHub::parseFeed(fixture("github/simplysanatori__BaijiVR.releases.atom"), e));

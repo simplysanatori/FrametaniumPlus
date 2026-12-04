@@ -82,6 +82,12 @@ public:
     ImportReport importFrameUpdates(const QByteArray& appsJson, const QByteArray& installedJson = {});
     // The frame-updates files in their usual places (~/.config/frame-updates/apps.json, ~/.local/share/...).
     ImportReport importFrameUpdatesFromDisk();
+    // Cogential's Frametanium: its built-in catalog, the user's catalog.json and installed.json.
+    ImportReport importFrametanium(const QByteArray& builtinJson, const QByteArray& userJson, const QByteArray& installedJson);
+    // Obtainium's Settings → Export file: GitHub, GitLab and Codeberg apps only.
+    ImportReport importObtainium(const QByteArray& exportJson);
+    QList<OtherManager> otherManagers() const;
+    ImportReport importFromManager(const QString& key);
 
     // ---- helpers ----
     QString appDir(const QString& id) const { return paths().applications + "/" + id; }

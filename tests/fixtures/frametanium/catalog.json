@@ -1,0 +1,81 @@
+[
+  {
+    "id": "kartframe",
+    "name": "KartFrame (Mario Kart Wii VR)",
+    "repo": "simplysanatori/KartFrame",
+    "asset": "kartframe-*-linux-arm64.tar.gz",
+    "auto_asset": true,
+    "mode": "installer",
+    "prereleases": false,
+    "gameid": "KartFrame",
+    "added": 1793887522
+  },
+  {
+    "id": "moonlight-xr-steam-frame",
+    "name": "Moonlight XR",
+    "repo": "simplysanatori/moonlight-xr-steam-frame",
+    "asset": "moonlight-xr-*-arm64.tar.gz",
+    "auto_asset": true,
+    "mode": "installer",
+    "gameid": "Moonlight_XR",
+    "added": 1793887522
+  },
+  {
+    "id": "framecorder",
+    "name": "framecorder",
+    "repo": "coah80/framecorder",
+    "asset": "framecorder-arm64.tar.gz",
+    "auto_asset": true,
+    "mode": "installer",
+    "gameid": "framecorder",
+    "added": 1793887522
+  },
+  {
+    "id": "baiji",
+    "name": "Baiji VR",
+    "repo": "simplysanatori/BaijiVRPlus",
+    "asset": "baiji-*-arm64.tar.gz",
+    "auto_asset": true,
+    "mode": "installer",
+    "gameid": "Baiji",
+    "added": 1793887522
+  },
+  {
+    "id": "frame-thing",
+    "name": "Frame Thing",
+    "repo": "someone/frame-thing",
+    "asset": "frame-thing-*-arm64.AppImage",
+    "auto_asset": true,
+    "mode": "auto",
+    "gameid": "Frame_Thing",
+    "added": 1795000000
+  },
+  {
+    "id": "toolx",
+    "name": "Tool X",
+    "repo": "someone/toolx",
+    "asset": "toolx-*-aarch64.tar.gz",
+    "auto_asset": true,
+    "mode": "installer",
+    "gameid": "Tool_X",
+    "added": 1795000000
+  },
+  {
+    "id": "my-xash",
+    "name": "Half-Life",
+    "repo": "Cogential/xash3d-frame",
+    "asset": "xash-frame-arm64.zip",
+    "auto_asset": true,
+    "mode": "game",
+    "gameid": "Half_Life",
+    "added": 1795000000
+  },
+  {
+    "id": "rtcw",
+    "prereleases": true
+  },
+  {
+    "id": "ff7",
+    "hidden": true
+  }
+]

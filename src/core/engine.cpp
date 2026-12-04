@@ -934,6 +934,9 @@ ImportReport Engine::importJson(const QByteArray& data) {
     QJsonParseError pe;
     const QJsonDocument doc = QJsonDocument::fromJson(data, &pe);
     if (doc.isNull()) { rep.messages << "not JSON: " + pe.errorString(); return rep; }
+    // Obtainium's export: its apps carry additionalSettings (a bare list in old versions).
+    const QJsonArray list = doc.isArray() ? doc.array() : doc.object()["apps"].toArray();
+    if (!list.isEmpty() && list.first().toObject().contains("additionalSettings")) return importObtainium(data);
     if (doc.isArray()) return importFrameUpdates(data);   // frame-updates apps.json
     const QJsonObject root = doc.object();
     if (root.contains("apps") && root["apps"].isArray()) {
@@ -1066,6 +1069,238 @@ ImportReport Engine::importFrameUpdatesFromDisk() {
     }
     readFile(h + "/.local/share/frame-updates/installed.json", installed);
     return importFrameUpdates(apps, installed);
+}
+
+namespace {
+// One app another manager brings in, with the version it installed (none when it isn't installed).
+struct Incoming { AppConfig config; QString tag; qint64 time = 0; bool trust = false; };
+
+// The repos we track, also under the catalog's current name (BaijiVR is BaijiVRPlus now).
+QSet<QString> trackedKeys(const QList<AppConfig>& apps) {
+    QSet<QString> keys;
+    for (const auto& a : apps) {
+        const RepoRef r = sources::repoOf(a);
+        keys << r.key().toLower();
+        if (r.kind == SourceKind::GitHub)
+            if (const auto own = catalog::builtInFor(r.slug())) keys << sources::parse(own->entry.config.url).key().toLower();
+    }
+    return keys;
+}
+
+// A GitHub repo the catalog knows comes in the catalog's way; anything else as the other manager had it.
+AppConfig configFor(const RepoRef& ref, const QString& id, const QString& name) {
+    if (ref.kind == SourceKind::GitHub)
+        if (const auto own = catalog::builtInFor(ref.slug())) return own->entry.config;
+    AppConfig c;
+    c.id = id.toLower();
+    c.name = name.isEmpty() ? ref.name : name;
+    c.author = ref.owner.section('/', 0, 0);
+    c.url = ref.url();
+    if (ref.kind != SourceKind::GitHub) c.source = sources::kindName(ref.kind);
+    c.options.fallbackToOlderReleases = true;
+    return c;
+}
+
+// Frametanium's list as its catalog() builds it: built-ins by id, the user's entries change or add, a repo the
+// user added replaces the built-in one, hidden ones go. Brings the installed ones and the ones the user added.
+QList<Incoming> fromFrametanium(const QByteArray& builtinJson, const QByteArray& userJson, const QByteArray& installedJson,
+                                const QString& home) {
+    QMap<QString, QJsonObject> apps;
+    for (const auto& v : QJsonDocument::fromJson(builtinJson).array())
+        if (const QJsonObject o = v.toObject(); !o["id"].toString().isEmpty()) apps[o["id"].toString()] = o;
+    const QJsonArray users = QJsonDocument::fromJson(userJson).array();
+    QHash<QString, QString> addedRepo;   // lowercase repo -> the user's id
+    for (const auto& v : users)
+        if (const QJsonObject o = v.toObject(); !o["id"].toString().isEmpty() && !o["repo"].toString().isEmpty())
+            addedRepo[o["repo"].toString().toLower()] = o["id"].toString();
+    for (auto it = apps.begin(); it != apps.end();)
+        it = addedRepo.value(it->value("repo").toString().toLower(), it.key()) != it.key() ? apps.erase(it) : std::next(it);
+    QSet<QString> mine;
+    for (const auto& v : users) {
+        const QJsonObject o = v.toObject();
+        const QString id = o["id"].toString();
+        if (id.isEmpty()) continue;
+        QJsonObject merged = apps.value(id);
+        for (auto k = o.begin(); k != o.end(); ++k) merged[k.key()] = k.value();
+        apps[id] = merged;
+        if (!o["hidden"].toBool() && !o["repo"].toString().isEmpty()) mine << id;   // added, not a built-in's settings
+    }
+    const QJsonObject installed = QJsonDocument::fromJson(installedJson).object();
+    QList<Incoming> out;
+    for (auto it = apps.cbegin(); it != apps.cend(); ++it) {
+        const QJsonObject& p = it.value();
+        const QString id = it.key();
+        if (p["hidden"].toBool() || id == "frametanium") continue;   // not Frametanium itself
+        const RepoRef ref = GitHub::parseRepo(p["repo"].toString());
+        if (!ref.valid() || ref.slug().compare("simplysanatori/FrametaniumPlus", Qt::CaseInsensitive) == 0) continue;
+        const QJsonObject inst = installed[id].toObject();
+        const QString mode = inst["mode"].toString(p["mode"].toString("game"));
+        // Installed the way Frametanium tells: its folder is there (games: ~/devkit-game/<gameid>).
+        const QString gameid = p["gameid"].toString();
+        const QString folder = mode == "game" ? (gameid.isEmpty() ? QString() : home + "/devkit-game/" + gameid)
+                             : mode == "auto" ? QString() : home + "/.local/share/frametanium/apps/" + id;
+        const bool present = !folder.isEmpty() && QFileInfo(folder).isDir();
+        if (!present && !mine.contains(id)) continue;   // only its catalog, not one of the user's apps
+        Incoming in;
+        in.config = configFor(ref, id, p["name"].toString());
+        AppOptions& op = in.config.options;
+        if (!catalog::builtInFor(ref.slug())) {
+            const QString asset = p["asset"].toString();
+            if (!asset.isEmpty()) op.assetRegex = globToRegex(asset);
+            if (mode == "installer") { op.kind = InstallKind::Installer; op.addToSteam = false; }
+            else if (p["type"].toString() == "appimage" || picker::isAppImage(asset)) op.kind = InstallKind::AppImage;
+        }
+        op.includePrereleases = op.includePrereleases || p["prereleases"].toBool();
+        in.trust = mode == "installer" && present;   // Frametanium already ran its installer
+        const QString tag = inst["tag"].toString();
+        if (present && !tag.isEmpty() && tag != "unknown") {
+            in.tag = tag;
+            in.time = qint64(inst["time"].toDouble());
+        }
+        out << in;
+    }
+    return out;
+}
+
+// Obtainium's export: {"apps": [...]} (or a bare list in old versions). Its installed versions are Android ones.
+QList<Incoming> fromObtainium(const QByteArray& data, ImportReport& rep) {
+    const QJsonDocument doc = QJsonDocument::fromJson(data);
+    const QJsonArray list = doc.isArray() ? doc.array() : doc.object()["apps"].toArray();
+    QList<Incoming> out;
+    int other = 0;
+    for (const auto& v : list) {
+        const QJsonObject o = v.toObject();
+        RepoRef ref = sources::parse(o["url"].toString());
+        const QString via = o["overrideSource"].toString();   // its source class when the host isn't the usual one
+        if (ref.kind == SourceKind::Unknown && via == "GitLab") ref = sources::withKind(ref, SourceKind::GitLab);
+        else if (ref.kind == SourceKind::Unknown && via == "Codeberg") ref = sources::withKind(ref, SourceKind::Forgejo);
+        else if (ref.kind == SourceKind::GitHub && !via.isEmpty() && via != "GitHub") ref = {};
+        if (!ref.valid() || ref.kind == SourceKind::Unknown) { other++; continue; }
+        const QJsonObject extra = QJsonDocument::fromJson(o["additionalSettings"].toString().toUtf8()).object();
+        Incoming in;
+        in.config = configFor(ref, ref.name, o["name"].toString());
+        AppOptions& op = in.config.options;
+        op.includePrereleases = op.includePrereleases || extra["includePrereleases"].toBool();
+        if (extra.contains("fallbackToOlderReleases")) op.fallbackToOlderReleases = extra["fallbackToOlderReleases"].toBool();
+        out << in;
+    }
+    rep.skipped += other;
+    if (other) rep.messages << QStringLiteral("%1 not on GitHub, GitLab or Codeberg").arg(other);
+    return out;
+}
+
+void addIncoming(Store& store, const QList<Incoming>& list, ImportReport& rep) {
+    QSet<QString> have = trackedKeys(store.apps());
+    for (Incoming in : list) {
+        AppConfig& c = in.config;
+        const RepoRef ref = sources::repoOf(c);
+        if (have.contains(ref.key().toLower())) { rep.skipped++; continue; }
+        have << ref.key().toLower();
+        c.id = store.uniqueId(c.id.isEmpty() ? ref.name.toLower() : c.id);
+        store.putApp(c);
+        rep.added++;
+        if (in.trust) store.setTrusted(ref.key(), true);
+        if (in.tag.isEmpty()) continue;
+        // What it installed, so it doesn't show as an update.
+        store.updateState(c.id, [&](AppState& s) {
+            s.installedVersion = version::normalize(in.tag);
+            if (in.time > 0) s.installedAt = QDateTime::fromSecsSinceEpoch(in.time);
+            if (s.kind == InstallKind::Auto) s.kind = c.options.kind;
+            if (c.options.kind == InstallKind::AppImage && s.installPath.isEmpty() && !c.options.appImagePath.isEmpty())
+                s.installPath = store.paths().expand(c.options.appImagePath);
+        });
+        store.updateExtra(c.id, [&](QJsonObject& e) { e["installedTag"] = in.tag; });
+    }
+}
+
+int newApps(const QList<Incoming>& list, const QSet<QString>& have) {
+    QSet<QString> seen;
+    for (const auto& in : list) {
+        const QString k = sources::repoOf(in.config).key().toLower();
+        if (!have.contains(k)) seen << k;
+    }
+    return int(seen.size());
+}
+
+// The newest obtainium-export*.json in ~/Downloads or ~/Documents.
+QString obtainiumExport(const QString& home) {
+    QFileInfo best;
+    for (const QString& d : {home + "/Downloads", home + "/Documents"})
+        for (const QFileInfo& f : QDir(d).entryInfoList({"obtainium-export*.json"}, QDir::Files))
+            if (!f.isSymLink() && (!best.exists() || f.lastModified() > best.lastModified())) best = f;
+    return best.exists() ? best.absoluteFilePath() : QString();
+}
+
+struct FrametaniumFiles { QByteArray builtin, user, installed; bool found = false; };
+FrametaniumFiles frametaniumFiles(const QString& home) {
+    FrametaniumFiles f;
+    const bool a = readFile(home + "/.local/share/frametanium/service/catalog.json", f.builtin);
+    const bool b = readFile(home + "/.config/frametanium/catalog.json", f.user);
+    const bool c = readFile(home + "/.config/frametanium/installed.json", f.installed);
+    f.found = a || b || c;
+    return f;
+}
+} // namespace
+
+ImportReport Engine::importFrametanium(const QByteArray& builtinJson, const QByteArray& userJson, const QByteArray& installedJson) {
+    ImportReport rep;
+    addIncoming(m_store, fromFrametanium(builtinJson, userJson, installedJson, paths().home), rep);
+    return rep;
+}
+
+ImportReport Engine::importObtainium(const QByteArray& exportJson) {
+    ImportReport rep;
+    const QList<Incoming> list = fromObtainium(exportJson, rep);
+    addIncoming(m_store, list, rep);
+    return rep;
+}
+
+QList<OtherManager> Engine::otherManagers() const {
+    QList<OtherManager> out;
+    const QString h = paths().home;
+    const QSet<QString> have = trackedKeys(m_store.apps());
+    QByteArray fu;
+    if (readFile(h + "/.config/frame-updates/apps.json", fu)) {
+        QSet<QString> fresh;
+        for (const auto& v : QJsonDocument::fromJson(fu).array()) {
+            const RepoRef r = GitHub::parseRepo(v.toObject()["repo"].toString());
+            if (!r.valid()) continue;
+            const auto own = catalog::builtInFor(r.slug());
+            const QString k = (own ? sources::parse(own->entry.config.url) : r).key().toLower();
+            if (!have.contains(k)) fresh << k;
+        }
+        if (!fresh.isEmpty()) out << OtherManager{"frame-updates", "Frame Updates", int(fresh.size()), {}};
+    }
+    if (const FrametaniumFiles f = frametaniumFiles(h); f.found)
+        if (const int n = newApps(fromFrametanium(f.builtin, f.user, f.installed, h), have))
+            out << OtherManager{"frametanium", "Frametanium", n, {}};
+    if (const QString file = obtainiumExport(h); !file.isEmpty()) {
+        QByteArray data;
+        ImportReport ignored;
+        if (readFile(file, data))
+            if (const int n = newApps(fromObtainium(data, ignored), have))
+                out << OtherManager{"obtainium", "Obtainium", n, file};
+    }
+    return out;
+}
+
+ImportReport Engine::importFromManager(const QString& key) {
+    const QString h = paths().home;
+    if (key == "frame-updates") return importFrameUpdatesFromDisk();
+    if (key == "frametanium") {
+        const FrametaniumFiles f = frametaniumFiles(h);
+        if (!f.found) { ImportReport r; r.messages << "no Frametanium lists found"; return r; }
+        return importFrametanium(f.builtin, f.user, f.installed);
+    }
+    if (key == "obtainium") {
+        QByteArray data;
+        const QString file = obtainiumExport(h);
+        if (file.isEmpty() || !readFile(file, data)) { ImportReport r; r.messages << "no obtainium-export file in Downloads or Documents"; return r; }
+        return importObtainium(data);
+    }
+    ImportReport r;
+    r.messages << "unknown app manager " + key;
+    return r;
 }
 
 } // namespace ftp

@@ -124,6 +124,14 @@ struct UninstallPlan {
 
 struct ImportReport { int added = 0; int updated = 0; int skipped = 0; QStringList messages; };
 
+// Another app manager found here, with how many of its apps aren't in our list yet.
+struct OtherManager {
+    QString key;    // frame-updates | frametanium | obtainium
+    QString name;   // Frame Updates, Frametanium, Obtainium
+    int apps = 0;
+    QString file;   // Obtainium: the export file
+};
+
 // Result of a read-only query: value or an error message.
 template <typename T> struct Result {
     std::optional<T> value;

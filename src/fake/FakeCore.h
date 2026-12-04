@@ -35,6 +35,8 @@ public:
     void setSteamGridDbKey(const QString& k) override { m_settings.hasSteamGridDbKey = !k.isEmpty(); emit settingsChanged(); }
     QByteArray exportJson() const override;
     ImportReport importJson(const QByteArray& data) override;
+    QList<OtherManager> otherManagers() const override;
+    ImportReport importFromManager(const QString& key) override;
 
     JobId checkAll() override;
     JobId check(const QString& id) override;
@@ -80,6 +82,8 @@ private:
     QString nameOf(const QString& id) const;
 
     QList<AppConfig> m_apps;
+    QList<AppConfig> m_parked;            // FTPLUS_FAKE_EMPTY: what an import brings back
+    QList<OtherManager> m_others;
     QHash<QString, AppState> m_state;
     QHash<JobId, Job> m_jobs;
     QSet<QString> m_trusted;
