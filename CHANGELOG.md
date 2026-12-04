@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.1
+
+- Pick any download when there's no Frame build; it's remembered for updates.
+- Android apps (Lepton) and Windows apps (Proton).
+- Picks the right file when a release has both an installer and a tarball.
+- Uninstall removes the files and the Steam entry, and optionally the app's data.
+- Smooth thumbstick scrolling.
+- Import from Frametanium or Obtainium on first start.
+- Self-updating apps can be updated here; nothing is track only by default.
+- Fixed: wrong SteamGridDB art, and Frame Mic Tuner and Full Keyboard downloads.
+
+### Install
+
+Download `frametanium-plus-0.1.1-linux-arm64.tar.gz` below, then:
+
+```sh
+cd ~/Downloads
+tar xzf frametanium-plus-0.1.1-linux-arm64.tar.gz
+sh frametanium-plus-0.1.1-linux-arm64/install.sh
+```
+
 ## 0.1.0
 
 First release.

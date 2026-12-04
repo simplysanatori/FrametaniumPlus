@@ -28,13 +28,13 @@ Built on [Obtainium](https://github.com/ImranR98/Obtainium): same layout and col
 
 ## Install
 
-1. On the Frame, download `frametanium-plus-0.1.0-linux-arm64.tar.gz` from [Releases](https://github.com/simplysanatori/FrametaniumPlus/releases).
+1. On the Frame, download `frametanium-plus-0.1.1-linux-arm64.tar.gz` from [Releases](https://github.com/simplysanatori/FrametaniumPlus/releases).
 2. Unpack it and run the installer:
 
    ```sh
    cd ~/Downloads
-   tar xzf frametanium-plus-0.1.0-linux-arm64.tar.gz
-   sh frametanium-plus-0.1.0-linux-arm64/install.sh
+   tar xzf frametanium-plus-0.1.1-linux-arm64.tar.gz
+   sh frametanium-plus-0.1.1-linux-arm64/install.sh
    ```
 
 3. Your Steam library now has **Frametanium Plus**.
