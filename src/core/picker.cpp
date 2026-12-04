@@ -54,6 +54,8 @@ bool isArchive(const QString& n) {
     return has(n, "\\.(tar\\.gz|tgz|tar\\.xz|txz|tar\\.zst|tzst|tar\\.bz2|tbz2|tar|zip|7z)$");
 }
 bool isAppImage(const QString& n) { return has(n, "\\.appimage$"); }
+bool isApk(const QString& n) { return has(n, "\\.apk$"); }
+bool isExe(const QString& n) { return has(n, "\\.exe$"); }
 
 int assetScore(const QString& n) {
     // Not programs, or not for this machine.
@@ -131,13 +133,20 @@ Pick pick(const QList<Release>& releases, const AppOptions& o, const QString& wa
 
 Fit fit(const QString& n) {
     if (notProgram(n)) return Fit::None;
-    if (has(n, "\\.(exe|msi)$")) return has(n, "\\.exe$") ? Fit::Windows : Fit::None;
+    if (isApk(n)) return Fit::Android;
+    if (has(n, "\\.(exe|msi)$")) return Fit::Windows;   // installers are listed, then refused
     if (has(n, kWindows)) return has(n, "\\.(zip|7z)$") ? Fit::Windows : Fit::None;
     if (!isArchive(n) && !isAppImage(n) && has(n, "\\.[a-z0-9]{1,5}$") && !has(n, "\\.(x86_64|aarch64|arm64|bin|run)$"))
         return Fit::None;
     if (has(n, kOtherOs) || has(n, kOtherOsExt) || has(n, kArm32)) return Fit::None;
     if (has(n, kX86) && !has(n, kArm64)) return Fit::X86;
     return Fit::Frame;
+}
+
+QString refusal(const QString& n) {
+    if (has(n, "\\.msi$") || (isExe(n) && has(n, kInstallerApp)))
+        return QStringLiteral("this is a Windows installer, which Frametanium Plus doesn't run; pick a portable build");
+    return {};
 }
 
 QString filterFor(const QString& name, const QString& tag) {

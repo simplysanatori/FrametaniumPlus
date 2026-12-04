@@ -194,7 +194,7 @@ private slots:
     }
 
     // Picked by hand from the download sheet: an x86-64 tarball (FEX runs it) installs as a library app;
-    // a Windows zip says what's missing.
+    // a Windows zip forced to Library app says to install it as Windows.
     void pickedX86AndWindowsBuilds() {
         QByteArray x86 = fakeAarch64Elf();
         x86[18] = char(62);   // EM_X86_64
@@ -216,7 +216,117 @@ private slots:
         eng->store().putApp(c);
         o = eng->install("pc", "v3.1", asks.ctx());
         QVERIFY(!o.ok);
-        QVERIFY2(o.message.contains("Windows build"), qPrintable(o.message));
+        QVERIFY2(o.message.contains("Windows (Proton)"), qPrintable(o.message));
+    }
+
+    // An APK: one file in the app's folder, swapped with .old like an AppImage, next to Lepton's flatscreen file
+    // and the launch wrapper. Never picked on its own; the pick sheet sets the filter and the kind.
+    void androidApk() {
+        FakeRepo repo(*srv, "o/droid");
+        repo.add("v1.0", {{"droid-1.0.apk", "apk-one"}});
+        AppConfig c = addApp("droid", "o/droid");
+        QVERIFY(!eng->install("droid", {}, JobContext{}).ok);   // no Frame download
+        c.options.assetRegex = picker::filterFor("droid-1.0.apk", "v1.0");
+        eng->store().putApp(c);   // Auto: the .apk makes it an Android app
+        Outcome o = eng->install("droid", {}, JobContext{});
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QVERIFY2(o.message.contains("install Lepton"), qPrintable(o.message));
+        const QString apk = H("Applications/droid/droid.apk");
+        QCOMPARE(readBytes(apk), QByteArray("apk-one"));
+        QVERIFY(QFileInfo::exists(H("Applications/droid/lepton-show-flatscreen")));
+        QVERIFY(QFileInfo(H("Applications/droid/lepton-launch.sh")).isExecutable());
+        QVERIFY(readBytes(H("Applications/droid/lepton-launch.sh")).contains("exec \"$@\""));
+        AppState st = eng->store().state("droid");
+        QCOMPARE(st.kind, InstallKind::Android);
+        QCOMPARE(st.installPath, apk);
+
+        // With Lepton there: no warning. The update keeps the old APK for rollback.
+        writeText(H(".local/share/Steam/steamapps/common/Lepton/lepton"), "#!/bin/sh\n");
+        QFile::setPermissions(H(".local/share/Steam/steamapps/common/Lepton/lepton"), QFile::ReadOwner | QFile::ExeOwner);
+        repo.add("v1.1", {{"droid-1.1.apk", "apk-two"}});
+        o = eng->install("droid", {}, JobContext{});
+        QVERIFY2(o.ok && !o.message.contains("Lepton"), qPrintable(o.message));
+        QCOMPARE(readBytes(apk), QByteArray("apk-two"));
+        QCOMPARE(readBytes(apk + ".old"), QByteArray("apk-one"));
+        // A check reads the installed version back from the file.
+        QVERIFY(eng->check("droid", {}).ok);
+        QCOMPARE(eng->store().state("droid").installedVersion, QString("1.1"));
+        QCOMPARE(eng->store().state("droid").kind, InstallKind::Android);
+        QVERIFY(eng->rollback("droid", JobContext{}).ok);
+        QCOMPARE(readBytes(apk), QByteArray("apk-one"));
+        QCOMPARE(eng->store().state("droid").installedVersion, QString("1.0"));
+
+        const UninstallPlan plan = eng->uninstallPlan("droid");
+        QCOMPARE(plan.files, QStringList{H("Applications/droid")});
+        QVERIFY(eng->remove("droid", true, JobContext{}).ok);
+        QVERIFY(!QFileInfo::exists(H("Applications/droid")));
+    }
+
+    // Windows: a zip unpacks like a library app (no run.sh; Steam starts the .exe through current), a bare .exe is
+    // placed like a program file, and setups are refused before the download.
+    void windowsBuilds() {
+        FakeRepo repo(*srv, "o/game");
+        const QByteArray zip1 = tarGz({{"Game/Game.exe", "MZ1"}, {"Game/UnityCrashHandler64.exe", "MZ"},
+                                       {"Game/unins000.exe", "MZ"}, {"Game/Game_Data/level", "1"}});
+        repo.add("v1", {{"Game-1-windows.zip", zip1}, {"Game-1-arm64.apk", "apk"}});
+        AppConfig c = addApp("game", "o/game");
+        c.options.assetRegex = picker::filterFor("Game-1-windows.zip", "v1");
+        eng->store().putApp(c);
+        Asks asks;
+        Outcome o = eng->install("game", {}, asks.ctx());
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QVERIFY(asks.kinds.isEmpty());
+        AppState st = eng->store().state("game");
+        QCOMPARE(st.kind, InstallKind::Windows);
+        QCOMPARE(st.installPath, H("Applications/game"));
+        QCOMPARE(eng->store().app("game")->options.program, QString("Game.exe"));
+        QCOMPARE(QFileInfo(H("Applications/game/current")).symLinkTarget(), H("Applications/game/1"));
+        QCOMPARE(readBytes(H("Applications/game/current/Game.exe")), QByteArray("MZ1"));
+        QVERIFY(!QFileInfo::exists(H("Applications/game/run.sh")));
+        // An update keeps the save the game wrote next to itself; rollback switches current back.
+        writeText(H("Applications/game/current/save.dat"), "mine");
+        repo.add("v2", {{"Game-2-windows.zip", tarGz({{"Game/Game.exe", "MZ2"}})}});
+        QVERIFY(eng->install("game", {}, asks.ctx()).ok);
+        QCOMPARE(readBytes(H("Applications/game/current/save.dat")), QByteArray("mine"));
+        QVERIFY(eng->check("game", {}).ok);
+        QCOMPARE(eng->store().state("game").installedVersion, QString("2"));
+        QVERIFY(eng->rollback("game", asks.ctx()).ok);
+        QCOMPARE(readBytes(H("Applications/game/current/Game.exe")), QByteArray("MZ1"));
+        QCOMPARE(eng->uninstallPlan("game").files, QStringList{H("Applications/game")});
+
+        // Two programs at the top: asked, as with Linux programs.
+        FakeRepo two(*srv, "o/two");
+        two.add("v1", {{"two-win64.zip", tarGz({{"a.exe", "MZ"}, {"b.exe", "MZ"}, {"sub/c.exe", "MZ"}})}});
+        c = addApp("two", "o/two", InstallKind::Windows);
+        c.options.assetRegex = "win64";
+        eng->store().putApp(c);
+        asks.answer = [](ConfirmKind k, const QVariantMap& d) { return k == ConfirmKind::PickProgram ? d["choices"].toStringList().last() : QString("no"); };
+        QVERIFY(eng->install("two", {}, asks.ctx()).ok);
+        QCOMPARE(asks.details.last()["choices"].toStringList(), (QStringList{"a.exe", "b.exe"}));
+        QCOMPARE(eng->store().app("two")->options.program, QString("b.exe"));
+
+        // A bare .exe: <id>.exe in the app's folder, the old one kept.
+        FakeRepo bare(*srv, "o/bare");
+        bare.add("v1", {{"Bare-1.exe", "MZ-one"}, {"Bare-Setup-1.exe", "setup"}});
+        c = addApp("bare", "o/bare");
+        c.options.assetRegex = "^Bare-\\d.*\\.exe$";
+        eng->store().putApp(c);
+        QVERIFY(eng->install("bare", {}, JobContext{}).ok);
+        QCOMPARE(eng->store().state("bare").kind, InstallKind::Windows);
+        QCOMPARE(readBytes(H("Applications/bare/bare.exe")), QByteArray("MZ-one"));
+        bare.add("v2", {{"Bare-2.exe", "MZ-two"}});
+        QVERIFY(eng->install("bare", {}, JobContext{}).ok);
+        QCOMPARE(readBytes(H("Applications/bare/bare.exe.old")), QByteArray("MZ-one"));
+        QVERIFY(eng->rollback("bare", JobContext{}).ok);
+        QCOMPARE(readBytes(H("Applications/bare/bare.exe")), QByteArray("MZ-one"));
+
+        // Installers: refused, nothing downloaded or changed.
+        c.options.assetRegex = "Setup";
+        eng->store().putApp(c);
+        o = eng->install("bare", "v1", JobContext{});
+        QVERIFY(!o.ok);
+        QVERIFY2(o.message.contains("Windows installer"), qPrintable(o.message));
+        QCOMPARE(readBytes(H("Applications/bare/bare.exe")), QByteArray("MZ-one"));
     }
 
     // What Frametanium installed stays installed, and up to date, after our first check.

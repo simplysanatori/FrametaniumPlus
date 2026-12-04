@@ -181,10 +181,28 @@ private slots:
         QCOMPARE(picker::fit("framecorder-x86_64.AppImage"), picker::Fit::X86);
         QCOMPARE(picker::fit("FramePort-linux-x64.tar.gz"), picker::Fit::X86);
         QCOMPARE(picker::fit("FramePort-windows-x64.zip"), picker::Fit::Windows);
+        QCOMPARE(picker::fit("Game.exe"), picker::Fit::Windows);
+        QCOMPARE(picker::fit("framemate.apk"), picker::Fit::Android);
+        // Windows installers are listed, then refused; portable builds and APKs aren't.
         QCOMPARE(picker::fit("framecorder-setup.exe"), picker::Fit::Windows);
-        for (const char* none : {"SHA256SUMS", "x.tar.gz.sig", "FramePort-macos-arm64.zip", "framemate.apk", "framemate-agent.flatpak",
-                                 "frametop.framedrop.json", "x.msi", "FramePort-tour.mp4", "frameport-1.4.1-py3-none-any.whl"})
+        QCOMPARE(picker::fit("x.msi"), picker::Fit::Windows);
+        for (const char* no : {"framecorder-setup.exe", "x.msi", "Tool_Installer_1.2.exe"}) QVERIFY2(!picker::refusal(no).isEmpty(), no);
+        for (const char* yes : {"Game.exe", "FramePort-windows-x64.zip", "framemate.apk", "tool-arm64.tar.gz"})
+            QVERIFY2(picker::refusal(yes).isEmpty(), yes);
+        for (const char* none : {"SHA256SUMS", "x.tar.gz.sig", "FramePort-macos-arm64.zip", "framemate.aab", "framemate-agent.flatpak",
+                                 "frametop.framedrop.json", "FramePort-tour.mp4", "frameport-1.4.1-py3-none-any.whl"})
             QVERIFY2(picker::fit(none) == picker::Fit::None, none);
+        // The automatic pick never takes an APK or an .exe, even when it's the only file: the pick sheet offers them.
+        auto release = [](const QStringList& names) {
+            Release r;
+            r.tag = "v1";
+            for (const auto& n : names) r.assets << Asset{n, "u", 1, ""};
+            return QList<Release>{r};
+        };
+        QCOMPARE(picker::pick(release({"app-arm64.apk", "app-linux-arm64.tar.gz", "app.exe"}), {}).asset()->name,
+                 QString("app-linux-arm64.tar.gz"));
+        QVERIFY(!picker::pick(release({"app-arm64.apk"}), {}).release);
+        QVERIFY(!picker::pick(release({"app.exe"}), {}).release);
         const QString f = picker::filterFor("frame-mic-tuner-0.4.1.tar.gz", "v0.4.1");
         const QRegularExpression re(f, QRegularExpression::CaseInsensitiveOption);
         QVERIFY(re.match("frame-mic-tuner-0.4.1.tar.gz").hasMatch());

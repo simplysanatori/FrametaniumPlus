@@ -30,6 +30,9 @@ def evaluate(expr):
         shortcuts.setdefault(i, {}).update(name=a['name'], exe=a['exe'], dir=a['dir'], vr=a['vr']); return 1
     if op == 'read': return {'name': shortcuts[i]['name']} if i in shortcuts else None
     if op == 'remove': shortcuts.pop(i, None); return 1
+    if op == 'tools':
+        return [{'name': 'proton_experimental', 'display': 'Proton Experimental'}, {'name': 'proton_10', 'display': 'Proton 10.0-3'}]
+    if op == 'compat': shortcuts.setdefault(i, {}).update(tool=a['tool'], opts=a['opts']); return 1
     return 1   # art, icon
 
 def recv_exact(c, n):

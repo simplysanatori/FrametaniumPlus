@@ -62,7 +62,7 @@ Open an app, then **Options**.
 
 | Option | What it does |
 | --- | --- |
-| Install as | Auto, Its installer, Library app, AppImage, Track only |
+| Install as | Auto, Its installer, Library app, AppImage, Android app (Lepton), Windows (Proton), Track only |
 | Include prereleases | Also update to pre-releases |
 | Fallback to older releases | When the latest has no download for the Frame |
 | Add to Steam | Give it an entry in the Steam library |
@@ -80,6 +80,8 @@ The app page also has **Roll back**, **Mark as updated**, **Install another vers
 - **Its installer**: the release has an `install.sh`. It runs the first time only after you press **Trust and install**. Later updates run it without asking.
 - **AppImage**: the new AppImage replaces the old one. The old one is kept as `.old`.
 - **Library app**: unpacked to `~/Applications/<id>/<version>`, with a `current` link to the one in use.
+- **Android app (Lepton)**: an APK picked in **Pick a download**, kept as `~/Applications/<id>/<id>.apk` (old one as `.old`). Its Steam entry runs it through Lepton (Steam → Library → Tools); the first start takes about 30 seconds.
+- **Windows (Proton)**: a zip unpacks like a library app and Steam starts its `.exe`; a single `.exe` is kept like an AppImage. Its Steam entry gets the newest Proton. Setup `.exe` and `.msi` installers aren't run.
 - **Track only**: shows new releases and doesn't install anything.
 
 **Auto** picks one from what the release contains.

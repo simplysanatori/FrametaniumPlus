@@ -42,6 +42,7 @@ The technical detail kept out of the README: how it works, how to build and test
 - **Installer:** `bash install.sh` with stdin closed, a cleaned environment, `FRAMETANIUM_PLUS=1`, `FRAME_UPDATES_SRC`, and the app's `installerArgs` (FrameYap needs `--yes`). Trust is per repo; catalog and Frame Updates imports are pre-trusted.
 - **AppImage:** swapped in by rename, the old file kept as `.old`.
 - **Library app:** `~/Applications/<id>/<version>` with a `current` symlink.
+- **Android (Lepton):** `~/Applications/<id>/<id>.apk`, swapped like an AppImage, with `lepton-show-flatscreen` and `lepton-launch.sh` (turns off Lepton's Android home screen through adb) next to it. **Windows (Proton):** a zip is placed like a library app without `run.sh` (Steam's exe is `current/<program>.exe`), a bare `.exe` like an AppImage. Uninstall offers `steamapps/compatdata/<appid>` (Proton prefix, Lepton's app data) as data.
 - Archives are unpacked with libarchive, refusing absolute paths, `..` and links out of the tree.
 - The installed version comes from, in order: the app's `versionFile` (a file, a symlink's target name, or a git checkout's highest tag on HEAD), the `current` symlink, the AppImage's sha256 against release digests, or what the last install recorded.
 - Git-describe versions (`1.4.2-115-gaad5eb6e5`) are dev builds. Update All never touches them.
@@ -52,6 +53,7 @@ The technical detail kept out of the README: how it works, how to build and test
 Steam's CEF debugger on `127.0.0.1:8080` (SharedJSContext):
 
 - `SteamClient.Apps.AddShortcut`, `SetShortcutName/Exe/StartDir/IsVR`, `SetCustomArtworkForApp` (0 portrait, 1 hero, 2 logo, 3 wide), `SetShortcutIcon`, `RemoveShortcut`.
+- Android and Windows apps: `SpecifyCompatTool(appid, tool)` and `SetShortcutLaunchOptions(appid, options)`, once on a new entry (recorded as `compatTool` in the state's extra). APKs get `lepton` and `<appDir>/lepton-launch.sh %command%`; Windows gets the newest `Proton N` by display name from `GetAvailableCompatTools(appid)` (`strToolName`, `strDisplayName`; `SteamClient.Settings.GetGlobalCompatTools()` when that is empty), else Proton Experimental. `pickProton` in `cefsteam.cpp` is the one place to fix the choice.
 - Existing entries are found by exe through `RegisterForAppDetails` (`strShortcutExe`, quoted). An exe ending in `/` matches by folder, for entries an app's own installer made. `GetShortcutDataForPath` only describes a path; it doesn't find entries.
 - Steam keeps the HTTP socket open: read to Content-Length or the last chunk.
 

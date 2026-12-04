@@ -1,5 +1,7 @@
 #include "AppDetail.h"
 #include "JobTracker.h"
+#include "../core/install/kinds.h"
+#include "../core/paths.h"
 #include "../core/picker.h"
 #include <QRegularExpression>
 
@@ -110,7 +112,10 @@ QVariantList AppDetail::downloads(const QString& tag) const {
         out << QVariantMap{
             {"name", a.name},
             {"size", a.size > 0 ? QStringLiteral("%1 MB").arg(qMax<qint64>(1, a.size / 1048576)) : QString()},
-            {"fit", f == picker::Fit::X86 ? "x86" : f == picker::Fit::Windows ? "windows" : "frame"},
+            {"fit", f == picker::Fit::X86       ? "x86"
+                    : f == picker::Fit::Windows ? "windows"
+                    : f == picker::Fit::Android ? "android"
+                                                : "frame"},
             {"recommended", best.size() == 1 && best.first().name == a.name},
         };
     }
@@ -123,19 +128,27 @@ QVariantList AppDetail::downloads(const QString& tag) const {
 void AppDetail::installFile(const QString& tag, const QString& name) {
     if (!m_exists || name.isEmpty()) return;
     // Refused before anything is saved or downloaded.
-    if (picker::fit(name) == picker::Fit::Windows) {
-        emit Services::jobs->message(tr("Windows builds need Proton, which Frametanium Plus can't set up yet"), true);
+    if (!picker::refusal(name).isEmpty()) {
+        emit Services::jobs->message(tr("Windows installers can't be installed here. Pick a portable build."), true);
         return;
     }
     AppConfig c = m_cfg;
     c.options.assetRegex = picker::filterFor(name, tag);
     c.options.trackOnly = false;
-    // The kind follows the file: an AppImage, or an archive (its install.sh, else a library app).
-    c.options.kind = picker::isAppImage(name) ? InstallKind::AppImage : InstallKind::Auto;
+    // The kind follows the file: an APK, a Windows build, an AppImage, or an archive (its install.sh, else a
+    // library app). Another kind finds its program again.
+    const picker::Fit f = picker::fit(name);
+    c.options.kind = f == picker::Fit::Android    ? InstallKind::Android
+                     : f == picker::Fit::Windows  ? InstallKind::Windows
+                     : picker::isAppImage(name)   ? InstallKind::AppImage
+                                                  : InstallKind::Auto;
+    if (c.options.kind != m_cfg.options.kind) c.options.program.clear();
     c.options.note.clear();
     Services::core->updateApp(c);
     Services::jobs->install(m_id, tag == downloadsTag() ? QString() : tag);
 }
+
+bool AppDetail::leptonInstalled() const { return ftp::install::leptonInstalled(Paths::fromEnvironment().home); }
 
 void AppDetail::install(const QString& tag) { Services::jobs->install(m_id, tag); }
 void AppDetail::check() { Services::jobs->check(m_id); }

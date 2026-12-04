@@ -17,6 +17,8 @@ public:
     bool removeShortcut(SteamAppId appid, QString* error) override;
     bool setArtwork(SteamAppId appid, ArtKind kind, const QByteArray& data, const QString& mime, QString* error) override;
     bool setIcon(SteamAppId appid, const QString& iconPath, QString* error) override;
+    std::optional<QList<CompatTool>> compatTools(SteamAppId appid, QString* error) override;
+    bool setCompatTool(SteamAppId appid, const QString& tool, const QString& launchOptions, QString* error) override;
 
     // The scripts (unit-tested).
     static QString script(const char* op, const QJsonObject& args);

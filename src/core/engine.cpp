@@ -226,9 +226,11 @@ Engine::Installed Engine::detectInstalled(const AppConfig& app, const AppState& 
         const QString v = readVersionFile(paths().expand(o.versionFile));
         if (!v.isEmpty()) return {version::normalize(v), "version file"};
     }
-    // Library app: the current symlink.
+    // Library app (or an unpacked Windows build): the current symlink.
     const QString cur = install::currentVersionDir(appDir(app.id));
-    if (!cur.isEmpty() && (st.kind == InstallKind::LibraryApp || o.kind == InstallKind::LibraryApp || st.kind == InstallKind::Auto))
+    const bool folder = st.kind == InstallKind::LibraryApp || o.kind == InstallKind::LibraryApp || st.kind == InstallKind::Auto ||
+                        (st.kind == InstallKind::Windows && !oneFile(app.id, st));
+    if (!cur.isEmpty() && folder)
         if (QFileInfo::exists(appDir(app.id) + "/" + cur)) return {version::normalize(cur.section(".reinstall", 0, 0)), "symlink"};
     // A single file (AppImage): sha256 against the release digests, remembered by mtime.
     const QString file = programPath(app, st);
@@ -250,15 +252,24 @@ Engine::Installed Engine::detectInstalled(const AppConfig& app, const AppState& 
     return {};
 }
 
+// One file: an AppImage, an APK, or a bare Windows .exe. An unpacked Windows build is the app folder.
+bool Engine::oneFile(const QString& id, const AppState& st) const {
+    return st.kind == InstallKind::AppImage || st.kind == InstallKind::Android ||
+           (st.kind == InstallKind::Windows && st.installPath != appDir(id));
+}
+
 QString Engine::programPath(const AppConfig& app, const AppState& st, const QString& assetName) const {
     if (!app.options.appImagePath.isEmpty()) return paths().expand(app.options.appImagePath);
-    if ((st.kind == InstallKind::AppImage) && !st.installPath.isEmpty()) return st.installPath;
-    if (!assetName.isEmpty()) {
-        const bool appImage = picker::isAppImage(assetName);
-        return appDir(app.id) + "/" + app.id + (appImage ? ".AppImage" : "");
-    }
-    if (app.options.kind == InstallKind::AppImage) return appDir(app.id) + "/" + app.id + ".AppImage";
-    return {};
+    // Installing (assetName set) reuses only an AppImage's path: an APK or .exe there would take the wrong name.
+    if ((assetName.isEmpty() ? oneFile(app.id, st) : st.kind == InstallKind::AppImage) && !st.installPath.isEmpty())
+        return st.installPath;
+    const QString name = !assetName.isEmpty()                         ? assetName
+                         : app.options.kind == InstallKind::AppImage ? QStringLiteral(".AppImage")
+                         : app.options.kind == InstallKind::Android  ? QStringLiteral(".apk")
+                                                                     : QString();
+    if (name.isEmpty()) return {};
+    const char* ext = picker::isAppImage(name) ? ".AppImage" : picker::isApk(name) ? ".apk" : picker::isExe(name) ? ".exe" : "";
+    return appDir(app.id) + "/" + app.id + ext;
 }
 
 QStringList Engine::watchPaths(const AppConfig& app, const AppState& st) const {
@@ -383,6 +394,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     } else {
         asset = *p.asset();
     }
+    if (const QString no = picker::refusal(asset.name); !no.isEmpty()) return Outcome::bad(no);
     if (ctx.stop()) return cancelled();
 
     // Never while it runs: checked before the download.
@@ -427,8 +439,13 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     InstallKind kind = app.options.kind;
     if (!app.options.installerPath.isEmpty()) kind = InstallKind::Installer;
     const bool archive = picker::isArchive(asset.name);
+    if (kind == InstallKind::Auto && picker::isApk(asset.name)) kind = InstallKind::Android;
+    if (kind == InstallKind::Auto && picker::isExe(asset.name)) kind = InstallKind::Windows;
     if (kind == InstallKind::Auto && !archive) kind = InstallKind::AppImage;
     if (kind == InstallKind::AppImage && archive) return Outcome::bad(QStringLiteral("the download is an archive, not a program"));
+    if (kind == InstallKind::Android && !picker::isApk(asset.name)) return Outcome::bad(QStringLiteral("the download is not an APK"));
+    if (kind == InstallKind::Windows && !archive && !picker::isExe(asset.name))
+        return Outcome::bad(QStringLiteral("the download is not a Windows program"));
 
     QString root, script;
     if (archive) {
@@ -442,7 +459,13 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
                 return Outcome::bad(QStringLiteral("%1 is not in this release").arg(f));
             script = QFileInfo(root + "/" + f).absoluteFilePath();
         }
-        if (kind == InstallKind::Auto) kind = script.isEmpty() ? InstallKind::LibraryApp : InstallKind::Installer;
+        if (kind == InstallKind::Auto) {
+            // No install.sh: a library app, or a Windows build when there's nothing for Linux but an .exe.
+            const bool windows = picker::fit(asset.name) == picker::Fit::Windows ||
+                                 (app.options.program.isEmpty() && !QFileInfo(root + "/run.sh").isFile() &&
+                                  install::findPrograms(root).isEmpty() && !install::findWindowsPrograms(root).isEmpty());
+            kind = !script.isEmpty() ? InstallKind::Installer : windows ? InstallKind::Windows : InstallKind::LibraryApp;
+        }
     }
     if (ctx.stop()) return cancelled();
 
@@ -480,7 +503,19 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         QString e;
         if (!install::swapProgram(file, installPath, &e)) return Outcome::bad(e);
         log(id, installPath + " replaced (the previous one is " + installPath + ".old)");
-    } else {   // library app
+    } else if (kind == InstallKind::Android || (kind == InstallKind::Windows && !archive)) {
+        // One file in the app's folder, swapped like an AppImage; its Steam entry runs it through Lepton or Proton.
+        const QString dir = appDir(id);
+        installPath = dir + "/" + id + (kind == InstallKind::Android ? ".apk" : ".exe");
+        QString e;
+        if (!install::swapProgram(file, installPath, &e)) return Outcome::bad(e);
+        // Lepton shows the app's 2D window in SteamVR when this file is next to the APK.
+        if (kind == InstallKind::Android && (!atomicWrite(dir + "/lepton-show-flatscreen", {}, 0644, &e) ||
+                                             !atomicWrite(dir + "/lepton-launch.sh", install::leptonLauncherScript(), 0755, &e)))
+            return Outcome::bad(e);
+        log(id, installPath + " replaced (the previous one is " + installPath + ".old)");
+    } else {   // library app, or an unpacked Windows build (no run.sh: Steam starts its .exe)
+        const bool windows = kind == InstallKind::Windows;
         const QString dir = appDir(id);
         const QString vdir = install::safeVersionDir(version::normalize(rel.tag));
         if (vdir.isEmpty()) return Outcome::bad(QStringLiteral("cannot use the version name %1").arg(rel.tag));
@@ -488,12 +523,12 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         if (!program.isEmpty()) {
             if (!install::validProgram(program)) return Outcome::bad(QStringLiteral("the program to run is not inside the app"));
             if (!QFileInfo(root + "/" + program).isFile()) return Outcome::bad(QStringLiteral("%1 is not in this release").arg(program));
-        } else if (!QFileInfo(root + "/run.sh").isFile()) {
-            const QStringList found = install::findPrograms(root);
+        } else if (windows || !QFileInfo(root + "/run.sh").isFile()) {
+            const QStringList found = windows ? install::findWindowsPrograms(root) : install::findPrograms(root);
             if (found.isEmpty()) {
-                // A Windows build would need Proton set on its Steam entry: not done here yet.
+                if (windows) return Outcome::bad(QStringLiteral("no .exe at the top of the download"));
                 QDirIterator exe(root, {"*.exe", "*.EXE"}, QDir::Files, QDirIterator::Subdirectories);
-                if (exe.hasNext()) return Outcome::bad(QStringLiteral("this is a Windows build; Frametanium Plus can't set it up with Proton yet"));
+                if (exe.hasNext()) return Outcome::bad(QStringLiteral("this is a Windows build: install it as Windows (Proton)"));
                 return Outcome::bad(QStringLiteral("no program for the Frame found in the download"));
             }
             if (found.size() == 1) program = found.first();
@@ -515,7 +550,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
             if (!QDir(dir).rename(vdir, aside) || !install::switchCurrent(dir, aside, &e)) return Outcome::bad(QStringLiteral("cannot reinstall"));
         }
         if (!install::placeVersion(root, dir, vdir, &e)) return Outcome::bad(e);
-        if (!atomicWrite(dir + "/run.sh", install::launcherScript(program), 0755, &e)) return Outcome::bad(e);
+        if (!windows && !atomicWrite(dir + "/run.sh", install::launcherScript(program), 0755, &e)) return Outcome::bad(e);
         if (!install::switchCurrent(dir, vdir, &e)) return Outcome::bad(e);
         // Keep the one to roll back to: the old current, or on a reinstall the previous one we already had.
         const QString prevDir = install::safeVersionDir(cur != vdir ? oldVersion : before.previousVersion);
@@ -551,7 +586,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         if (!sameVersion && !oldTag.isEmpty()) e["previousTag"] = oldTag;
         else if (!sameVersion && !oldVersion.isEmpty()) e["previousTag"] = oldVersion;
         e["installedTag"] = rel.tag;
-        if (kind == InstallKind::AppImage) {
+        if (kind != InstallKind::Installer && QFileInfo(installPath).isFile()) {   // one file: no rehash on every check
             e["mtime"] = double(QFileInfo(installPath).lastModified().toMSecsSinceEpoch());
             e["mtimeVersion"] = newVersion;
         }
@@ -559,11 +594,17 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     log(id, QStringLiteral("installed %1 (%2, %3)").arg(rel.tag, json::kindName(kind), verified ? "verified" : "not verified"));
 
     QString note;
+    if (kind == InstallKind::Android && !install::leptonInstalled(paths().home)) {
+        note = QStringLiteral("; install Lepton from Steam → Library → Tools before starting it");
+        log(id, "Lepton is not installed");
+    }
     const bool ownEntry = kind == InstallKind::Installer && !app.options.program.startsWith("~/") && !app.options.program.startsWith('/');
-    if (!ownEntry && app.options.addToSteam && m_steam) {
+    // APKs and Windows programs only start from their Steam entry: it's always made.
+    const bool needsEntry = kind == InstallKind::Android || kind == InstallKind::Windows;
+    if (!ownEntry && (app.options.addToSteam || needsEntry) && m_steam) {
         ctx.step(id, QStringLiteral("Adding to Steam"), 95);
         const Outcome s = steamAfterInstall(app, ctx);
-        if (!s.ok) note = "; not added to Steam: " + s.message;
+        if (!s.ok) note += "; not added to Steam: " + s.message;
         else autoArt(app, ctx);
     }
     ctx.step(id, QStringLiteral("Done"), 100);
@@ -594,9 +635,9 @@ Outcome Engine::rollback(const QString& id, const JobContext& ctx) {
         return fail(id, QStringLiteral("%1 is running (%2): close it first").arg(app->name, r->name));
     ctx.step(id, QStringLiteral("Rolling back"), 50);
     QString e;
-    if (st.kind == InstallKind::AppImage) {
+    if (oneFile(id, st)) {
         if (!install::rollbackProgram(st.installPath, &e)) return fail(id, e);
-    } else if (st.kind == InstallKind::LibraryApp) {
+    } else if (st.kind == InstallKind::LibraryApp || st.kind == InstallKind::Windows) {
         const QString vdir = install::safeVersionDir(st.previousVersion);
         if (vdir.isEmpty() || !QFileInfo(appDir(id) + "/" + vdir).isDir()) return fail(id, QStringLiteral("the previous version is not kept"));
         if (!install::switchCurrent(appDir(id), vdir, &e)) return fail(id, e);
@@ -623,7 +664,8 @@ namespace {
 // Folders apps share: never deleted, whatever an app says.
 const QStringList kShared{".config", ".local", ".local/share", ".local/bin", ".local/lib", ".local/state", ".cache", ".var",
                           ".var/app", ".steam", ".local/share/Steam", ".local/share/Steam/steamapps",
-                          ".local/share/Steam/steamapps/common", ".local/share/applications", ".local/share/icons",
+                          ".local/share/Steam/steamapps/common", ".local/share/Steam/steamapps/compatdata",
+                          ".local/share/applications", ".local/share/icons",
                           ".config/systemd", ".config/systemd/user", "Applications", "Games", "Documents", "Downloads",
                           "Desktop", "Music", "Pictures", "Videos", "bin", "src", "snap"};
 }
@@ -643,6 +685,10 @@ bool Engine::ownedPath(const QString& path) const {
         if (clean == o || clean.startsWith(o + "/") || o.startsWith(clean + "/")) return false;
     }
     return !rel.contains("frametanium-plus");   // the app itself and its Dev copy
+}
+
+QString Engine::compatDataDir(SteamAppId appid) const {
+    return paths().home + "/.local/share/Steam/steamapps/compatdata/" + QString::number(appid);
 }
 
 QString Engine::keptUninstallerDir(const QString& id) const { return paths().dataDir + "/uninstallers/" + id; }
@@ -682,8 +728,11 @@ UninstallPlan Engine::uninstallPlan(const QString& id) const {
         if (!QFileInfo::exists(p)) return;
         if (ownedPath(p)) to << QDir::cleanPath(p); else unsafe = true;
     };
-    if (kind == InstallKind::LibraryApp) {
+    const bool folder = kind == InstallKind::LibraryApp || kind == InstallKind::Android || kind == InstallKind::Windows;
+    if (folder) {
         take(plan.files, appDir(id));
+        // The Proton prefix or Lepton's Android data, made by Steam for this entry alone.
+        if (st.steamAppId && kind != InstallKind::LibraryApp) take(plan.dataPaths, compatDataDir(*st.steamAppId));
     } else if (kind == InstallKind::AppImage) {
         const QString f = st.installPath.isEmpty() ? programPath(*app, st) : st.installPath;
         if (QFileInfo(f).isFile()) { take(plan.files, f); take(plan.files, f + ".old"); }
@@ -707,7 +756,7 @@ UninstallPlan Engine::uninstallPlan(const QString& id) const {
     plan.steamEntry = st.steamAppId.has_value();
     if (plan.files.isEmpty() && plan.script.isEmpty()) {
         plan.blocked = unsafe ? QStringLiteral("its files are outside what Frametanium Plus may delete")
-                       : kind == InstallKind::LibraryApp || kind == InstallKind::AppImage || st.installedVersion.isEmpty()
+                       : folder || kind == InstallKind::AppImage || st.installedVersion.isEmpty()
                            ? QStringLiteral("it isn't installed")
                            : QStringLiteral("no uninstaller is known for it");
         plan.dataPaths.clear();
@@ -765,10 +814,15 @@ Outcome Engine::steamAfterInstall(const AppConfig& app, const JobContext& ctx) {
     Q_UNUSED(ctx);
     const AppState st = m_store.state(app.id);
     // An installer that makes no Steam entry of its own: "program" names what it installed (~/... or /...).
-    const QString prog = app.options.program;
+    // Read again: the install may just have found it.
+    const QString prog = m_store.app(app.id).value_or(app).options.program;
     const bool progPath = st.kind == InstallKind::Installer && (prog.startsWith("~/") || prog.startsWith('/'));
+    // An unpacked Windows build: its .exe through `current`, so updates and rollbacks keep the same entry.
+    const bool winDir = st.kind == InstallKind::Windows && !oneFile(app.id, st);
     const QString exe = st.kind == InstallKind::LibraryApp ? appDir(app.id) + "/run.sh"
-                        : progPath ? paths().expand(prog) : st.installPath;
+                        : winDir                           ? (prog.isEmpty() ? QString() : appDir(app.id) + "/current/" + prog)
+                        : progPath                         ? paths().expand(prog)
+                                                           : st.installPath;
     if (exe.isEmpty() || (progPath && !QFileInfo(exe).isFile())) return Outcome::bad(QStringLiteral("nothing to start"));
     SteamAppId id = 0;
     QString e;
@@ -776,6 +830,29 @@ Outcome Engine::steamAfterInstall(const AppConfig& app, const JobContext& ctx) {
         return Outcome::bad(e);
     m_store.updateState(app.id, [&](AppState& s) { s.steamAppId = id; });
     log(app.id, QStringLiteral("Steam entry %1").arg(id));
+
+    // Lepton or Proton, set once on a new entry: the user may pick another Proton or change the launch options later.
+    // Linux kinds set nothing, and drop what an earlier Android or Windows install set.
+    const QString had = m_store.extra(app.id)["compatTool"].toString();
+    const bool fresh = !st.steamAppId || *st.steamAppId != id;
+    QString tool, options;
+    if (st.kind == InstallKind::Android) {
+        if (!fresh && had == "lepton") return Outcome::good();
+        tool = QStringLiteral("lepton");
+        const QString wrapper = appDir(app.id) + "/lepton-launch.sh";
+        options = (wrapper.contains(' ') ? '"' + wrapper + '"' : wrapper) + " %command%";
+    } else if (st.kind == InstallKind::Windows) {
+        if (!fresh && !had.isEmpty() && had != "lepton") return Outcome::good();
+        const auto tools = m_steam->compatTools(id, &e);
+        if (!tools) return Outcome::bad(e);
+        tool = pickProton(*tools);
+        if (tool.isEmpty()) return Outcome::bad(QStringLiteral("Steam offers no Proton for it"));
+    } else if (had.isEmpty()) {
+        return Outcome::good();
+    }
+    if (!m_steam->setCompatTool(id, tool, options, &e)) return Outcome::bad(e);
+    m_store.updateExtra(app.id, [&](QJsonObject& x) { if (tool.isEmpty()) x.remove("compatTool"); else x["compatTool"] = tool; });
+    log(app.id, tool.isEmpty() ? QStringLiteral("Steam entry: no compatibility tool") : "Steam entry runs through " + tool);
     return Outcome::good();
 }
 

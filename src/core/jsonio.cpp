@@ -21,6 +21,8 @@ QString kindName(InstallKind k) {
     case InstallKind::LibraryApp: return "library";
     case InstallKind::AppImage: return "appimage";
     case InstallKind::TrackOnly: return "track";
+    case InstallKind::Android: return "android";
+    case InstallKind::Windows: return "windows";
     case InstallKind::Auto: break;
     }
     return "auto";
@@ -30,6 +32,8 @@ InstallKind kindFrom(const QString& s) {
     if (s == "library") return InstallKind::LibraryApp;
     if (s == "appimage") return InstallKind::AppImage;
     if (s == "track") return InstallKind::TrackOnly;
+    if (s == "android") return InstallKind::Android;
+    if (s == "windows") return InstallKind::Windows;
     return InstallKind::Auto;
 }
 QString artKindName(ArtKind k) {

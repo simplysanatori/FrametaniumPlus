@@ -10,15 +10,24 @@ Sheet {
     property var detail
     property string tag
     property var files: []
+    property bool noLepton: false   // an APK is listed and Lepton isn't installed
     title: qsTr("Pick a download")
     function ask(t) {
         tag = detail.downloadsTag(t)
         files = detail.downloads(t)
+        noLepton = files.some(f => f.fit === "android") && !detail.leptonInstalled()
         open()
     }
     Label {
         visible: sheet.detail && sheet.detail.noFrameDownload
         text: qsTr("It doesn't look like there's a Frame download. Install anyway?")
+        wrapMode: Text.Wrap
+        Layout.fillWidth: true
+    }
+    Label {
+        visible: sheet.noLepton
+        text: qsTr("Install Lepton from Steam → Library → Tools first")
+        color: Material.color(Material.Orange, Material.Shade300)
         wrapMode: Text.Wrap
         Layout.fillWidth: true
     }
@@ -63,7 +72,13 @@ Sheet {
                 Chip {
                     visible: file.modelData.fit === "windows"
                     text: qsTr("Windows")
-                    tip: qsTr("Needs Proton, which Frametanium Plus can't set up yet")
+                    tip: qsTr("Runs through Proton")
+                    tint: Material.color(Material.Orange, Material.Shade300)
+                }
+                Chip {
+                    visible: file.modelData.fit === "android"
+                    text: qsTr("Android")
+                    tip: qsTr("Runs through Lepton, Valve's Android runtime. Quest VR games may need FramePort's patches")
                     tint: Material.color(Material.Orange, Material.Shade300)
                 }
             }

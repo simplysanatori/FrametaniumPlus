@@ -289,4 +289,43 @@ void pruneVersions(const QString& appDir, const QStringList& keep) {
     }
 }
 
+// ---- Windows ----
+
+QStringList findWindowsPrograms(const QString& root) {
+    static const QRegularExpression notIt("(^|[^a-z])(setup|install(er)?|unins\\d*|uninstall(er)?)([^a-z]|$)|crash|redist",
+                                          QRegularExpression::CaseInsensitiveOption);
+    QStringList out;
+    for (const QFileInfo& fi : QDir(root).entryInfoList({"*.exe", "*.EXE", "*.Exe"}, QDir::Files))
+        if (!fi.isSymLink() && !notIt.match(fi.fileName()).hasMatch()) out << fi.fileName();
+    out.removeDuplicates();
+    out.sort();
+    return out;
+}
+
+// ---- Android ----
+
+bool leptonInstalled(const QString& home) {
+    return QFileInfo(home + "/.local/share/Steam/steamapps/common/Lepton/lepton").isExecutable();
+}
+
+QByteArray leptonLauncherScript() {
+    return "#!/bin/sh\n"
+           "# Made by Frametanium Plus: Steam starts the app through Lepton with this in front.\n"
+           "# Lepton shows Android's home screen before the app; this turns it off inside the app's container.\n"
+           "ADB=/usr/lib/android-sdk/platform-tools/adb\n"
+           "[ -x \"$ADB\" ] || ADB=$(command -v adb)\n"
+           "if [ -n \"$ADB\" ]; then\n"
+           "    (\n"
+           "        unset LD_PRELOAD\n"
+           "        for _ in $(seq 1 240); do\n"
+           "            sleep 0.5\n"
+           "            timeout 5 \"$ADB\" connect localhost:5555\n"
+           "            timeout 5 \"$ADB\" -s localhost:5555 shell pm list packages com.android.launcher3 | grep -q launcher3 || continue\n"
+           "            timeout 10 \"$ADB\" -s localhost:5555 shell pm disable-user --user 0 com.android.launcher3 | grep -qi disabled && exit 0\n"
+           "        done\n"
+           "    ) </dev/null >/dev/null 2>&1 &\n"
+           "fi\n"
+           "exec \"$@\"\n";
+}
+
 } // namespace ftp::install

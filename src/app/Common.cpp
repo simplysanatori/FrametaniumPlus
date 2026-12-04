@@ -13,6 +13,8 @@ QString kindToString(InstallKind k) {
     case InstallKind::LibraryApp: return "library";
     case InstallKind::AppImage: return "appimage";
     case InstallKind::TrackOnly: return "track";
+    case InstallKind::Android: return "android";
+    case InstallKind::Windows: return "windows";
     case InstallKind::Auto: break;
     }
     return "auto";
@@ -23,6 +25,8 @@ InstallKind kindFromString(const QString& s) {
     if (s == "library") return InstallKind::LibraryApp;
     if (s == "appimage") return InstallKind::AppImage;
     if (s == "track") return InstallKind::TrackOnly;
+    if (s == "android") return InstallKind::Android;
+    if (s == "windows") return InstallKind::Windows;
     return InstallKind::Auto;
 }
 
@@ -32,6 +36,8 @@ QString kindLabel(InstallKind k) {
     case InstallKind::LibraryApp: return QCoreApplication::translate("ftp", "Library app");
     case InstallKind::AppImage: return QCoreApplication::translate("ftp", "AppImage");
     case InstallKind::TrackOnly: return QCoreApplication::translate("ftp", "Track only");
+    case InstallKind::Android: return QCoreApplication::translate("ftp", "Android app (Lepton)");
+    case InstallKind::Windows: return QCoreApplication::translate("ftp", "Windows (Proton)");
     case InstallKind::Auto: break;
     }
     return QCoreApplication::translate("ftp", "Auto");

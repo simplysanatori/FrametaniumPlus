@@ -87,6 +87,10 @@ private slots:
         QVERIFY(s.updateExtra("a", [](QJsonObject& e) { e["mtime"] = 5.0; }));
         QCOMPARE(s.extra("a")["mtime"].toDouble(), 5.0);
         QCOMPARE(s.state("b").installedVersion, QString("2.0"));   // other entries untouched
+        for (InstallKind k : {InstallKind::Android, InstallKind::Windows}) {
+            QVERIFY(s.updateState("b", [k](AppState& st) { st.kind = k; }));
+            QCOMPARE(Store(Paths::fromEnvironment()).state("b").kind, k);   // read back from the file
+        }
         QVERIFY(!s.isTrusted("Owner/Repo"));
         QVERIFY(s.setTrusted("Owner/Repo", true));
         QVERIFY(s.isTrusted("owner/repo"));
