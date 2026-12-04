@@ -343,11 +343,11 @@ Item {
 
             FButton {
                 Layout.topMargin: 20
-                text: qsTr("Remove")
+                text: d.installed ? qsTr("Uninstall") : qsTr("Remove")
                 Material.accent: Material.Red
                 highlighted: true
                 enabled: !d.busy
-                onClicked: removeSheet.ask(d.appId, d.name, d.kind)
+                onClicked: removeSheet.ask(d.appId, d.name)
             }
         }
     }
@@ -360,7 +360,7 @@ Item {
         MenuItem { text: qsTr("Mark as updated"); enabled: d.hasUpdate; onTriggered: d.markUpdated() }
         MenuItem { text: qsTr("Edit categories"); onTriggered: categoriesSheet.edit() }
         MenuSeparator {}
-        MenuItem { text: qsTr("Remove"); enabled: !d.busy; onTriggered: removeSheet.ask(d.appId, d.name, d.kind) }
+        MenuItem { text: d.installed ? qsTr("Uninstall") : qsTr("Remove"); enabled: !d.busy; onTriggered: removeSheet.ask(d.appId, d.name) }
     }
     RemoveSheet { id: removeSheet }
     PickDownloadSheet { id: pickSheet; detail: d }

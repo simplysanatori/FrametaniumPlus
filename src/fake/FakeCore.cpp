@@ -458,7 +458,18 @@ JobId FakeCore::rollback(const QString& id) {
     return startJob({s, d});
 }
 
-JobId FakeCore::removeApp(const QString& id, bool) {
+UninstallPlan FakeCore::uninstallPlan(const QString& id) const {
+    UninstallPlan p;
+    const AppState st = m_state.value(id);
+    if (st.installedVersion.isEmpty()) { p.blocked = "it isn't installed"; return p; }
+    if (st.kind == InstallKind::Installer) p.script = "/home/you/Games/" + id + "/app/uninstall.sh";
+    else p.files << "/home/you/Applications/" + id;
+    p.dataPaths << "/home/you/.local/share/" + id;
+    p.steamEntry = st.steamAppId.has_value();
+    return p;
+}
+
+JobId FakeCore::removeApp(const QString& id, bool, bool) {
     Stage s; s.appId = id; s.step = "Removing"; s.ticks = 5;
     Stage d; d.appId = id;
     d.action = [this, id](QString&) {

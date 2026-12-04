@@ -63,7 +63,10 @@ public:
     Outcome check(const QString& id, const JobContext& ctx);
     Outcome install(const QString& id, const QString& tag, const JobContext& ctx);
     Outcome rollback(const QString& id, const JobContext& ctx);
-    Outcome remove(const QString& id, bool runUninstaller, const JobContext& ctx);
+    // uninstall = false: only stops tracking it. deleteData also deletes the plan's data folders.
+    Outcome remove(const QString& id, bool uninstall, const JobContext& ctx, bool deleteData = false);
+    UninstallPlan uninstallPlan(const QString& id) const;
+    bool ownedPath(const QString& path) const;   // one Uninstall may delete
     Outcome addToSteam(const QString& id, const JobContext& ctx);
     Outcome removeFromSteam(const QString& id, const JobContext& ctx);
     // Downloads the art (png/jpeg only) and puts it on the app's Steam entry; icons go to icons/<id>.<ext>.

@@ -612,35 +612,118 @@ Outcome Engine::rollback(const QString& id, const JobContext& ctx) {
     return Outcome::good(QStringLiteral("back on %1").arg(st.previousVersion));
 }
 
-Outcome Engine::remove(const QString& id, bool runUninstaller, const JobContext& ctx) {
+namespace {
+// Folders apps share: never deleted, whatever an app says.
+const QStringList kShared{".config", ".local", ".local/share", ".local/bin", ".local/lib", ".local/state", ".cache", ".var",
+                          ".var/app", ".steam", ".local/share/Steam", ".local/share/Steam/steamapps",
+                          ".local/share/Steam/steamapps/common", ".local/share/applications", ".local/share/icons",
+                          ".config/systemd", ".config/systemd/user", "Applications", "Games", "Documents", "Downloads",
+                          "Desktop", "Music", "Pictures", "Videos", "bin", "src", "snap"};
+}
+
+// A path Uninstall may delete: inside ~ (not ~ or a shared folder), no link on the way, not Plus's own files.
+bool Engine::ownedPath(const QString& path) const {
+    const QString home = QFileInfo(paths().home).canonicalFilePath();
+    const QFileInfo fi(path);
+    if (home.isEmpty() || !fi.isAbsolute() || !fi.exists() || fi.isSymLink()) return false;
+    const QString clean = QDir::cleanPath(fi.absoluteFilePath());
+    if (fi.canonicalFilePath() != clean) return false;   // a link somewhere on the way
+    const QString rel = QDir(home).relativeFilePath(clean);
+    if (rel.isEmpty() || rel == "." || rel.startsWith("..") || kShared.contains(rel)) return false;
+    if (rel.count('/') == 0 && rel.startsWith('.')) return false;   // ~/.something is never one app's
+    for (const QString& own : {paths().dataDir, paths().configDir, paths().cacheDir}) {
+        const QString o = QDir::cleanPath(own);
+        if (clean == o || clean.startsWith(o + "/") || o.startsWith(clean + "/")) return false;
+    }
+    return !rel.contains("frametanium-plus");   // the app itself and its Dev copy
+}
+
+UninstallPlan Engine::uninstallPlan(const QString& id) const {
+    UninstallPlan plan;
+    const auto app = m_store.app(id);
+    if (!app) { plan.blocked = QStringLiteral("unknown app"); return plan; }
+    if (sources::repoOf(*app).key().compare("simplysanatori/FrametaniumPlus", Qt::CaseInsensitive) == 0) {
+        plan.blocked = QStringLiteral("this is Frametanium Plus itself");
+        return plan;
+    }
+    const AppState st = m_store.state(id);
+    const InstallKind kind = app->options.trackOnly ? InstallKind::TrackOnly : st.kind;
+    bool unsafe = false;
+    auto take = [&](QStringList& to, const QString& p) {
+        if (!QFileInfo::exists(p)) return;
+        if (ownedPath(p)) to << QDir::cleanPath(p); else unsafe = true;
+    };
+    if (kind == InstallKind::LibraryApp) {
+        take(plan.files, appDir(id));
+    } else if (kind == InstallKind::AppImage) {
+        const QString f = st.installPath.isEmpty() ? programPath(*app, st) : st.installPath;
+        if (QFileInfo(f).isFile()) { take(plan.files, f); take(plan.files, f + ".old"); }
+    } else {
+        // Its own installer put it there: its own uninstall.sh, next to what it installed.
+        QStringList dirs;
+        if (!st.installPath.isEmpty()) dirs << st.installPath;
+        if (!app->options.versionFile.isEmpty()) dirs << versionFileDir(paths().expand(app->options.versionFile));
+        for (const QString& d : dirs) {
+            for (const char* n : {"uninstall.sh", "tools/uninstall.sh", "bin/uninstall.sh"}) {
+                const QString f = d + "/" + n;
+                if (QFileInfo(f).isFile() && ownedPath(f)) { plan.script = QDir::cleanPath(f); break; }
+            }
+            if (!plan.script.isEmpty()) break;
+        }
+    }
+    for (const QString& d : app->options.dataPaths) take(plan.dataPaths, paths().expand(d));
+    plan.steamEntry = st.steamAppId.has_value();
+    if (plan.files.isEmpty() && plan.script.isEmpty()) {
+        plan.blocked = unsafe ? QStringLiteral("its files are outside what Frametanium Plus may delete")
+                       : kind == InstallKind::LibraryApp || kind == InstallKind::AppImage || st.installedVersion.isEmpty()
+                           ? QStringLiteral("it isn't installed")
+                           : QStringLiteral("no uninstaller is known for it");
+        plan.dataPaths.clear();
+    }
+    return plan;
+}
+
+Outcome Engine::remove(const QString& id, bool uninstall, const JobContext& ctx, bool deleteData) {
     const auto app = m_store.app(id);
     if (!app) return Outcome::bad(QStringLiteral("unknown app"));
     const AppState st = m_store.state(id);
     QString note;
-    if (runUninstaller && (st.kind == InstallKind::LibraryApp || st.kind == InstallKind::AppImage)) {
+    if (uninstall) {
+        const UninstallPlan plan = uninstallPlan(id);
+        if (!plan.possible()) return Outcome::bad(plan.blocked);
         StoreLock::Hold hold(paths().lockFile(), [&] { return !ctx.stop(); });
         if (!hold.ok()) return Outcome::bad(QStringLiteral("cancelled"));
         if (const auto r = procs::find(watchPaths(*app, st), app->options.processes))
             return Outcome::bad(QStringLiteral("%1 is running (%2): close it first").arg(app->name, r->name));
-        ctx.step(id, QStringLiteral("Removing"), 30);
-        if (st.steamAppId && m_steam) {
+        if (!plan.script.isEmpty()) {
+            ctx.step(id, QStringLiteral("Running its uninstaller"), 20);
+            log(id, "running " + plan.script);
+            const auto r = install::runInstaller(plan.script, QFileInfo(plan.script).absolutePath(), logFile(id), installerTimeoutMs,
+                                                 ctx.cancelled, qEnvironmentVariable("FTPLUS_HOME"));
+            if (r.cancelled) { Outcome o = Outcome::bad(QStringLiteral("cancelled")); o.cancelled = true; return o; }
+            if (!r.ok) return fail(id, QStringLiteral("its uninstaller stopped (exit %1), so it is still installed; see %2")
+                                           .arg(r.exitCode).arg(paths().contract(logFile(id))));
+        }
+        ctx.step(id, QStringLiteral("Removing"), 60);
+        auto del = [&](const QString& p) {
+            const QFileInfo fi(p);
+            if (fi.isDir() && !fi.isSymLink()) QDir(p).removeRecursively(); else QFile::remove(p);
+            log(id, "deleted " + p);
+        };
+        for (const QString& f : plan.files) del(f);
+        if (!plan.files.isEmpty() && QFileInfo(plan.files.first()).absolutePath() == appDir(id)) QDir().rmdir(appDir(id));
+        if (deleteData) for (const QString& d : plan.dataPaths) del(d);
+        if (st.steamAppId) {
             QString e;
-            if (!m_steam->removeShortcut(*st.steamAppId, &e)) note = "; the Steam entry stays: " + e;
+            if (!m_steam) note = QStringLiteral("; Steam is not reachable, so its entry stays");
+            else if (!m_steam->removeShortcut(*st.steamAppId, &e)) note = "; the Steam entry stays: " + e;
         }
-        if (st.kind == InstallKind::LibraryApp) QDir(appDir(id)).removeRecursively();
-        else if (!st.installPath.isEmpty() && app->options.appImagePath.isEmpty()) {
-            QFile::remove(st.installPath);
-            QFile::remove(st.installPath + ".old");
-            QDir().rmdir(QFileInfo(st.installPath).absolutePath());
-        }
-    } else if (runUninstaller && st.kind == InstallKind::Installer) {
-        note = "; its files are left in place (no uninstaller is known)";
     }
     m_store.removeApp(id);
     m_store.removeState(id);
-    log(id, "removed" + note);
+    log(id, (uninstall ? "uninstalled" : "no longer tracked") + note);
     ctx.step(id, QStringLiteral("Done"), 100);
-    return Outcome::good(QStringLiteral("removed%1").arg(note));
+    return Outcome::good((uninstall ? QStringLiteral("uninstalled") : QStringLiteral("removed")) + note);
 }
 
 // ---- Steam ----

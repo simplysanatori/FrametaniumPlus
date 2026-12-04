@@ -112,6 +112,16 @@ struct Settings {
     bool hasSteamGridDbKey = false;
 };
 
+// What Uninstall would do, shown before it runs. Nothing outside these paths is touched.
+struct UninstallPlan {
+    QString blocked;               // why it can't be uninstalled here (empty = it can)
+    QString script;                // its own uninstall.sh, run with stdin closed
+    QStringList files;             // its install folder or program file (and the kept .old)
+    QStringList dataPaths;         // its own data folders: deleted only when asked
+    bool steamEntry = false;       // the Steam entry goes too
+    bool possible() const { return blocked.isEmpty(); }
+};
+
 struct ImportReport { int added = 0; int updated = 0; int skipped = 0; QStringList messages; };
 
 // Result of a read-only query: value or an error message.

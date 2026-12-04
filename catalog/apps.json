@@ -40,6 +40,9 @@
     "processes": [
      "kartframe"
     ],
+    "dataPaths": [
+     "~/.local/share/KartFrame"
+    ],
     "addToSteam": false
    },
    "trustedInstaller": true
@@ -55,6 +58,9 @@
     "installAs": "installer",
     "processes": [
      "galaxyframe"
+    ],
+    "dataPaths": [
+     "~/.local/share/GalaxyFrame"
     ],
     "addToSteam": false
    },
@@ -73,6 +79,9 @@
     "processes": [
      "metroid_prime_port",
      "PrimedGun"
+    ],
+    "dataPaths": [
+     "~/.local/share/PrimedFrame/v2"
     ],
     "addToSteam": false
    },

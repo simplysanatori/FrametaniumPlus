@@ -25,6 +25,7 @@ public:
     // ---- apps (sync reads of the in-memory copy) ----
     virtual QList<AppConfig> apps() const = 0;
     virtual AppState state(const QString& id) const = 0;
+    virtual UninstallPlan uninstallPlan(const QString& id) const = 0;   // what Uninstall would do
     virtual QList<JobId> runningJobs() const = 0;
 
     // ---- read-only queries ----
@@ -53,7 +54,8 @@ public:
     virtual JobId install(const QString& id, const QString& tag = {}) = 0;   // empty tag = latest
     virtual JobId updateAll() = 0;                                           // skips dev builds and track-only
     virtual JobId rollback(const QString& id) = 0;
-    virtual JobId removeApp(const QString& id, bool runUninstaller) = 0;
+    // uninstall = false only stops tracking it; deleteData also deletes the plan's data folders.
+    virtual JobId removeApp(const QString& id, bool uninstall, bool deleteData = false) = 0;
     virtual JobId addToSteam(const QString& id) = 0;
     virtual JobId removeFromSteam(const QString& id) = 0;
     virtual JobId applyArt(const QString& id, const ArtCandidate& art) = 0;

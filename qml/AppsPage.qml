@@ -192,7 +192,7 @@ Item {
         MenuItem { text: rowMenu.pinned ? qsTr("Unpin") : qsTr("Pin to top"); onTriggered: appsModel.togglePin(rowMenu.appId) }
         MenuItem { text: qsTr("Mark as updated"); enabled: rowMenu.hasUpdate; onTriggered: appsModel.markUpdated(rowMenu.appId) }
         MenuSeparator {}
-        MenuItem { text: qsTr("Remove"); onTriggered: removeSheet.ask(rowMenu.appId, rowMenu.appName, rowMenu.kind) }
+        MenuItem { text: rowMenu.installed ? qsTr("Uninstall") : qsTr("Remove"); onTriggered: removeSheet.ask(rowMenu.appId, rowMenu.appName) }
     }
     RemoveSheet { id: removeSheet }
 

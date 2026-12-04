@@ -54,7 +54,12 @@ QString JobTracker::updateAll() {
 QString JobTracker::check(const QString& id) { return track(m_core->check(id), "check", id); }
 QString JobTracker::install(const QString& id, const QString& tag) { return track(m_core->install(id, tag), "install", id); }
 QString JobTracker::rollback(const QString& id) { return track(m_core->rollback(id), "rollback", id); }
-QString JobTracker::remove(const QString& id, bool runUninstaller) { return track(m_core->removeApp(id, runUninstaller), "remove", id); }
+QString JobTracker::remove(const QString& id, bool uninstall, bool deleteData) { return track(m_core->removeApp(id, uninstall, deleteData), "remove", id); }
+
+QVariantMap JobTracker::uninstallPlan(const QString& id) const {
+    const UninstallPlan p = m_core->uninstallPlan(id);
+    return {{"blocked", p.blocked}, {"script", p.script}, {"files", p.files}, {"dataPaths", p.dataPaths}, {"steamEntry", p.steamEntry}};
+}
 QString JobTracker::addToSteam(const QString& id) { return track(m_core->addToSteam(id), "steam", id); }
 QString JobTracker::removeFromSteam(const QString& id) { return track(m_core->removeFromSteam(id), "steam", id); }
 QString JobTracker::applyArt(const QString& id, const ArtCandidate& art) { return track(m_core->applyArt(id, art), "art", id); }
