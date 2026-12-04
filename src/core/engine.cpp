@@ -489,7 +489,12 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
             if (!QFileInfo(root + "/" + program).isFile()) return Outcome::bad(QStringLiteral("%1 is not in this release").arg(program));
         } else if (!QFileInfo(root + "/run.sh").isFile()) {
             const QStringList found = install::findPrograms(root);
-            if (found.isEmpty()) return Outcome::bad(QStringLiteral("no program for the Frame found in the download"));
+            if (found.isEmpty()) {
+                // A Windows build would need Proton set on its Steam entry: not done here yet.
+                QDirIterator exe(root, {"*.exe", "*.EXE"}, QDir::Files, QDirIterator::Subdirectories);
+                if (exe.hasNext()) return Outcome::bad(QStringLiteral("this is a Windows build; Frametanium Plus can't set it up with Proton yet"));
+                return Outcome::bad(QStringLiteral("no program for the Frame found in the download"));
+            }
             if (found.size() == 1) program = found.first();
             else {
                 const QString a = ctx.ask(id, ConfirmKind::PickProgram, {{"choices", found}});

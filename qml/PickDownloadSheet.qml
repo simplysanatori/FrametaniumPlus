@@ -63,7 +63,7 @@ Sheet {
                 Chip {
                     visible: file.modelData.fit === "windows"
                     text: qsTr("Windows")
-                    tip: qsTr("Runs through Proton from its Steam entry: slower, and some apps don't work")
+                    tip: qsTr("Needs Proton, which Frametanium Plus can't set up yet")
                     tint: Material.color(Material.Orange, Material.Shade300)
                 }
             }
