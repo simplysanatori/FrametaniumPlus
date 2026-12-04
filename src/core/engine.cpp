@@ -228,8 +228,9 @@ Engine::Installed Engine::detectInstalled(const AppConfig& app, const AppState& 
     }
     // Library app (or an unpacked Windows build): the current symlink.
     const QString cur = install::currentVersionDir(appDir(app.id));
-    const auto folder = [](InstallKind k) { return k == InstallKind::LibraryApp || k == InstallKind::Windows; };
-    if (!cur.isEmpty() && (folder(st.kind) || folder(o.kind) || st.kind == InstallKind::Auto))
+    const bool folder = st.kind == InstallKind::LibraryApp || o.kind == InstallKind::LibraryApp || st.kind == InstallKind::Auto ||
+                        (st.kind == InstallKind::Windows && !oneFile(app.id, st));
+    if (!cur.isEmpty() && folder)
         if (QFileInfo::exists(appDir(app.id) + "/" + cur)) return {version::normalize(cur.section(".reinstall", 0, 0)), "symlink"};
     // A single file (AppImage): sha256 against the release digests, remembered by mtime.
     const QString file = programPath(app, st);
@@ -259,7 +260,9 @@ bool Engine::oneFile(const QString& id, const AppState& st) const {
 
 QString Engine::programPath(const AppConfig& app, const AppState& st, const QString& assetName) const {
     if (!app.options.appImagePath.isEmpty()) return paths().expand(app.options.appImagePath);
-    if (oneFile(app.id, st) && !st.installPath.isEmpty()) return st.installPath;
+    // Installing (assetName set) reuses only an AppImage's path: an APK or .exe there would take the wrong name.
+    if ((assetName.isEmpty() ? oneFile(app.id, st) : st.kind == InstallKind::AppImage) && !st.installPath.isEmpty())
+        return st.installPath;
     const QString name = !assetName.isEmpty()                         ? assetName
                          : app.options.kind == InstallKind::AppImage ? QStringLiteral(".AppImage")
                          : app.options.kind == InstallKind::Android  ? QStringLiteral(".apk")

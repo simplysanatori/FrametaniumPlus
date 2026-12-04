@@ -293,7 +293,8 @@ private slots:
         makeArchive(d.path() + "/g.zip", {{"Game/Game.exe", "MZ"}});
         makeArchive(d.path() + "/t.tar.gz", {{"tool/bin/tool", fakeAarch64Elf(), true}});
         const QByteArray zip = readBytes(d.path() + "/g.zip"), tar = readBytes(d.path() + "/t.tar.gz");
-        const QList<FakeAsset> assets{{"app-1.apk", "apk"}, {"Game-windows.zip", zip}, {"tool-linux-arm64.tar.gz", tar}};
+        const QList<FakeAsset> assets{{"app-1.apk", "apk"}, {"Game-windows.zip", zip}, {"tool-linux-arm64.tar.gz", tar},
+                                      {"app-x86_64.AppImage", "img"}};
         srv.route("/repos/o/x/releases?per_page=20", QJsonDocument(QJsonArray{releaseJson(srv.base(), "v1", assets)}).toJson());
         for (const auto& a : assets) srv.route(("/dl/v1/" + a.name).toUtf8(), a.data);
         auto add = [&](const QString& id, const QString& regex) {
@@ -325,6 +326,21 @@ private slots:
         {
             QMutexLocker l(&fake.m);
             QVERIFY2(!fake.ops.contains("compat"), qPrintable(fake.ops.join(',')));
+        }
+        // Picked an AppImage instead: its own file, and Lepton comes off the entry.
+        AppConfig sw = *eng.store().app("droid");
+        sw.options.assetRegex = "AppImage$";
+        sw.options.kind = InstallKind::AppImage;
+        sw.options.addToSteam = true;
+        eng.store().putApp(sw);
+        QVERIFY(eng.install("droid", "v1", JobContext{}).ok);
+        QCOMPARE(eng.store().state("droid").installPath, A + "/droid/droid.AppImage");
+        QCOMPARE(readBytes(A + "/droid/droid.apk"), QByteArray("apk"));
+        {
+            QMutexLocker l(&fake.m);
+            const SteamAppId now = *eng.store().state("droid").steamAppId;
+            QCOMPARE(fake.shortcuts[now].exe, A + "/droid/droid.AppImage");
+            QVERIFY(fake.shortcuts[now].compatTool.isEmpty() && fake.shortcuts[now].launchOptions.isEmpty());
         }
 
         add("game", "windows\\.zip$");
