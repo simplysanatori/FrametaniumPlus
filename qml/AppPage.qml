@@ -247,6 +247,7 @@ Item {
                 value: d.options.kind
                 choices: [{ value: "auto", text: qsTr("Auto") }, { value: "installer", text: qsTr("Its installer") },
                           { value: "library", text: qsTr("Library app") }, { value: "appimage", text: qsTr("AppImage") },
+                          { value: "android", text: qsTr("Android app (Lepton)") }, { value: "windows", text: qsTr("Windows (Proton)") },
                           { value: "track", text: qsTr("Track only") }]
                 onPicked: (v) => { d.setOption("kind", v); d.setOption("trackOnly", v === "track") }
             }
@@ -265,7 +266,9 @@ Item {
             SwitchRow {
                 label: qsTr("Add to Steam")
                 tip: qsTr("Give it an entry in the Steam library")
-                visible: d.kind !== "installer"
+                // Android and Windows apps only start from Steam: they always get an entry.
+                visible: d.kind !== "installer" && ["android", "windows"].indexOf(d.kind) < 0
+                         && ["android", "windows"].indexOf(d.options.kind) < 0
                 isOn: d.options.addToSteam
                 onSwitched: (on) => d.setOption("addToSteam", on)
             }
@@ -296,7 +299,7 @@ Item {
                 onCommitted: (t) => { if (t !== d.options.excludeTagsRegex) d.setOption("excludeTagsRegex", t) }
             }
             TextRow {
-                visible: d.options.kind === "library" || d.kind === "library"
+                visible: ["library", "windows"].indexOf(d.options.kind) >= 0 || ["library", "windows"].indexOf(d.kind) >= 0
                 label: qsTr("Program to run")
                 tip: qsTr("What the Steam entry starts")
                 text: d.options.program

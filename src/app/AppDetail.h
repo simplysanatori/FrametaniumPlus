@@ -89,8 +89,10 @@ public:
 
     Q_INVOKABLE void loadReleases();
     Q_INVOKABLE void install(const QString& tag = {});
-    // The files of a release (empty tag = the newest that counts): name, size, fit (frame, x86, windows), recommended.
+    // The files of a release (empty tag = the newest that counts): name, size, fit (frame, x86, windows, android),
+    // recommended.
     Q_INVOKABLE QVariantList downloads(const QString& tag = {}) const;
+    Q_INVOKABLE bool leptonInstalled() const;   // APKs run through it
     Q_INVOKABLE QString downloadsTag(const QString& tag = {}) const;
     // Installs that file and keeps picking the same kind of file from now on (its download filter).
     Q_INVOKABLE void installFile(const QString& tag, const QString& name);
