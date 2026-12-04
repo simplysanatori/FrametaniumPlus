@@ -12,11 +12,11 @@ The full reference. The [README](../README.md) has the short version.
 
 The sun/moon button at the top right switches between dark and light.
 
-## Chips
+## Labels
 
-Hover a chip to see what it means for that app.
+Hover a label to see what it means for that app.
 
-| Chip | Meaning |
+| Label | Meaning |
 | --- | --- |
 | Update | A newer release is out. Click it to install. |
 | Error | The last check or install failed. Hover for the error. |
@@ -84,6 +84,16 @@ The app page also has **Roll back**, **Mark as updated**, **Install another vers
 
 **Auto** picks one from what the release contains.
 
+## Update All without the app
+
+- **Frametanium Plus: Update All** in the app launcher opens a small window, installs every update and closes.
+- The same as a script: `~/.local/bin/frametanium-plus-update-all`.
+
+## Text entry
+
+- On the pad, A on a text field opens Steam's keyboard when Frametanium Plus was started from Steam. Its Enter key accepts.
+- A connected keyboard works anywhere.
+
 ## Commands
 
 The installer adds `~/.local/bin/frametanium-plus`. `~/.local/bin` isn't on the Frame's PATH, so type the full path.
@@ -114,16 +124,16 @@ The installer adds `~/.local/bin/frametanium-plus`. `~/.local/bin` isn't on the 
 
 ## Dev copy
 
-`sh install.sh --dev` installs a separate copy in `~/.local/share/frametanium-plus-dev/app`. Its Steam entries end in "(Dev)" and have DEV art. Both copies share your app list.
+`sh install.sh --dev` installs a separate copy in `~/.local/share/frametanium-plus-dev/app`. Its Steam entry and shortcut end in "(Dev)" and have DEV art. Both copies share your app list.
 
 ## Troubleshooting
 
-- **No Steam entries after install:** start Steam, then run `~/.local/share/frametanium-plus/app/run.sh --steam-entries`.
-- **An app shows Error:** hover the chip or open the app. The app's log is in `~/.local/share/frametanium-plus/logs/<id>.log`.
+- **No Steam entry after install:** start Steam, then run `~/.local/share/frametanium-plus/app/run.sh --steam-entries`.
+- **An app shows Error:** hover it or open the app. The app's log is in `~/.local/share/frametanium-plus/logs/<id>.log`.
 - **"Close it first":** the app is running. Close it, then press **Continue**.
 - **"Run its installer?":** the app ships its own `install.sh`. Press **Trust and install** if you trust the repo.
 - **No download for the Frame:** turn on **Fallback to older releases**, or set **Filter downloads by regex**.
 - **Wrong version shown for an app installed another way:** reinstall it once through Frametanium Plus.
 - **GitHub rate limit:** add a read-only token in **Settings** → **GitHub token**.
 - **Background updates don't run:** check `systemctl --user status frametanium-plus-background.timer`.
-- **Uninstall:** `sh ~/.local/share/frametanium-plus/app/uninstall.sh`. It removes the Steam entries, the command and the background timer. Your app list stays.
+- **Uninstall:** `sh ~/.local/share/frametanium-plus/app/uninstall.sh`. It removes the Steam entry, the commands, the Update All shortcut and the background timer. Your app list stays.

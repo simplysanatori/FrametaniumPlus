@@ -60,7 +60,7 @@ Steam's CEF debugger on `127.0.0.1:8080` (SharedJSContext):
 
 - The app lives in `~/.local/share/frametanium-plus/app` (Dev copy: `frametanium-plus-dev`).
 - `run.sh` clears `LD_LIBRARY_PATH`, `LD_PRELOAD` and `STEAM_RUNTIME*`. Steam's runtime paths would load the wrong Qt.
-- `install.sh` swaps the app folder in by rename, links `~/.local/bin/frametanium-plus`, re-applies the background timer, and runs `--steam-entries` for the two library entries and their art (`art/*.png`, `*-dev.png` for the Dev copy).
+- `install.sh` swaps the app folder in by rename, links `~/.local/bin/frametanium-plus`, writes the Update All launcher shortcut (`~/.local/share/applications/frametanium-plus-update-all.desktop`, running `~/.local/bin/frametanium-plus-update-all`), re-applies the background timer, and runs `--steam-entries` for the one library entry and its art (`art/*.png`, `*-dev.png` for the Dev copy). `--steam-entries` also removes the old second "Update All" Steam entry from early dev builds.
 
 ## Building
 
@@ -82,6 +82,10 @@ tools/make-release.sh 0.1.0
 It writes `out/frametanium-plus-<version>-linux-arm64.tar.gz`.
 
 Test new QML on the Frame, not only on the desktop. The Frame's Qt 6.10 looped forever on a `RowLayout` child whose width read the layout's width; Qt 6.12 didn't. Run it there with a hard timeout and `QT_FORCE_STDERR_LOGGING=1`.
+
+## Text entry
+
+Pad A on a text field runs `xdg-open steam://open/keyboard` when `SteamGameId` or `SteamClientLaunch` is set (started by Steam); otherwise it sends Return. Without Steam running, the URL would start Steam, hence the check. Physical keyboards go through Qt as usual.
 
 ## Dev tools
 

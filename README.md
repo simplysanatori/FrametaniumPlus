@@ -1,27 +1,25 @@
 # Frametanium Plus
 
-An app store for the Steam Frame: add a GitHub link, and it installs the app and keeps it updated.
+A GitHub release manager for the Steam Frame: it installs apps from their release pages and keeps them updated.
 
-Made in the image of [Obtainium](https://github.com/ImranR98/Obtainium): same layout and colours, rebuilt for the Frame.
+Based on [Obtainium](https://github.com/ImranR98/Obtainium), rebuilt for the Frame.
 
 ![Frametanium Plus](docs/screenshot.png)
 
 ## Features
 
-- Obtainium's layout and look, dark or light
-- Installs from GitHub releases and keeps apps updated
-- One click adds a Steam library entry, with SteamGridDB art
-- **Discover**: apps from awesome-steam-frame and a built-in catalog
-- Chips for updates, errors, dev builds and track-only apps; hover for details
-- **Update All** from a Steam entry, or in the background
-- Roll back to the previous version
+- Add apps from a GitHub link, or from **Discover**
+- Installs the Frame download: its installer, an ARM64 AppImage, or an archive
+- Adds each app to Steam, with art from SteamGridDB
+- **Update All** from the app, a launcher shortcut, or the terminal
+- Optional background updates after every reboot and every 6 hours
+- Roll an installed app back, or install another version
 
 ## How it works
 
-- It runs on the Frame as a flat window. Nothing runs on a PC.
-- It reads each app's GitHub releases and picks the Frame download.
-- It runs the app's own installer, swaps an AppImage, or unpacks the archive.
-- It adds entries to your Steam library through Steam itself.
+- It runs on the Frame as a flat window.
+- It reads each app's releases and picks the Frame download.
+- It runs the app's installer, swaps the AppImage, or unpacks the archive.
 
 ## Requirements
 
@@ -39,20 +37,19 @@ Made in the image of [Obtainium](https://github.com/ImranR98/Obtainium): same la
    sh frametanium-plus-0.1.0-linux-arm64/install.sh
    ```
 
-3. Your Steam library now has **Frametanium Plus** and **Frametanium Plus: Update All**.
+3. Your Steam library now has **Frametanium Plus**.
 
 ## First run
 
 1. Open **Frametanium Plus**.
-2. Add apps from **Discover**, or paste a GitHub link in **Add App**.
-3. Used Frame Updates before? **Import/Export** → **Import from frame-updates**.
-4. Optional: **Settings** → **In the background** → **Check and install**.
+2. Add apps from **Discover**, or paste a link in **Add App**.
+3. Optional: **Settings** → **In the background** → **Check and install**.
 
 ## Controls
 
 | Control | Does |
 | --- | --- |
-| A | Select |
+| A | Select; on a text field, opens Steam's keyboard |
 | B | Back |
 | X | Menu |
 | Y | Add an app by link |
@@ -60,11 +57,13 @@ Made in the image of [Obtainium](https://github.com/ImranR98/Obtainium): same la
 | Select | Check for updates |
 | Start | Update All |
 
+A connected keyboard works too.
+
 ## Update
 
-Update your apps without opening the window:
+Update your apps without opening the app:
 
-- Start **Frametanium Plus: Update All** from the Steam library, or
+- Start **Frametanium Plus: Update All** from the app launcher, or
 - run `~/.local/bin/frametanium-plus --update-all --yes` in a terminal.
 
 Apps that are running are skipped.
@@ -81,8 +80,8 @@ Your app list stays in `~/.config/frametanium-plus`.
 
 ## Troubleshooting
 
-- **No Steam entries after install:** start Steam, then run `~/.local/share/frametanium-plus/app/run.sh --steam-entries`.
-- **An app shows Error:** hover the chip, or open the app. Logs are in `~/.local/share/frametanium-plus/logs`.
+- **No Steam entry after install:** start Steam, then run `~/.local/share/frametanium-plus/app/run.sh --steam-entries`.
+- **An app shows Error:** hover it, or open the app. Logs are in `~/.local/share/frametanium-plus/logs`.
 - **"Close it first":** the app is running. Close it, then press **Continue**.
 - **GitHub rate limit:** add a read-only token in **Settings** → **GitHub token**.
 
@@ -100,8 +99,8 @@ More in the [user guide](docs/USER_GUIDE.md#troubleshooting).
 
 ## Credits
 
-- [Obtainium](https://github.com/ImranR98/Obtainium) by ImranR98: the layout, look and gem icon (GPL-3.0)
-- [Frametanium](https://github.com/Cogential/frametanium) by Cogential: the idea of an app manager for the Frame
+- [Obtainium](https://github.com/ImranR98/Obtainium) by ImranR98: the base; the aim is one to one (GPL-3.0)
+- [Frametanium](https://github.com/Cogential/frametanium) by Cogential: the idea of doing Obtainium for the Frame
 - [awesome-steam-frame](https://github.com/kosantosbik/awesome-steam-frame): the Discover list
 - [SteamGridDB](https://www.steamgriddb.com): library art
 
@@ -111,4 +110,4 @@ GPL-3.0-or-later. Not affiliated with Valve or with Obtainium's author.
 
 ## How this was made
 
-I started this project and used AI (Claude) to speed up development. I write, review and fix code by hand all the way through, keep the AI's work checked and reined in, and aim to keep the port as lightweight as possible. I test it on my own Steam Frame. It began as a cleaner Frametanium: Obtainium's app, made for the Frame.
+I started this project and used AI (Claude) to speed up development. I write, review and fix code by hand all the way through, keep the AI's work checked and reined in, and aim to keep the port as lightweight as possible. I test it on my own Steam Frame.
