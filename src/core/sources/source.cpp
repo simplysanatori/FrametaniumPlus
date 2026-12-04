@@ -85,10 +85,8 @@ RepoRef parse(const QString& link) {
 }
 
 RepoRef withKind(RepoRef r, SourceKind k) {
-    if (r.kind == SourceKind::GitHub || k == SourceKind::Unknown || k == SourceKind::GitHub) {
-        if (k != SourceKind::Unknown) r.kind = k;
-        return r;
-    }
+    // Only a host not known yet takes a kind, and never GitHub's (that is github.com alone).
+    if (r.kind != SourceKind::Unknown || (k != SourceKind::GitLab && k != SourceKind::Forgejo)) return r;
     r.kind = k;
     if (k == SourceKind::Forgejo) {
         // codeberg.org/o/r/releases/tag/v1 -> o/r
@@ -183,10 +181,9 @@ bool releases(const RepoRef& repo, QList<Release>& out, FetchError* err) {
         if (err) err->notFound = true;
         return fail(QStringLiteral("not found on %1").arg(repo.host));
     }
-    if (r.status == 429 || (r.status == 403 && r.headers.contains("retry-after"))) {
-        if (err) err->rateLimited = true;
+    // Not flagged rateLimited: that one is GitHub's (Update All and checks say so). The message names the host.
+    if (r.status == 429 || (r.status == 403 && r.headers.contains("retry-after")))
         return fail(QStringLiteral("%1's rate limit is reached; try again later").arg(repo.host));
-    }
     if (!r.ok()) return fail(QStringLiteral("%1 answered HTTP %2").arg(repo.host).arg(r.status));
     if (!QJsonDocument::fromJson(r.body).isArray()) return fail(QStringLiteral("%1 sent something unexpected").arg(repo.host));
     out = repo.kind == SourceKind::GitLab ? parseGitLab(r.body) : parseForgejo(r.body);

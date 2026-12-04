@@ -129,6 +129,12 @@ private slots:
         c.url = "https://forge.example/a/b";
         c.source = "forgejo";
         QCOMPARE(sources::repoOf(c).kind, SourceKind::Forgejo);
+        // A known host keeps its kind; no other host becomes GitHub.
+        QCOMPARE(sources::withKind(sources::parse("https://codeberg.org/o/r"), SourceKind::GitLab).kind, SourceKind::Forgejo);
+        QCOMPARE(sources::withKind(r, SourceKind::GitHub).kind, SourceKind::Unknown);
+        c.url = "https://codeberg.org/o/r";
+        c.source = "github";
+        QCOMPARE(sources::repoOf(c).key(), QString("codeberg.org/o/r"));
 
         // GitHub as before.
         r = sources::parse("https://github.com/o/r/releases");
@@ -305,20 +311,31 @@ private slots:
     void cliAndExport() {
         const QList<FakeAsset> a{{"tool-1-linux-arm64.tar.gz", libApp("tool")}};
         serve(*srv, "/api/v1/repos/o/tool/releases?limit=20", {forgejoRelease(srv->base(), "v1", a)}, "v1", a);
+        // A GitHub o/tool is another app.
+        srv->route("/repos/o/tool/releases?per_page=20", "[]");
+        qputenv("FTPLUS_GITHUB_API", srv->base().toUtf8());
         Core core;
+        QCOMPARE(runCli(core, {"--add", "o/tool"}), 0);
+        QCOMPARE(core.apps().size(), 1);
         QCOMPARE(runCli(core, {"--add", "https://codeberg.org/o/tool"}), 0);
-        QCOMPARE(core.apps().size(), 1);
-        QCOMPARE(core.apps()[0].source, QString("forgejo"));
+        QCOMPARE(core.apps().size(), 2);
+        QCOMPARE(core.apps()[1].id, QString("tool-2"));
+        QCOMPARE(core.apps()[1].source, QString("forgejo"));
         QCOMPARE(runCli(core, {"--add", "codeberg.org/o/tool/releases"}), 0);   // already there
-        QCOMPARE(core.apps().size(), 1);
+        QCOMPARE(runCli(core, {"--add", "https://github.com/o/tool"}), 0);      // already there
+        QCOMPARE(core.apps().size(), 2);
         QCOMPARE(runCli(core, {"--install", "https://codeberg.org/o/tool"}), 0);
-        QCOMPARE(core.state("tool").installedVersion, QString("1"));
+        QCOMPARE(core.state("tool-2").installedVersion, QString("1"));
+        QVERIFY(core.state("tool").installedVersion.isEmpty());
         const QByteArray exported = core.exportJson();
         QVERIFY(exported.contains("\"source\": \"forgejo\""));
         core.waitForIdle();
         Engine other(Paths::fromEnvironment());
-        QCOMPARE(other.importJson(exported).updated, 1);
-        noToken(*srv);
+        QCOMPARE(other.importJson(exported).updated, 2);
+        // The token went to the fake GitHub API only.
+        for (const auto& r : srv->seen)
+            QVERIFY2(r.path.startsWith("/repos/") || !r.headers.contains("authorization"), r.path.constData());
+        qputenv("FTPLUS_GITHUB_API", "http://127.0.0.1:1");
     }
 };
 

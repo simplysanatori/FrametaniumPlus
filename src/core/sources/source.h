@@ -32,7 +32,7 @@ SourceKind kindFrom(const QString& name);    // Unknown for anything else
 // https://host/owner/name[/...], host/owner/name, owner/name (GitHub). GitLab paths end at "/-/".
 // Hosts it doesn't know come back Unknown with the whole path; withKind trims it once the kind is known.
 RepoRef parse(const QString& link);
-RepoRef withKind(RepoRef r, SourceKind k);   // Forgejo keeps the first two path parts, GitLab all of them
+RepoRef withKind(RepoRef r, SourceKind k);   // an Unknown host only: Forgejo keeps the first two path parts, GitLab all
 RepoRef repoOf(const AppConfig& app);        // the link, with the kind stored in the config when there is one
 // https://<host>, or what FTPLUS_HOST_BASE maps it to: "host=http://127.0.0.1:1234,*=http://127.0.0.1:1".
 QString baseUrl(const QString& host);
