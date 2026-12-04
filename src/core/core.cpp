@@ -103,7 +103,7 @@ QFuture<Result<QList<AppConfig>>> Core::searchGithub(const QString& q) {
 
 void Core::addApp(const AppConfig& in) {
     AppConfig c = in;
-    if (c.id.isEmpty()) c.id = m_engine->store().uniqueId(c.name.isEmpty() ? GitHub::parseRepo(c.url).name : c.name);
+    if (c.id.isEmpty()) c.id = m_engine->store().uniqueId(c.name.isEmpty() ? sources::parse(c.url).name : c.name);
     if (c.name.isEmpty()) c.name = c.id;
     bool replaced = false;
     for (auto& a : m_apps) if (a.id == c.id) { a = c; replaced = true; }

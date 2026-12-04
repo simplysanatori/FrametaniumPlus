@@ -95,6 +95,7 @@ QJsonObject toJson(const AppConfig& c) {
     j["name"] = c.name;
     putIf(j, "author", c.author);
     j["url"] = c.url;
+    putIf(j, "source", c.source);
     if (!c.categories.isEmpty()) j["categories"] = arr(c.categories);
     if (c.pinned) j["pinned"] = true;
     j["options"] = toJson(c.options);
@@ -106,6 +107,7 @@ AppConfig configFrom(const QJsonObject& j) {
     c.name = j["name"].toString();
     c.author = j["author"].toString();
     c.url = j["url"].toString();
+    c.source = j["source"].toString();
     c.categories = strs(j["categories"]);
     c.pinned = j["pinned"].toBool(false);
     c.options = optionsFrom(j["options"].toObject());

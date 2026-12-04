@@ -122,6 +122,18 @@ GitHub Engine::github() const {
     return GitHub(m_store.githubToken(), paths().httpCacheDir());
 }
 
+bool Engine::fetchReleases(RepoRef repo, QList<Release>& out, FetchError* err, bool check, const JobContext* ctx) {
+    if (repo.kind == SourceKind::Unknown) {
+        const SourceKind k = sources::detect(repo, err);
+        if (k == SourceKind::Unknown) return false;
+        repo = sources::withKind(repo, k);
+    }
+    if (repo.kind != SourceKind::GitHub) return sources::releases(repo, out, err);   // never the GitHub token
+    GitHub gh = github();
+    if (ctx) gh.onRateLimit = ctx->rateLimit;
+    return check ? gh.releasesFeedFirst(repo, out, err) : gh.releases(repo, out, err);
+}
+
 QString Engine::logFile(const QString& id) const { return paths().logsDir() + "/" + (id.isEmpty() ? "frametanium-plus" : id) + ".log"; }
 
 void Engine::log(const QString& id, const QString& line) const {
@@ -139,24 +151,31 @@ Outcome Engine::fail(const QString& id, const QString& msg, bool setError) {
 // ---- queries ----
 
 Result<ResolvedApp> Engine::resolve(const QString& url, const AppOptions& options) {
-    const RepoRef repo = GitHub::parseRepo(url);
-    if (!repo.valid()) return {std::nullopt, QStringLiteral("not a GitHub link (github.com/owner/name)")};
-    GitHub gh = github();
-    QList<Release> rels;
+    RepoRef repo = sources::parse(url);
+    if (!repo.valid()) return {std::nullopt, QStringLiteral("not a GitHub, GitLab or Forgejo link")};
     FetchError err;
-    if (!gh.releases(repo, rels, &err)) return {std::nullopt, err.notFound ? QStringLiteral("there is no such repository on GitHub") : err.message};
+    if (repo.kind == SourceKind::Unknown) {
+        // Asked once; the kind is kept in the app's config.
+        const SourceKind k = sources::detect(repo, &err);
+        if (k == SourceKind::Unknown) return {std::nullopt, err.message};
+        repo = sources::withKind(repo, k);
+    }
+    QList<Release> rels;
+    if (!fetchReleases(repo, rels, &err, false))
+        return {std::nullopt, err.notFound ? QStringLiteral("there is no such repository on %1").arg(repo.site()) : err.message};
     ResolvedApp r;
     AppConfig& c = r.config;
     c.name = repo.name;
     c.author = repo.owner;
     c.url = repo.url();
+    if (repo.kind != SourceKind::GitHub) c.source = sources::kindName(repo.kind);
     c.id = m_store.uniqueId(repo.name);
     c.options = options;
     const picker::Pick p = picker::pick(rels, options);
     // Discover's "Installable / Link only" comes from here, also for a repo that is already added.
-    rememberInstallable(repo.slug(), p.release.has_value());
+    rememberInstallable(repo.key(), p.release.has_value());
     for (const auto& a : m_store.apps())
-        if (GitHub::parseRepo(a.url).slug().compare(repo.slug(), Qt::CaseInsensitive) == 0)
+        if (sources::repoOf(a).key().compare(repo.key(), Qt::CaseInsensitive) == 0)
             return {std::nullopt, QStringLiteral("%1 is already in the list").arg(a.name)};
     r.installable = p.release.has_value();
     if (!p.release) {
@@ -180,7 +199,7 @@ Result<QList<Release>> Engine::releases(const QString& id) {
     QList<Release> rels;
     FetchError err;
     // Read-only like a check: the feed first, the API only when something changed.
-    if (!github().releasesFeedFirst(GitHub::parseRepo(app->url), rels, &err)) return {std::nullopt, err.message};
+    if (!fetchReleases(sources::repoOf(*app), rels, &err, true)) return {std::nullopt, err.message};
     return {rels, {}};
 }
 
@@ -259,11 +278,10 @@ QStringList Engine::watchPaths(const AppConfig& app, const AppState& st) const {
 Outcome Engine::check(const QString& id, const JobContext& ctx) {
     const auto app = m_store.app(id);
     if (!app) return Outcome::bad(QStringLiteral("unknown app"));
-    GitHub gh = github();
-    gh.onRateLimit = ctx.rateLimit;
+    const RepoRef repo = sources::repoOf(*app);
     QList<Release> rels;
     FetchError err;
-    if (!gh.releasesFeedFirst(GitHub::parseRepo(app->url), rels, &err)) {
+    if (!fetchReleases(repo, rels, &err, true, &ctx)) {
         // The last good latest version stays.
         m_store.updateState(id, [&](AppState& s) { s.lastError = err.message; s.lastCheck = QDateTime::currentDateTimeUtc(); });
         Outcome o = Outcome::bad(err.message);
@@ -273,8 +291,7 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
     const bool track = app->options.trackOnly || app->options.kind == InstallKind::TrackOnly;
     const picker::Pick p = picker::pick(rels, app->options, {}, !track);
     // Discover's Installable / Link only follows the latest check too (a track-only app can gain a Frame download).
-    rememberInstallable(GitHub::parseRepo(app->url).slug(), track ? picker::pick(rels, app->options).release.has_value()
-                                                                   : p.release.has_value());
+    rememberInstallable(repo.key(), track ? picker::pick(rels, app->options).release.has_value() : p.release.has_value());
     const AppState before = m_store.state(id);
     const Installed have = detectInstalled(*app, before, rels);
     QString msg;
@@ -344,11 +361,9 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     const QString id = app.id;
     auto cancelled = [] { Outcome o = Outcome::bad(QStringLiteral("cancelled")); o.cancelled = true; return o; };
     ctx.step(id, QStringLiteral("Checking"), 2);
-    GitHub gh = github();
-    gh.onRateLimit = ctx.rateLimit;
     QList<Release> rels;
     FetchError err;
-    if (!gh.releases(GitHub::parseRepo(app.url), rels, &err)) {
+    if (!fetchReleases(sources::repoOf(app), rels, &err, false, &ctx)) {
         Outcome o = Outcome::bad(err.message);
         o.rateLimited = err.rateLimited;
         return o;
@@ -400,7 +415,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     const QString sum = QString::fromLatin1(hash.result().toHex());
     bool verified = false;
     if (!asset.sha256.isEmpty()) {
-        if (asset.sha256 != sum) return Outcome::bad(QStringLiteral("the download does not match the checksum GitHub lists"));
+        if (asset.sha256 != sum) return Outcome::bad(QStringLiteral("the download does not match the checksum the release lists"));
         verified = true;
     } else {
         log(id, "not verified: the release lists no checksum for " + asset.name);
@@ -435,8 +450,11 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         const bool override = !app.options.installerPath.isEmpty();
         if (override) runScript = paths().expand(app.options.installerPath);
         if (runScript.isEmpty() || !QFileInfo(runScript).isFile()) return Outcome::bad(QStringLiteral("the release has no install.sh"));
-        const QString repo = GitHub::parseRepo(app.url).slug();
-        if (!override && !m_store.isTrusted(repo) && !catalog::trustedByCatalog(repo)) {
+        // Trust is per repo: the plain slug on GitHub, host/path elsewhere. The catalog is GitHub only.
+        const RepoRef ref = sources::repoOf(app);
+        const QString repo = ref.key();
+        const bool byCatalog = ref.kind == SourceKind::GitHub && catalog::trustedByCatalog(repo);
+        if (!override && !m_store.isTrusted(repo) && !byCatalog) {
             const QString a = ctx.ask(id, ConfirmKind::TrustInstaller,
                                       {{"repo", repo}, {"scriptPath", QDir(root).relativeFilePath(runScript)},
                                        {"firstLines", install::firstLines(runScript)}});
@@ -551,7 +569,7 @@ Outcome Engine::rollback(const QString& id, const JobContext& ctx) {
         QString tag = m_store.extra(id)["previousTag"].toString();
         if (tag.isEmpty()) tag = st.previousVersion;
         QList<Release> rels;
-        if (github().releases(GitHub::parseRepo(app->url), rels, nullptr)) {
+        if (fetchReleases(sources::repoOf(*app), rels, nullptr, false)) {
             for (const auto& r : rels)
                 if (version::normalize(r.tag) == version::normalize(tag)) { tag = r.tag; break; }
         }
@@ -774,7 +792,7 @@ Result<QList<CatalogEntry>> Engine::catalog(bool refresh) {
     readFile(paths().cacheDir + "/catalog-checks.json", checksRaw);
     const QJsonObject checks = QJsonDocument::fromJson(checksRaw).object();
     QSet<QString> added;
-    for (const auto& a : m_store.apps()) added.insert(GitHub::parseRepo(a.url).slug().toLower());
+    for (const auto& a : m_store.apps()) added.insert(sources::repoOf(a).key().toLower());
 
     QList<CatalogEntry> out;
     QHash<QString, int> bySlug;
@@ -827,7 +845,7 @@ ImportReport Engine::importJson(const QByteArray& data) {
     if (root.contains("apps") && root["apps"].isArray()) {
         for (const auto& v : root["apps"].toArray()) {
             AppConfig c = json::configFrom(v.toObject());
-            if (c.id.isEmpty() || !GitHub::parseRepo(c.url).valid()) { rep.skipped++; rep.messages << "skipped an entry without a GitHub link"; continue; }
+            if (c.id.isEmpty() || !sources::parse(c.url).valid()) { rep.skipped++; rep.messages << "skipped an entry without a link"; continue; }
             const bool exists = m_store.app(c.id).has_value();
             m_store.putApp(c);
             exists ? rep.updated++ : rep.added++;

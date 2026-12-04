@@ -3,6 +3,7 @@
 #pragma once
 #include "paths.h"
 #include "sources/github.h"
+#include "sources/source.h"
 #include "store.h"
 #include "types.h"
 #include <functional>
@@ -93,6 +94,8 @@ private:
     Outcome steamAfterInstall(const AppConfig& app, const JobContext& ctx);
     void autoArt(const AppConfig& app, const JobContext& ctx);   // top SteamGridDB result per kind, once
     void rememberInstallable(const QString& slug, bool installable);
+    // Releases from wherever the repo lives (a host not known yet is asked first). check: GitHub reads its feed first.
+    bool fetchReleases(RepoRef repo, QList<Release>& out, FetchError* err, bool check, const JobContext* ctx = nullptr);
     Store m_store;
     SteamLibrary* m_steam = nullptr;
 };

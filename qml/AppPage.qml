@@ -197,7 +197,7 @@ Item {
                         RowLayout {
                             spacing: 8
                             Label { text: rel.modelData.title; font.bold: true }
-                            Chip { visible: rel.modelData.prerelease; text: qsTr("Prerelease"); tip: qsTr("Marked as a pre-release on GitHub"); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
+                            Chip { visible: rel.modelData.prerelease; text: qsTr("Prerelease"); tip: qsTr("Marked as a pre-release"); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
                             Chip { visible: rel.modelData.isInstalled; text: qsTr("Installed"); tip: qsTr("The version on this Frame"); tint: (Material.theme === Material.Dark ? "#EFB8C8" : "#7D5260") }
                         }
                         Label { text: rel.modelData.date; color: Material.hintTextColor; font.pixelSize: Theme.small }

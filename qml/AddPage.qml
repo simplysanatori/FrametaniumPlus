@@ -29,7 +29,7 @@ ScrollPage {
             id: urlField
             objectName: "urlField"
             Layout.fillWidth: true
-            placeholderText: qsTr("GitHub link, owner/name or search")
+            placeholderText: qsTr("Link, owner/name or search")
             text: add.url
             onTextChanged: add.url = text
             inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhUrlCharactersOnly

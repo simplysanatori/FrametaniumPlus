@@ -44,5 +44,5 @@ foreach(t ${TEST_SOURCES})
     target_compile_definitions(${name} PRIVATE FTPLUS_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
     add_test(NAME ${name} COMMAND ${name})
     # Never the real home: every test gets an empty FTPLUS_HOME unless it sets its own, and no real Steam.
-    set_tests_properties(${name} PROPERTIES ENVIRONMENT "FTPLUS_HOME=${CMAKE_CURRENT_BINARY_DIR}/test-home-${name};STEAM_CEF_PORT=1;FTPLUS_GITHUB_API=http://127.0.0.1:1;FTPLUS_GITHUB_WEB=http://127.0.0.1:1;FTPLUS_SGDB_API=http://127.0.0.1:1;FTPLUS_AWESOME_URL=http://127.0.0.1:1/README.md;QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "FTPLUS_HOME=${CMAKE_CURRENT_BINARY_DIR}/test-home-${name};STEAM_CEF_PORT=1;FTPLUS_GITHUB_API=http://127.0.0.1:1;FTPLUS_GITHUB_WEB=http://127.0.0.1:1;FTPLUS_SGDB_API=http://127.0.0.1:1;FTPLUS_AWESOME_URL=http://127.0.0.1:1/README.md;FTPLUS_HOST_BASE=*=http://127.0.0.1:1;QT_QPA_PLATFORM=offscreen" TIMEOUT 120)
 endforeach()
