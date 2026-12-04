@@ -2,14 +2,23 @@
 
 ## 0.1.1
 
+### New
+
 - Pick any download when there's no Frame build; it's remembered for updates.
 - Android apps (Lepton) and Windows apps (Proton).
-- Picks the right file when a release has both an installer and a tarball.
 - Uninstall removes the files and the Steam entry, and optionally the app's data.
-- Smooth thumbstick scrolling.
 - Import from Frametanium or Obtainium on first start.
 - Self-updating apps can be updated here; nothing is track only by default.
-- Fixed: wrong SteamGridDB art, and Frame Mic Tuner and Full Keyboard downloads.
+
+### Improved
+
+- Smooth thumbstick scrolling.
+- Picks the right file when a release has both an installer and a tarball.
+
+### Fixed
+
+- Wrong SteamGridDB art.
+- Frame Mic Tuner and Full Keyboard downloads.
 
 ### Install
 
