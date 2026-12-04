@@ -14,12 +14,15 @@ Item {
             if (b.visible && b.enabled) { b.forceActiveFocus(); return }
     }
     function close() { if (StackView.view) StackView.view.pop() }
+    // No Frame download by the default pick (or track only): pick the file.
+    function installTag(tag) { if (d.needsPick) pickSheet.ask(tag); else d.install(tag) }
     StackView.onActivated: Qt.callLater(focusDefault)
     Keys.onMenuPressed: moreButton.clicked()
 
     AppDetail { id: d; appId: page.appId; onRemoved: page.close() }
 
     readonly property string primaryText: !d.installed ? qsTr("Install")
+        : d.trackOnly ? qsTr("Pick a download")
         : d.devBuild ? qsTr("Install %1").arg(d.latestVersion)
         : d.hasUpdate ? qsTr("Update to %1").arg(d.latestVersion)
         : qsTr("Reinstall")
@@ -61,7 +64,7 @@ Item {
                         spacing: 6
                         Chip { visible: d.hasUpdate; text: qsTr("Update"); tip: qsTr("%1 is out").arg(d.latestVersion); filled: true }
                         Chip { visible: d.devBuild; text: qsTr("Dev build"); tip: qsTr("A development build. Update All skips it."); tint: Material.theme === Material.Dark ? Material.color(Material.Amber) : "#8A5A00" }
-                        Chip { visible: d.trackOnly; text: qsTr("Track only"); tip: d.note !== "" ? d.note.charAt(0).toUpperCase() + d.note.slice(1) : qsTr("Shows new releases. Frametanium Plus doesn't install it."); tint: Material.hintTextColor }
+                        Chip { visible: d.trackOnly; text: qsTr("Track only"); tip: d.note !== "" ? d.note.charAt(0).toUpperCase() + d.note.slice(1) : qsTr("Shows new releases. Pick a download to install it here."); tint: Material.hintTextColor }
                         Chip { visible: d.installed && !d.verified && !d.trackOnly; text: qsTr("Not verified"); tip: qsTr("No checksum to check the installed download against"); tint: Material.color(Material.Orange, Material.Shade300) }
                         Chip { visible: d.pinned; text: qsTr("Pinned"); tip: qsTr("Pinned to the top of Apps"); tint: Material.hintTextColor }
                     }
@@ -118,11 +121,10 @@ Item {
                 spacing: 12
                 FButton {
                     id: primaryButton
-                    visible: !d.trackOnly
                     enabled: !d.busy
                     highlighted: true
                     text: page.primaryText
-                    onClicked: d.install("")
+                    onClicked: page.installTag("")
                 }
                 FButton {
                     id: cancelButton
@@ -206,7 +208,7 @@ Item {
                         text: rel.modelData.isInstalled ? qsTr("Reinstall") : qsTr("Install")
                         flat: true
                         enabled: !d.busy
-                        onClicked: d.install(rel.modelData.tag)
+                        onClicked: page.installTag(rel.modelData.tag)
                     }
                 }
             }
@@ -361,6 +363,7 @@ Item {
         MenuItem { text: qsTr("Remove"); enabled: !d.busy; onTriggered: removeSheet.ask(d.appId, d.name, d.kind) }
     }
     RemoveSheet { id: removeSheet }
+    PickDownloadSheet { id: pickSheet; detail: d }
     CategoriesSheet {
         id: categoriesSheet
         current: d.categories

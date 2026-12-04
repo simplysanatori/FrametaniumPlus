@@ -151,7 +151,9 @@ QFuture<Result<QList<Release>>> FakeCore::releases(const QString& id) {
     return later<QList<Release>>(this, 400, [id, latest]() -> Result<QList<Release>> {
         if (id == "frameyap") {
             Release r; r.tag = "v0.3.0"; r.title = "0.3.0"; r.date = QDateTime::currentDateTime().addDays(-3);
-            r.notes = "Windows and Android builds only for now."; r.assets << Asset{"frame-yap-0.3.0.apk", {}, 4200000, {}};
+            r.notes = "No arm64 build this time."; r.assets << Asset{"frame-yap-0.3.0.apk", {}, 4200000, {}}
+                << Asset{"frame-yap-0.3.0-x86_64.AppImage", {}, 61000000, {}} << Asset{"frame-yap-0.3.0-windows.zip", {}, 52000000, {}}
+                << Asset{"SHA256SUMS", {}, 200, {}};
             return ok(QList<Release>{r});
         }
         QList<Release> rs;

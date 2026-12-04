@@ -1,5 +1,6 @@
 #include "AppDetail.h"
 #include "JobTracker.h"
+#include "../core/picker.h"
 #include <QRegularExpression>
 
 namespace ftp {
@@ -56,6 +57,7 @@ void AppDetail::loadReleases() {
         m_releasesError = r.error;
         static const QRegularExpression leadingV("^v(?=\\d)");
         const QString installedTag = QString(m_state.installedVersion).remove(leadingV);
+        m_rels = r.ok() ? *r.value : QList<Release>{};
         if (r.ok()) {
             for (const auto& rel : *r.value) {
                 QStringList assets;
@@ -69,7 +71,66 @@ void AppDetail::loadReleases() {
             }
         }
         emit releasesChanged();
+        emit changed();
     });
+}
+
+bool AppDetail::noFrameDownload() const {
+    if (m_rels.isEmpty()) return false;
+    AppOptions o = m_cfg.options;
+    o.trackOnly = false;
+    return !picker::pick(m_rels, o).release;
+}
+
+const Release* AppDetail::releaseFor(const QString& tag) const {
+    if (!tag.isEmpty()) {
+        for (const auto& r : m_rels) if (r.tag == tag) return &r;
+        return nullptr;
+    }
+    const picker::Pick any = picker::pick(m_rels, m_cfg.options, {}, false);
+    if (!any.release) return nullptr;
+    for (const auto& r : m_rels) if (r.tag == any.release->tag) return &r;
+    return nullptr;
+}
+
+QString AppDetail::downloadsTag(const QString& tag) const {
+    const Release* r = releaseFor(tag);
+    return r ? r->tag : QString();
+}
+
+QVariantList AppDetail::downloads(const QString& tag) const {
+    const Release* r = releaseFor(tag);
+    if (!r) return {};
+    // What the default pick would take is Recommended (the keyboard's tarball, not its installer AppImage).
+    const QList<Asset> best = picker::candidates(r->assets, {});
+    QVariantList out;
+    for (const auto& a : r->assets) {
+        const picker::Fit f = picker::fit(a.name);
+        if (f == picker::Fit::None) continue;
+        out << QVariantMap{
+            {"name", a.name},
+            {"size", a.size > 0 ? QStringLiteral("%1 MB").arg(qMax<qint64>(1, a.size / 1048576)) : QString()},
+            {"fit", f == picker::Fit::X86 ? "x86" : f == picker::Fit::Windows ? "windows" : "frame"},
+            {"recommended", best.size() == 1 && best.first().name == a.name},
+        };
+    }
+    std::stable_sort(out.begin(), out.end(), [](const QVariant& x, const QVariant& y) {
+        return x.toMap()["recommended"].toBool() && !y.toMap()["recommended"].toBool();
+    });
+    return out;
+}
+
+void AppDetail::installFile(const QString& tag, const QString& name) {
+    if (!m_exists || name.isEmpty()) return;
+    AppConfig c = m_cfg;
+    c.options.assetRegex = picker::filterFor(name, tag);
+    c.options.trackOnly = false;
+    // The kind follows the file: an AppImage, or an archive (its install.sh, else a library app).
+    c.options.kind = picker::fit(name) == picker::Fit::Windows ? InstallKind::LibraryApp
+                     : picker::isAppImage(name) ? InstallKind::AppImage : InstallKind::Auto;
+    c.options.note.clear();
+    Services::core->updateApp(c);
+    Services::jobs->install(m_id, tag == downloadsTag() ? QString() : tag);
 }
 
 void AppDetail::install(const QString& tag) { Services::jobs->install(m_id, tag); }

@@ -43,6 +43,9 @@ class AppDetail : public QObject {
     Q_PROPERTY(QVariantList releases READ releases NOTIFY releasesChanged)
     Q_PROPERTY(bool releasesLoading READ releasesLoading NOTIFY releasesChanged)
     Q_PROPERTY(QString releasesError READ releasesError NOTIFY releasesChanged)
+    // The default pick finds no Frame download (or it is track only): Install offers the release's files.
+    Q_PROPERTY(bool needsPick READ needsPick NOTIFY changed)
+    Q_PROPERTY(bool noFrameDownload READ noFrameDownload NOTIFY changed)
 public:
     explicit AppDetail(QObject* parent = nullptr);
 
@@ -81,9 +84,16 @@ public:
     QVariantList releases() const { return m_releases; }
     bool releasesLoading() const { return m_releasesLoading; }
     QString releasesError() const { return m_releasesError; }
+    bool needsPick() const { return trackOnly() || noFrameDownload(); }
+    bool noFrameDownload() const;
 
     Q_INVOKABLE void loadReleases();
     Q_INVOKABLE void install(const QString& tag = {});
+    // The files of a release (empty tag = the newest that counts): name, size, fit (frame, x86, windows), recommended.
+    Q_INVOKABLE QVariantList downloads(const QString& tag = {}) const;
+    Q_INVOKABLE QString downloadsTag(const QString& tag = {}) const;
+    // Installs that file and keeps picking the same kind of file from now on (its download filter).
+    Q_INVOKABLE void installFile(const QString& tag, const QString& name);
     Q_INVOKABLE void check();
     Q_INVOKABLE void rollback();
     Q_INVOKABLE void cancel();
@@ -109,6 +119,8 @@ private:
     AppConfig m_cfg;
     AppState m_state;
     QVariantList m_releases;
+    QList<Release> m_rels;
+    const Release* releaseFor(const QString& tag) const;
     bool m_releasesLoading = false;
     QString m_releasesError;
     int m_releasesRequest = 0;
