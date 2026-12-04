@@ -92,6 +92,7 @@ More in the [user guide](docs/USER_GUIDE.md#troubleshooting).
 
 - [User guide](docs/USER_GUIDE.md): every setting, install types, commands
 - [AGENTS.md](AGENTS.md): for developers and AI agents, including building
+- [Changelog](CHANGELOG.md)
 
 ## Support
 
