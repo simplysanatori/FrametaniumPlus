@@ -24,7 +24,7 @@ Built on [Obtainium](https://github.com/ImranR98/Obtainium): same layout and col
 ## Requirements
 
 - A Steam Frame
-- Steam running while you install
+- Internet
 
 ## Install
 
