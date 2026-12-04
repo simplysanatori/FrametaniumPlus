@@ -6,6 +6,7 @@
 // FTPLUS_INPUT_LOG=1 writes a once-a-second summary of what input arrives to the app log.
 #pragma once
 #include <QElapsedTimer>
+#include <QWheelEvent>
 #include <QHash>
 #include <QObject>
 #include <QPointer>
@@ -54,6 +55,7 @@ private:
     QQuickItem* focusItem() const;
     void releaseAll();
     void scrollTick();
+    bool glideWheel(QQuickWindow* qw, const QWheelEvent* w);
     QQuickItem* scrollView() const;
     bool rehomeFocus();
     void log(const QString& line) const;
@@ -78,6 +80,11 @@ private:
     mutable QPointer<QQuickItem> m_lastFocus;
     QPointer<QQuickItem> m_scrolled;   // scrolled by the right stick: focus comes back into view on the next arrow
     bool m_inputLog = false;
+    bool m_inputLogAll = false;   // FTPLUS_INPUT_LOG=2: every wheel event
+    QElapsedTimer m_wheelClock;
+    qint64 m_wheelUntil = 0;      // the glide runs until then (ms on m_wheelClock)
+    double m_wheelVel = 0;        // px/s, + = down
+    QPointer<QQuickItem> m_wheelView;
     QTimer m_logFlush;
     QHash<QString, int> m_counts;
     QHash<QString, QString> m_last;

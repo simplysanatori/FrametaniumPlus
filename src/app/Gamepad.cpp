@@ -22,6 +22,11 @@ constexpr int kStickOff = 9000;
 constexpr int kScrollDeadzone = 7000;
 constexpr double kScrollMinPx = 150;  // px/s just past the deadzone
 constexpr double kScrollMaxPx = 2800; // px/s pushed all the way
+// Steam Input on the Frame sends the sticks as slow, fine wheel steps (about -36 each, a few a second). Each step
+// keeps a steady glide going instead of jumping: speed per 36 units, held a little past the last step.
+constexpr double kWheelPxPer36 = 900;  // px/s
+constexpr double kWheelMaxPx = 2800;
+constexpr int kWheelHoldMs = 380;
 
 int keyFor(Gamepad::Button b) {
     switch (b) {
@@ -75,9 +80,11 @@ Gamepad::Gamepad(QObject* parent) : QObject(parent) {
         if (w) m_lastWindow = w;
         if (m_inputLog) count(QStringLiteral("focus window"), w ? QStringLiteral("ours") : QStringLiteral("none"));
     });
-    m_inputLog = qEnvironmentVariable("FTPLUS_INPUT_LOG") == QLatin1String("1");
+    m_inputLog = !qEnvironmentVariable("FTPLUS_INPUT_LOG").isEmpty();
+    m_inputLogAll = qEnvironmentVariable("FTPLUS_INPUT_LOG") == QLatin1String("2");
+    qApp->installEventFilter(this);   // fine wheel steps become a glide
+    m_wheelClock.start();
     if (m_inputLog) {
-        qApp->installEventFilter(this);
         connect(&m_logFlush, &QTimer::timeout, this, &Gamepad::flushInputLog);
         m_logFlush.start(1000);
         log(QStringLiteral("input log on"));
@@ -256,13 +263,21 @@ QQuickItem* Gamepad::scrollView() const {
 }
 
 void Gamepad::scrollTick() {
-    if (qAbs(m_rightY) < kScrollDeadzone || !active()) { m_scroll.stop(); return; }
+    const qint64 now = m_wheelClock.elapsed();
+    const bool gliding = m_wheelView && now < m_wheelUntil;
+    if (!gliding && (qAbs(m_rightY) < kScrollDeadzone || !active())) { m_scroll.stop(); return; }
     const double dt = qMin<qint64>(m_scrollClock.restart(), 50) / 1000.0;
-    QQuickItem* v = scrollView();
+    QQuickItem* v = gliding ? m_wheelView.data() : scrollView();
     if (!v) return;
-    // Speed follows how far the stick is pushed, gently at first.
-    const double t = (qAbs(m_rightY) - kScrollDeadzone) / double(32767 - kScrollDeadzone);
-    const double dy = (m_rightY > 0 ? 1 : -1) * (kScrollMinPx + (kScrollMaxPx - kScrollMinPx) * t * t) * dt;
+    double dy;
+    if (gliding) {
+        // Full speed while steps keep coming, easing out over the last 150 ms.
+        dy = m_wheelVel * qMin(1.0, (m_wheelUntil - now) / 150.0) * dt;
+    } else {
+        // Speed follows how far the stick is pushed, gently at first.
+        const double t = (qAbs(m_rightY) - kScrollDeadzone) / double(32767 - kScrollDeadzone);
+        dy = (m_rightY > 0 ? 1 : -1) * (kScrollMinPx + (kScrollMaxPx - kScrollMinPx) * t * t) * dt;
+    }
     const qreal y = v->property("contentY").toReal();
     const qreal origin = v->property("originY").toReal();
     const qreal top = origin - v->property("topMargin").toReal();
@@ -301,6 +316,35 @@ bool Gamepad::rehomeFocus() {
     return true;
 }
 
+// A fine wheel step (less than a mouse notch, no pixel delta: Steam's stick-to-wheel) starts or keeps a glide of
+// the view under the pointer. Mouse notches and touchpads scroll as usual. Zero steps keep a glide going.
+bool Gamepad::glideWheel(QQuickWindow* qw, const QWheelEvent* w) {
+    if (!qw || !w->pixelDelta().isNull()) return false;
+    const int a = w->angleDelta().y();
+    const qint64 now = m_wheelClock.elapsed();
+    if (a == 0) {
+        if (w->angleDelta().x() != 0 || !m_wheelView || now >= m_wheelUntil) return false;
+        m_wheelUntil = now + kWheelHoldMs;
+        return true;
+    }
+    if (qAbs(a) >= 120) return false;
+    QQuickItem* view = nullptr;
+    for (QQuickItem* i = qw->contentItem(); i;) {
+        QQuickItem* c = i->childAt(i->mapFromScene(w->scenePosition()).x(), i->mapFromScene(w->scenePosition()).y());
+        if (!c) break;
+        i = c;
+        if (scrollable(c)) view = c;   // the innermost scrollable under the pointer
+    }
+    if (!view) view = scrollView();
+    if (!view) return false;
+    const double sign = (a > 0) != w->inverted() ? -1 : 1;   // wheel up = towards the top
+    m_wheelVel = sign * qMin(kWheelMaxPx, kWheelPxPer36 * qAbs(a) / 36.0);
+    m_wheelView = view;
+    m_wheelUntil = now + kWheelHoldMs;
+    if (!m_scroll.isActive()) { m_scrollClock.restart(); m_scroll.start(); }
+    return true;
+}
+
 bool Gamepad::eventFilter(QObject* obj, QEvent* ev) {
     if (!qobject_cast<QWindow*>(obj)) return false;
     switch (ev->type()) {
@@ -312,7 +356,14 @@ bool Gamepad::eventFilter(QObject* obj, QEvent* ev) {
     }
     case QEvent::Wheel: {
         const auto* w = static_cast<QWheelEvent*>(ev);
-        count(QStringLiteral("wheel"), QStringLiteral("angle %1 pixels %2").arg(w->angleDelta().y()).arg(w->pixelDelta().y()));
+        if (m_inputLogAll)
+            log(QStringLiteral("wheel %1ms angle %2,%3 pixels %4,%5 phase %6 source %7 inverted %8")
+                    .arg(m_wheelClock.elapsed()).arg(w->angleDelta().x()).arg(w->angleDelta().y())
+                    .arg(w->pixelDelta().x()).arg(w->pixelDelta().y()).arg(int(w->phase())).arg(int(w->source()))
+                    .arg(w->inverted()));
+        else if (m_inputLog)
+            count(QStringLiteral("wheel"), QStringLiteral("angle %1 pixels %2").arg(w->angleDelta().y()).arg(w->pixelDelta().y()));
+        if (glideWheel(qobject_cast<QQuickWindow*>(obj), w)) return true;
         break;
     }
     case QEvent::FocusIn: count(QStringLiteral("window focus in")); break;
@@ -323,6 +374,7 @@ bool Gamepad::eventFilter(QObject* obj, QEvent* ev) {
 }
 
 void Gamepad::count(const QString& what, const QString& last) {
+    if (!m_inputLog) return;
     m_counts[what]++;
     if (!last.isEmpty()) m_last[what] = last;
 }
