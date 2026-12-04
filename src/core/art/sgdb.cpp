@@ -1,4 +1,6 @@
 #include "sgdb.h"
+#include <QRegularExpression>
+#include <QSet>
 #include "../http.h"
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -26,12 +28,40 @@ bool SteamGridDb::get(const QString& path, QByteArray& body, QString* error) {
     return true;
 }
 
-bool SteamGridDb::searchGame(const QString& name, int& gameId, QString* error) {
+namespace {
+QStringList words(const QString& s) {
+    static const QSet<QString> skip{"vr", "steam", "frame", "for", "the", "a", "app", "linux", "arm64", "aarch64", "native"};
+    QStringList out;
+    for (const QString& w : s.toLower().split(QRegularExpression("[^a-z0-9]+"), Qt::SkipEmptyParts))
+        if (!skip.contains(w)) out << w;
+    return out;
+}
+}
+
+bool SteamGridDb::sureMatch(const QString& appName, const QString& resultName) {
+    const QStringList app = words(appName), res = words(resultName);
+    if (app.isEmpty() || res.isEmpty()) return false;
+    for (const QString& w : res) if (!app.contains(w)) return false;
+    return res.size() * 2 >= app.size();
+}
+
+bool SteamGridDb::searchGame(const QString& name, int& gameId, QString* error, bool sureOnly) {
     QByteArray body;
     if (!get("/search/autocomplete/" + QString::fromLatin1(QUrl::toPercentEncoding(name)), body, error)) return false;
     const QJsonArray data = QJsonDocument::fromJson(body).object()["data"].toArray();
     if (data.isEmpty()) { if (error) *error = QStringLiteral("SteamGridDB has nothing for %1").arg(name); return false; }
-    gameId = data.first().toObject()["id"].toInt();
+    gameId = 0;
+    if (!sureOnly) gameId = data.first().toObject()["id"].toInt();
+    else {
+        // The sure match that covers most of the name: "Super Mario Galaxy" over "Super Mario".
+        qsizetype best = 0;
+        for (const auto& v : data) {
+            const QJsonObject o = v.toObject();
+            const QString n = o["name"].toString();
+            if (sureMatch(name, n) && words(n).size() > best) { best = words(n).size(); gameId = o["id"].toInt(); }
+        }
+    }
+    if (gameId <= 0 && error) *error = QStringLiteral("SteamGridDB has no sure match for %1").arg(name);
     return gameId > 0;
 }
 

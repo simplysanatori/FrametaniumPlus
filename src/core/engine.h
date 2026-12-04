@@ -57,7 +57,7 @@ public:
     Result<QList<Release>> releases(const QString& id);
     Result<QList<AppConfig>> searchGithub(const QString& query);
     Result<QList<CatalogEntry>> catalog(bool refresh);
-    Result<QList<ArtCandidate>> searchArt(const QString& id, ArtKind kind);
+    Result<QList<ArtCandidate>> searchArt(const QString& id, ArtKind kind, bool sureOnly = false);
 
     // ---- jobs ----
     Outcome check(const QString& id, const JobContext& ctx);

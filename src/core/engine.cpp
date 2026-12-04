@@ -863,21 +863,21 @@ void Engine::autoArt(const AppConfig& app, const JobContext& ctx) {
     int set = 0;
     for (ArtKind k : {ArtKind::Portrait, ArtKind::Wide, ArtKind::Hero, ArtKind::Logo, ArtKind::Icon}) {
         if (ctx.stop()) return;
-        const auto found = searchArt(app.id, k);
+        const auto found = searchArt(app.id, k, true);
         if (!found.ok() || found.value->isEmpty()) continue;
         if (applyArt(app.id, found.value->first(), JobContext{}).ok) set++;
     }
     if (set > 0) m_store.updateExtra(app.id, [](QJsonObject& e) { e["artDone"] = true; });
 }
 
-Result<QList<ArtCandidate>> Engine::searchArt(const QString& id, ArtKind kind) {
+Result<QList<ArtCandidate>> Engine::searchArt(const QString& id, ArtKind kind, bool sureOnly) {
     const auto app = m_store.app(id);
     if (!app) return {std::nullopt, QStringLiteral("unknown app")};
     SteamGridDb sgdb(m_store.steamGridDbKey());
     QString e;
     int game = m_store.extra(id)["sgdbGame"].toInt();
     if (game <= 0) {
-        if (!sgdb.searchGame(app->name, game, &e)) return {std::nullopt, e};
+        if (!sgdb.searchGame(app->name, game, &e, sureOnly)) return {std::nullopt, e};
         m_store.updateExtra(id, [&](QJsonObject& x) { x["sgdbGame"] = game; });
     }
     QList<ArtCandidate> out;

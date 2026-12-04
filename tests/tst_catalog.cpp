@@ -113,6 +113,14 @@ private slots:
         qunsetenv("FTPLUS_AWESOME_URL");
     }
 
+    void sureArtMatch() {
+        QVERIFY(SteamGridDb::sureMatch("chromium-webxr-steam-frame", "Chromium"));
+        QVERIFY(!SteamGridDb::sureMatch("chromium-webxr-steam-frame", "Chromium Man Clicker"));
+        QVERIFY(SteamGridDb::sureMatch("Super Mario Galaxy VR", "Super Mario Galaxy"));
+        QVERIFY(!SteamGridDb::sureMatch("Moonlight XR for Frame", "VR"));
+        QVERIFY(SteamGridDb::sureMatch("BSManager", "BSManager"));
+    }
+
     void sgdbSearchAndAutoArt() {
         TempHome home;
         FakeHttp srv;
