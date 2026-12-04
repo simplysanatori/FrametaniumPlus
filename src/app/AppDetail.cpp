@@ -122,12 +122,16 @@ QVariantList AppDetail::downloads(const QString& tag) const {
 
 void AppDetail::installFile(const QString& tag, const QString& name) {
     if (!m_exists || name.isEmpty()) return;
+    // Refused before anything is saved or downloaded.
+    if (picker::fit(name) == picker::Fit::Windows) {
+        emit Services::jobs->message(tr("Windows builds need Proton, which Frametanium Plus can't set up yet"), true);
+        return;
+    }
     AppConfig c = m_cfg;
     c.options.assetRegex = picker::filterFor(name, tag);
     c.options.trackOnly = false;
     // The kind follows the file: an AppImage, or an archive (its install.sh, else a library app).
-    c.options.kind = picker::fit(name) == picker::Fit::Windows ? InstallKind::LibraryApp
-                     : picker::isAppImage(name) ? InstallKind::AppImage : InstallKind::Auto;
+    c.options.kind = picker::isAppImage(name) ? InstallKind::AppImage : InstallKind::Auto;
     c.options.note.clear();
     Services::core->updateApp(c);
     Services::jobs->install(m_id, tag == downloadsTag() ? QString() : tag);
