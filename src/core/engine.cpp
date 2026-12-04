@@ -179,9 +179,7 @@ Result<ResolvedApp> Engine::resolve(const QString& url, const AppOptions& option
             return {std::nullopt, QStringLiteral("%1 is already in the list").arg(a.name)};
     r.installable = p.release.has_value();
     if (!p.release) {
-        // Nothing for the Frame: it can still be tracked.
-        c.options.trackOnly = true;
-        c.options.kind = InstallKind::TrackOnly;
+        // Nothing for the Frame by the default pick: its page lets the user pick a file.
         const picker::Pick any = picker::pick(rels, options, {}, false);
         if (any.release) r.latestVersion = version::normalize(any.release->tag);
     } else {
@@ -292,6 +290,8 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
     const picker::Pick p = picker::pick(rels, app->options, {}, !track);
     // Discover's Installable / Link only follows the latest check too (a track-only app can gain a Frame download).
     rememberInstallable(repo.key(), track ? picker::pick(rels, app->options).release.has_value() : p.release.has_value());
+    // No Frame download: the latest release is still shown (Install offers its files).
+    const picker::Pick any = p.release ? p : picker::pick(rels, app->options, {}, false);
     const AppState before = m_store.state(id);
     const Installed have = detectInstalled(*app, before, rels);
     QString msg;
@@ -305,8 +305,9 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
             s.lastError.clear();
         } else {
             s.lastError = p.error;
+            if (any.release) { s.latestVersion = version::normalize(any.release->tag); s.latestDate = any.release->date; }
         }
-        s.updateAvailable = !s.installedVersion.isEmpty() && !s.latestVersion.isEmpty() &&
+        s.updateAvailable = p.release && !s.installedVersion.isEmpty() && !s.latestVersion.isEmpty() &&
                             version::newer(s.latestVersion, s.installedVersion);
         if (!have.version.isEmpty() && s.kind == InstallKind::Auto && !track) {
             if (app->options.kind != InstallKind::Auto) s.kind = app->options.kind;
@@ -436,6 +437,11 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         if (!archive::extract(file, work.path() + "/unpacked", &e, ctx.cancelled)) return ctx.stop() ? cancelled() : Outcome::bad(e);
         root = archive::contentRoot(work.path() + "/unpacked");
         script = install::findInstallScript(root);
+        if (const QString f = app.options.installerFile; !f.isEmpty()) {
+            if (!install::validProgram(f) || !QFileInfo(root + "/" + f).isFile() || QFileInfo(root + "/" + f).isSymLink())
+                return Outcome::bad(QStringLiteral("%1 is not in this release").arg(f));
+            script = QFileInfo(root + "/" + f).absoluteFilePath();
+        }
         if (kind == InstallKind::Auto) kind = script.isEmpty() ? InstallKind::LibraryApp : InstallKind::Installer;
     }
     if (ctx.stop()) return cancelled();
@@ -449,7 +455,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         QString runScript = script;
         const bool override = !app.options.installerPath.isEmpty();
         if (override) runScript = paths().expand(app.options.installerPath);
-        if (runScript.isEmpty() || !QFileInfo(runScript).isFile()) return Outcome::bad(QStringLiteral("the release has no install.sh"));
+        if (runScript.isEmpty() || !QFileInfo(runScript).isFile()) return Outcome::bad(QStringLiteral("the release has no installer"));
         // Trust is per repo: the plain slug on GitHub, host/path elsewhere. The catalog is GitHub only.
         const RepoRef ref = sources::repoOf(app);
         const QString repo = ref.key();
@@ -801,13 +807,18 @@ Result<QList<CatalogEntry>> Engine::catalog(bool refresh) {
         const QString slug = GitHub::parseRepo(c.config.url).slug().toLower();
         c.added = added.contains(slug);
         bySlug.insert(slug, out.size());
-        for (const auto& al : e.aliases) bySlug.insert(al.toLower(), out.size());
+        for (const auto& al : e.aliases) {
+            bySlug.insert(al.toLower(), out.size());
+            if (added.contains(al.toLower())) c.added = true;   // added before the repo was renamed
+        }
         out << c;
     }
     QSet<QString> ids;
     for (const auto& c : out) ids.insert(c.config.id);
+    const auto hidden = catalog::hiddenByCatalog();
     for (CatalogEntry c : catalog::parseAwesome(md)) {
         const QString slug = GitHub::parseRepo(c.config.url).slug().toLower();
+        if (hidden.contains(slug)) continue;
         if (bySlug.contains(slug)) {
             CatalogEntry& mine = out[bySlug.value(slug)];
             if (mine.description.isEmpty()) mine.description = c.description;
@@ -894,11 +905,13 @@ ImportReport Engine::importFrameUpdates(const QByteArray& appsJson, const QByteA
         for (const auto& t : o["skip_tags"].toArray()) skip << QRegularExpression::escape(t.toString());
         if (!skip.isEmpty()) op.excludeTagsRegex = "^(?:" + skip.join('|') + ")$";
         const QString kind = o["kind"].toString();
+        // "self" (it updates itself) is installable here too: its download decides the kind.
         if (kind == "installer") op.kind = InstallKind::Installer;
-        else if (kind == "appimage") op.kind = InstallKind::AppImage;
+        else if (kind == "appimage" || (kind == "self" && picker::isAppImage(o["asset"].toString()))) op.kind = InstallKind::AppImage;
+        else if (kind == "self") op.kind = InstallKind::Auto;
         else { op.kind = InstallKind::TrackOnly; op.trackOnly = true; }
-        op.note = o["note"].toString();
-        if (op.trackOnly && op.note.isEmpty()) op.note = kind == "self" ? "updates itself" : "not updated here";
+        op.note = kind == "self" ? QString() : o["note"].toString();
+        if (op.trackOnly && op.note.isEmpty()) op.note = "not updated here";
         op.installerPath = o["installer"].toString();
         for (const auto& v : o["args"].toArray()) op.installerArgs << v.toString();
         if (kind == "appimage" || kind == "self") op.appImagePath = o["path"].toString();
@@ -909,19 +922,29 @@ ImportReport Engine::importFrameUpdates(const QByteArray& appsJson, const QByteA
         op.addToSteam = false;
         if (!o["env"].toObject().isEmpty()) rep.messages << c.name + ": installer environment settings were dropped";
         // What the built-in catalog knows (FrameYap's --yes, LegendFrame's version marker) fills in what the list lacks.
-        const QString slug = GitHub::parseRepo(c.url).slug().toLower();
-        for (const auto& own : catalog::builtIn())
-            if (GitHub::parseRepo(own.entry.config.url).slug().toLower() == slug) {
-                const AppOptions& known = own.entry.config.options;
-                if (op.installerArgs.isEmpty()) op.installerArgs = known.installerArgs;
-                if (op.versionFile.isEmpty()) op.versionFile = known.versionFile;
-                break;
+        if (const auto own = catalog::builtInFor(repo)) {
+            const AppOptions& known = own->entry.config.options;
+            if (op.installerArgs.isEmpty()) op.installerArgs = known.installerArgs;
+            if (op.versionFile.isEmpty()) op.versionFile = known.versionFile;
+            if (op.installerFile.isEmpty()) op.installerFile = known.installerFile;
+            if (op.program.isEmpty()) op.program = known.program;
+            if (op.dataPaths.isEmpty()) op.dataPaths = known.dataPaths;
+            // How the catalog installs it wins over "it updates itself" / "not updated here".
+            if (op.trackOnly && !known.trackOnly) {
+                op.trackOnly = false;
+                op.kind = known.kind;
+                op.note.clear();
+                if (op.appImagePath.isEmpty()) op.appImagePath = known.appImagePath;
             }
+            if (kind == "self") { op.kind = known.kind; op.trackOnly = known.trackOnly; op.note = known.note; }
+            // An old repo name (BaijiVR) moves to the new one.
+            c.url = own->entry.config.url;
+        }
         const bool exists = m_store.app(c.id).has_value();
         m_store.putApp(c);
         exists ? rep.updated++ : rep.added++;
         // frame-updates already ran these installers without asking.
-        if (op.kind == InstallKind::Installer) m_store.setTrusted(repo, true);
+        if (kind == "installer") m_store.setTrusted(repo, true);
         m_store.updateState(c.id, [&](AppState& s) {
             if (op.trackOnly) s.kind = InstallKind::TrackOnly;
             else if (s.kind == InstallKind::Auto) s.kind = op.kind;

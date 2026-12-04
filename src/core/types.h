@@ -28,6 +28,8 @@ struct AppOptions {
     QString program;               // Library app: program to run (relative to the install dir)
     QString installerPath;         // Installer override (e.g. FramePlayerX keeps its own installer)
     QStringList installerArgs;     // extra arguments for its installer (e.g. FrameYap needs --yes)
+    QString installerFile;         // its installer inside the download when it isn't install.sh (framecorder-setup)
+    QStringList dataPaths;         // its own data folders under ~, which Uninstall can also delete when asked
     QString appImagePath;          // AppImage: keep an existing path
     QString versionFile;           // adoption: VERSION file or symlink to re-read on every check
     QStringList processes;         // never update while one of these runs

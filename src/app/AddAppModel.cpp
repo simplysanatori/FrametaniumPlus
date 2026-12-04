@@ -134,11 +134,11 @@ QString AddAppModel::add(bool install) {
     if (!m_preview) return {};
     AppConfig c = m_preview->config;
     c.options = m_options;
-    // What the lookup found wins over Auto (no Frame download = track only, an AppImage = AppImage), unless the
+    // What the lookup found wins over Auto (an AppImage = AppImage), unless the
     // options that change the pick were changed after it (then the check after adding decides).
     if (samePick(m_options, m_previewOptions)) {
-        if (!m_preview->installable) { c.options.trackOnly = true; c.options.kind = InstallKind::TrackOnly; }
-        else if (c.options.kind == InstallKind::Auto) c.options.kind = m_preview->config.options.kind;
+        // No Frame download: added anyway; Install on its page offers the files.
+        if (m_preview->installable && c.options.kind == InstallKind::Auto) c.options.kind = m_preview->config.options.kind;
     }
     Services::core->addApp(c);
     if (install && !c.options.trackOnly) Services::jobs->install(c.id);

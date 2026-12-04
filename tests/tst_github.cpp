@@ -225,8 +225,22 @@ private slots:
         QCOMPARE(sw.options.excludeTagsRegex, QString("^(?:nightly)$"));
         QVERIFY(!QRegularExpression(sw.options.assetRegex).match("Savage_Wind-0.7.0-nightly.1-aarch64.AppImage").hasMatch());
         QVERIFY(QRegularExpression(sw.options.assetRegex).match("Savage_Wind-0.7.0-beta.1-aarch64.AppImage").hasMatch());
-        QVERIFY(e.store().app("mkw")->options.trackOnly);
-        QCOMPARE(e.store().app("framecorder")->options.note, QString("updates itself (its framecorder-update timer)"));
+        // "Updates itself" apps install here too, the way the catalog says; a custom build stays track only.
+        const AppConfig mkw = *e.store().app("mkw");
+        QVERIFY(!mkw.options.trackOnly);
+        QCOMPARE(mkw.options.kind, InstallKind::AppImage);
+        QVERIFY(mkw.options.note.isEmpty());
+        QCOMPARE(e.store().state("mkw").installPath, h.path() + "/Applications/mkw-recomp/mkw-recomp-aarch64.AppImage");
+        const AppConfig fc = *e.store().app("framecorder");
+        QCOMPARE(fc.options.kind, InstallKind::Installer);
+        QCOMPARE(fc.options.installerFile, QString("framecorder-setup"));
+        QVERIFY(fc.options.note.isEmpty());
+        QVERIFY(!e.store().isTrusted("coah80/framecorder"));
+        const AppConfig botw = *e.store().app("botw-bettervr");
+        QVERIFY(!botw.options.trackOnly);
+        QCOMPARE(botw.options.kind, InstallKind::AppImage);
+        QVERIFY(botw.options.note.isEmpty());
+        QCOMPARE(e.store().app("baiji")->url, QString("https://github.com/simplysanatori/BaijiVRPlus"));
         QCOMPARE(e.store().app("frameplayerx")->options.installerPath, QString("~/.local/share/frameplayerx-art/frametanium-install.sh"));
         QCOMPARE(e.store().app("frameyap")->options.versionFile, QString("~/.local/share/frameyap/current"));
         // Filled in from the built-in catalog where the list has none.

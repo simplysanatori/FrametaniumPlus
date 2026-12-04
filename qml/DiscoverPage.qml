@@ -92,9 +92,6 @@ Item {
                 required property string url
                 required property string appId
                 required property bool resolving
-                // Track only for entries checked and found to have no Frame download; unchecked ones say Add
-                // (adding looks them up, and they become track only then if nothing fits).
-                readonly property bool trackOnly: linkChecked && !installable
                 readonly property bool showFocus: ListView.isCurrentItem && list.activeFocus && ui.keyboardMode
                 width: ListView.view.width
                 focusPolicy: Qt.NoFocus
@@ -134,8 +131,8 @@ Item {
                             Chip { visible: row.isNew; text: qsTr("New"); tip: qsTr("New in Discover since you last looked"); filled: true }
                             Chip {
                                 visible: row.linkChecked
-                                text: row.installable ? qsTr("Installable") : qsTr("Link only")
-                                tip: row.installable ? qsTr("Has a download for the Frame") : qsTr("No download for the Frame. Frametanium Plus can only track it.")
+                                text: row.installable ? qsTr("Installable") : qsTr("No Frame download")
+                                tip: row.installable ? qsTr("Has a download for the Frame") : qsTr("Install on its page lets you pick a file")
                                 tint: row.installable ? Material.accent : Material.hintTextColor
                             }
                             Chip { visible: row.added; text: qsTr("Added"); tip: qsTr("Already in your apps"); tint: Material.theme === Material.Dark ? "#EFB8C8" : "#7D5260" }
@@ -154,7 +151,7 @@ Item {
                         visible: !row.added
                         enabled: !row.resolving
                         focusPolicy: Qt.NoFocus
-                        text: row.resolving ? qsTr("Looking it up") : row.trackOnly ? qsTr("Track") : qsTr("Add")
+                        text: row.resolving ? qsTr("Looking it up") : qsTr("Add")
                         flat: true
                         onClicked: page.addRow(row.index, false)
                     }
@@ -183,7 +180,7 @@ Item {
         width: 300
         MenuItem { visible: !!rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible; text: qsTr("Open"); onTriggered: page.openApp(discover.add(rowMenu.row, false)) }
         MenuItem { visible: !rowMenu.entry.added && !!rowMenu.entry.installable; height: visible ? implicitHeight : 0; enabled: visible; text: qsTr("Add and install"); onTriggered: page.addRow(rowMenu.row, true) }
-        MenuItem { visible: !rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible && !rowMenu.entry.resolving; text: rowMenu.entry.linkChecked && !rowMenu.entry.installable ? qsTr("Track") : qsTr("Add"); onTriggered: page.addRow(rowMenu.row, false) }
+        MenuItem { visible: !rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible && !rowMenu.entry.resolving; text: qsTr("Add"); onTriggered: page.addRow(rowMenu.row, false) }
         MenuItem { text: qsTr("QR code"); onTriggered: qrSheet.show(rowMenu.entry.name, rowMenu.entry.url) }
         MenuItem { text: rowMenu.entry.hidden ? qsTr("Unhide") : qsTr("Hide"); onTriggered: discover.setHidden(rowMenu.row, !rowMenu.entry.hidden) }
     }

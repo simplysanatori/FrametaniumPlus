@@ -39,6 +39,7 @@ QString findInstallScript(const QString& root) {
 QString firstLines(const QString& path, int n) {
     QFile f(path);
     if (!f.open(QIODevice::ReadOnly)) return {};
+    if (f.peek(4) == "\x7f" "ELF") return QStringLiteral("(a compiled program, not a script)");
     QStringList out;
     while (out.size() < n && !f.atEnd()) out << QString::fromUtf8(f.readLine(4096)).trimmed();
     return out.join('\n');
@@ -49,8 +50,18 @@ RunResult runInstaller(const QString& script, const QString& srcRoot, const QStr
     RunResult res;
     QDir().mkpath(QFileInfo(logFile).absolutePath());
     QProcess p;
-    p.setProgram("/bin/bash");
-    p.setArguments(QStringList{script} + args);
+    // A script goes through bash; a compiled installer (framecorder-setup) runs itself.
+    QFile sf(script);
+    const bool program = sf.open(QIODevice::ReadOnly) && sf.peek(4) == "\x7f" "ELF";
+    sf.close();
+    if (program) {
+        QFile::setPermissions(script, QFile::permissions(script) | QFileDevice::ExeOwner);
+        p.setProgram(script);
+        p.setArguments(args);
+    } else {
+        p.setProgram("/bin/bash");
+        p.setArguments(QStringList{script} + args);
+    }
     p.setWorkingDirectory(srcRoot);
     p.setProcessEnvironment(cleanEnv(srcRoot, homeOverride));
     p.setStandardInputFile(QProcess::nullDevice());

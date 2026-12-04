@@ -34,11 +34,32 @@ QList<OwnEntry> builtIn() {
     return parseOwn(f.readAll());
 }
 
-bool trustedByCatalog(const QString& slug) {
+std::optional<OwnEntry> builtInFor(const QString& slug) {
     static const QList<OwnEntry> own = builtIn();
-    for (const auto& e : own)
-        if (e.trustedInstaller && GitHub::parseRepo(e.entry.config.url).slug().compare(slug, Qt::CaseInsensitive) == 0) return true;
-    return false;
+    for (const auto& e : own) {
+        if (GitHub::parseRepo(e.entry.config.url).slug().compare(slug, Qt::CaseInsensitive) == 0) return e;
+        for (const auto& a : e.aliases) if (a.compare(slug, Qt::CaseInsensitive) == 0) return e;
+    }
+    return std::nullopt;
+}
+
+bool trustedByCatalog(const QString& slug) {
+    const auto e = builtInFor(slug);
+    return e && e->trustedInstaller;
+}
+
+QHash<QString, QString> parseHidden(const QByteArray& data) {
+    QHash<QString, QString> out;
+    for (const auto& v : QJsonDocument::fromJson(data).object()["hidden"].toArray()) {
+        const RepoRef r = GitHub::parseRepo(v.toObject()["url"].toString());
+        if (r.valid()) out.insert(r.slug().toLower(), v.toObject()["reason"].toString());
+    }
+    return out;
+}
+
+QHash<QString, QString> hiddenByCatalog() {
+    QFile f(QStringLiteral(":/ftplus/catalog/apps.json"));
+    return f.open(QIODevice::ReadOnly) ? parseHidden(f.readAll()) : QHash<QString, QString>{};
 }
 
 QString defaultAwesomeUrl() {

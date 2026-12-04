@@ -437,13 +437,13 @@ private slots:
         QCOMPARE(r.value->latestVersion, QString("1"));
         QCOMPARE(r.value->assetName, QString("Res-1-aarch64.AppImage"));
         QVERIFY(r.value->installable);
-        // Nothing for the Frame: track only, with the latest version still shown.
+        // Nothing for the Frame: not track only (its page offers the files), the latest version still shown.
         FakeRepo none(*srv, "o/winonly");
         none.add("v2.1", {{"w-windows-x64.zip", "x"}});
         const auto t = eng->resolve("o/winonly", AppOptions{});
         QVERIFY2(t.ok(), qPrintable(t.error));
         QVERIFY(!t.value->installable);
-        QVERIFY(t.value->config.options.trackOnly);
+        QVERIFY(!t.value->config.options.trackOnly);
         QCOMPARE(t.value->latestVersion, QString("2.1"));
         QVERIFY(t.value->assetName.isEmpty());
         QVERIFY(!eng->resolve("not a link", AppOptions{}).ok());
