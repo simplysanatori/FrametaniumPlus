@@ -11,7 +11,7 @@ Built on [Obtainium](https://github.com/ImranR98/Obtainium): same layout and col
 - Looks and works like Obtainium
 - Keeps your apps updated
 - Option to add apps to your Steam library, with SteamGridDB art
-- Find new apps in **Discover**: awesome-steam-frame and a built-in catalog
+- Find new apps in **Discover**: awesome-steam-frame, a built-in catalog and GitHub projects with a Frame download
 - Chips for updates and errors; hover anything for details
 - **Update All** from a launcher shortcut, or in the background
 - Roll installed apps back to a previous version
@@ -28,13 +28,13 @@ Built on [Obtainium](https://github.com/ImranR98/Obtainium): same layout and col
 
 ## Install
 
-1. On the Frame, download `frametanium-plus-0.1.1-linux-arm64.tar.gz` from [Releases](https://github.com/simplysanatori/FrametaniumPlus/releases).
+1. On the Frame, download `frametanium-plus-0.2.0-linux-arm64.tar.gz` from [Releases](https://github.com/simplysanatori/FrametaniumPlus/releases).
 2. Unpack it and run the installer:
 
    ```sh
    cd ~/Downloads
-   tar xzf frametanium-plus-0.1.1-linux-arm64.tar.gz
-   sh frametanium-plus-0.1.1-linux-arm64/install.sh
+   tar xzf frametanium-plus-0.2.0-linux-arm64.tar.gz
+   sh frametanium-plus-0.2.0-linux-arm64/install.sh
    ```
 
 3. Your Steam library now has **Frametanium Plus**.
@@ -52,7 +52,7 @@ Built on [Obtainium](https://github.com/ImranR98/Obtainium): same layout and col
 | A | Select; on a text field, opens Steam's keyboard |
 | B | Back |
 | X | Menu |
-| Y | Add an app by link |
+| Y | Add an app by link; in Discover, search |
 | LB / RB | Previous / next tab |
 | Select | Check for updates |
 | Start | Update All |
@@ -68,7 +68,7 @@ Update your apps without opening the app:
 
 Apps that are running are skipped.
 
-To update Frametanium Plus itself, download the new release and run its `install.sh` again.
+Frametanium Plus is in its own list, so it updates like the others. Close and reopen it after. From 0.1.1 or older, download the new release and run its `install.sh` once.
 
 ## Uninstall
 

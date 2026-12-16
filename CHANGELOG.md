@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.2.0
+
+### New
+
+- Search and categories in Discover.
+- More apps in Discover: GitHub projects with a Frame download.
+- Frametanium Plus updates itself from Apps.
+- In Discover: the Ocarina of Time, Star Fox 64, Halo CE and Banjo-Kazooie ports. Each needs your own game files.
+
+### Improved
+
+- Picks the right download more often, and asks less. Quest, PC and source files are skipped.
+- Updates stay on the build you installed.
+- Finds installers named `install-<name>.sh`, programs in zips made on Windows, and APKs inside a zip.
+- Apps that only have pre-releases install without changing a setting.
+- A new build under the same version shows as an update.
+- What's new shows the version you'd install.
+- Steam art from the GitHub page when SteamGridDB has none.
+
+### Fixed
+
+- Checks that kept failing after a dropped connection.
+- Discover not refreshing on its own.
+- Removed apps still showing as Added in Discover.
+- Installers and background updates failing in Desktop Mode.
+- The version in About.
+
+### Install
+
+Download `frametanium-plus-0.2.0-linux-arm64.tar.gz` below, then:
+
+```sh
+cd ~/Downloads
+tar xzf frametanium-plus-0.2.0-linux-arm64.tar.gz
+sh frametanium-plus-0.2.0-linux-arm64/install.sh
+```
+
 ## 0.1.1
 
 ### New

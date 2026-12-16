@@ -5,7 +5,7 @@ The full reference. The [README](../README.md) has the short version.
 ## Pages
 
 - **Apps**: your apps. **Check for updates**, **Update All**, sort, filter, **Updates only**.
-- **Discover**: apps from [awesome-steam-frame](https://github.com/kosantosbik/awesome-steam-frame) and the built-in catalog. **Refresh** reloads the list.
+- **Discover**: apps from [awesome-steam-frame](https://github.com/kosantosbik/awesome-steam-frame) the built-in catalog, and under **More on GitHub** other projects whose releases have a Frame download, most stars first. Search, or pick a category. The list refreshes twice a day; **Refresh** does it now.
 - **Add App**: paste a link or a GitHub `owner/name`. It shows the latest release before you add it. Links can be GitHub, GitLab (gitlab.com or another GitLab site) or Forgejo/Gitea (Codeberg, git.eden-emu.dev and others). GitLab and Forgejo apps must be public.
 - **Import/Export**: save your app list to a file, load one, or **Import from frame-updates**.
 - **Settings**: see below.
@@ -24,7 +24,8 @@ Hover a label to see what it means for that app.
 | Track only | Shows new releases; Frametanium Plus doesn't install it. |
 | Not verified | No checksum to check the installed download against. |
 | Prerelease | Marked as a pre-release on GitHub. |
-| Installable / Link only | In **Discover**: has a Frame download, or can only be tracked. |
+| Installable / No Frame download | In **Discover**: whether its releases have one. You can still pick a file on its page. |
+| ★ | Stars on GitHub |
 
 ## Settings
 
@@ -77,10 +78,10 @@ The app page also has **Roll back**, **Mark as updated**, **Install another vers
 
 ## Install types
 
-- **Its installer**: the release has an `install.sh`. It runs the first time only after you press **Trust and install**. Later updates run it without asking.
+- **Its installer**: the release has an `install.sh` or `install-<name>.sh`. It runs the first time only after you press **Trust and install**. Later updates run it without asking.
 - **AppImage**: the new AppImage replaces the old one. The old one is kept as `.old`.
 - **Library app**: unpacked to `~/Applications/<id>/<version>`, with a `current` link to the one in use.
-- **Android app (Lepton)**: an APK picked in **Pick a download**, kept as `~/Applications/<id>/<id>.apk` (old one as `.old`). Its Steam entry runs it through Lepton (Steam → Library → Tools); the first start takes about 30 seconds.
+- **Android app (Lepton)**: an APK, also one inside a zip, kept as `~/Applications/<id>/<id>.apk` (old one as `.old`). Its Steam entry runs it through Lepton (Steam → Library → Tools); the first start takes about 30 seconds.
 - **Windows (Proton)**: a zip unpacks like a library app and Steam starts its `.exe`; a single `.exe` is kept like an AppImage. Its Steam entry gets the newest Proton. Setup `.exe` and `.msi` installers aren't run.
 - **Track only**: shows new releases and doesn't install anything.
 
@@ -107,11 +108,13 @@ The installer adds `~/.local/bin/frametanium-plus`. `~/.local/bin` isn't on the 
 ~/.local/bin/frametanium-plus --add <link or owner/name>
 ~/.local/bin/frametanium-plus --install <link, owner/name or id>
 ~/.local/bin/frametanium-plus --import <file.json>
+~/.local/bin/frametanium-plus --discover
 ~/.local/bin/frametanium-plus --background
 ```
 
 - `--update-all --yes` installs every update without asking. It never trusts a new installer.
 - `--import` takes an export from this app, or Frame Updates' `apps.json` / `installed.json`.
+- `--discover` looks for Frame apps on GitHub and lists what Discover can install.
 - `--background` does what **In the background** is set to.
 - To use a GitHub token for one run only: `FTPLUS_GITHUB_TOKEN=<token> ~/.local/bin/frametanium-plus --check`.
 
@@ -137,5 +140,6 @@ The installer adds `~/.local/bin/frametanium-plus`. `~/.local/bin` isn't on the 
 - **No download for the Frame:** turn on **Fallback to older releases**, or set **Filter downloads by regex**.
 - **Wrong version shown for an app installed another way:** reinstall it once through Frametanium Plus.
 - **GitHub rate limit:** add a read-only token in **Settings** → **GitHub token**.
+- **Frametanium Plus isn't in Apps:** add `simplysanatori/FrametaniumPlus` in **Add App**. It isn't put back after you remove it.
 - **Background updates don't run:** check `systemctl --user status frametanium-plus-background.timer`.
 - **Uninstall:** `sh ~/.local/share/frametanium-plus/app/uninstall.sh`. It removes the Steam entry, the commands, the Update All shortcut and the background timer. Your app list stays.
