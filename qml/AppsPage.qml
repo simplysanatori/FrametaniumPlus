@@ -103,6 +103,14 @@ Item {
             }
         }
 
+        Label {
+            visible: ui.newerVersion !== ""
+            text: qsTr("Frametanium Plus %1 is installed. Close and reopen it to use it.").arg(ui.newerVersion)
+            color: Material.accent
+            wrapMode: Text.Wrap
+            Layout.fillWidth: true
+        }
+
         PercentBar {
             Layout.fillWidth: true
             visible: jobs.checking || jobs.updatingAll

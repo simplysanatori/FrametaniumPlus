@@ -17,6 +17,7 @@ Item {
         Qt.callLater(focusPage)
     }
     function search() {
+        if (currentTab === 1) { discoverPage.focusFilter(); return }
         setTab(2)
         Qt.callLater(() => addPage.focusUrl())
     }
@@ -32,7 +33,11 @@ Item {
             Layout.fillHeight: true
             currentIndex: home.currentTab
             AppsPage { id: appsPage; onOpenApp: (id) => home.openApp(id) }
-            DiscoverPage { id: discoverPage; onOpenApp: (id) => home.openApp(id) }
+            DiscoverPage {
+                id: discoverPage
+                onOpenApp: (id) => home.openApp(id)
+                onSearchGithub: (text) => { home.setTab(2); Qt.callLater(() => addPage.searchFor(text)) }
+            }
             AddPage { id: addPage; onOpenApp: (id) => home.openApp(id) }
             ImportExportPage { id: importExportPage }
             SettingsPage { id: settingsPage }

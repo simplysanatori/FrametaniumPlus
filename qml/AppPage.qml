@@ -26,7 +26,7 @@ Item {
         : d.devBuild ? qsTr("Install %1").arg(d.latestVersion)
         : d.hasUpdate ? qsTr("Update to %1").arg(d.latestVersion)
         : qsTr("Reinstall")
-    readonly property var latestRelease: d.releases.length > 0 ? d.releases[0] : null
+    readonly property var latestRelease: d.latestRelease
 
     ColumnLayout {
         anchors.fill: parent
@@ -52,7 +52,7 @@ Item {
             RowLayout {
                 spacing: 20
                 Layout.fillWidth: true
-                LetterAvatar { letter: d.letter; name: d.name; implicitWidth: 84 }
+                LetterAvatar { letter: d.letter; name: d.name; source: d.icon; implicitWidth: 84 }
                 ColumnLayout {
                     spacing: 2
                     Layout.fillWidth: true

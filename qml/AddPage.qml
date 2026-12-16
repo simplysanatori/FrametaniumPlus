@@ -10,6 +10,7 @@ ScrollPage {
     signal openApp(string appId)
     function focusDefault() { urlField.forceActiveFocus() }
     function focusUrl() { urlField.forceActiveFocus(); urlField.selectAll() }
+    function searchFor(text) { urlField.text = text; urlField.forceActiveFocus() }
     function addIt(install) {
         const id = add.add(install)
         if (!id) return
@@ -154,6 +155,7 @@ ScrollPage {
         value: add.options.kind
         choices: [{ value: "auto", text: qsTr("Auto") }, { value: "installer", text: qsTr("Its installer") },
                   { value: "library", text: qsTr("Library app") }, { value: "appimage", text: qsTr("AppImage") },
+                  { value: "android", text: qsTr("Android") }, { value: "windows", text: qsTr("Windows") },
                   { value: "track", text: qsTr("Track only") }]
         onPicked: (v) => add.setOption("kind", v)
     }

@@ -8,7 +8,17 @@ Item {
     id: page
     objectName: "discoverPage"
     signal openApp(string appId)
-    function focusDefault() { (list.count > 0 ? list : refreshButton).forceActiveFocus() }
+    signal searchGithub(string text)
+    property string selectedUrl
+    property bool restoring: false
+    function focusDefault() { (list.count > 0 ? list : filterField).forceActiveFocus() }
+    function focusFilter() { filterField.forceActiveFocus(); filterField.selectAll() }
+    function restoreSelection() {
+        const i = discover.indexOf(selectedUrl)
+        list.currentIndex = i >= 0 ? i : list.count > 0 ? 0 : -1
+        if (i >= 0) list.positionViewAtIndex(i, ListView.Contain)
+        else list.positionViewAtBeginning()
+    }
     function addRow(i, install) {
         const id = discover.add(i, install)
         if (id && install) page.openApp(id)
@@ -24,6 +34,11 @@ Item {
     }
 
     DiscoverModel { id: discover }
+    Connections {
+        target: discover
+        function onModelAboutToBeReset() { page.restoring = true }
+        function onModelReset() { Qt.callLater(() => { page.restoreSelection(); page.restoring = false }) }
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -47,6 +62,45 @@ Item {
             }
             FButton { id: refreshButton; text: qsTr("Refresh"); flat: true; enabled: !discover.loading; onClicked: discover.refresh(true) }
         }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 12
+            FTextField {
+                id: filterField
+                objectName: "discoverFilter"
+                Layout.fillWidth: true
+                placeholderText: qsTr("Search Discover")
+                text: discover.filterText
+                onTextChanged: discover.filterText = text
+                Keys.onReturnPressed: if (list.count > 0) page.focusDefault()
+                Keys.onEnterPressed: if (list.count > 0) page.focusDefault()
+            }
+            FButton {
+                id: categoryButton
+                objectName: "categoryButton"
+                text: discover.category === "" ? qsTr("All categories") : discover.category
+                flat: discover.category === ""
+                highlighted: discover.category !== ""
+                onClicked: categoryMenu.popup(categoryButton, categoryButton.width - categoryMenu.width, categoryButton.height)
+                FMenu {
+                    id: categoryMenu
+                    width: 320
+                    Instantiator {
+                        model: [""].concat(discover.categories)
+                        delegate: MenuItem {
+                            required property string modelData
+                            text: modelData === "" ? qsTr("All categories") : modelData
+                            checkable: true
+                            checked: discover.category === modelData
+                            font.pixelSize: Theme.body
+                            onTriggered: discover.category = modelData
+                        }
+                        onObjectAdded: (index, object) => categoryMenu.insertItem(index, object)
+                        onObjectRemoved: (index, object) => categoryMenu.removeItem(object)
+                    }
+                }
+            }
+        }
         Label { visible: discover.loading; text: qsTr("Loading the list"); color: Material.hintTextColor }
         Label { visible: discover.error !== ""; text: discover.error; color: Material.color(Material.Red, Material.Shade300); wrapMode: Text.Wrap; Layout.fillWidth: true }
 
@@ -63,7 +117,25 @@ Item {
             highlightMoveDuration: 0
             boundsBehavior: Flickable.StopAtBounds
             ScrollBar.vertical: ScrollBar {}
+            onCurrentIndexChanged: if (!page.restoring && currentIndex >= 0) page.selectedUrl = discover.urlAt(currentIndex)
             onActiveFocusChanged: if (activeFocus && currentIndex < 0 && count > 0) currentIndex = 0
+
+            ColumnLayout {
+                anchors.centerIn: parent
+                visible: list.count === 0 && !discover.loading
+                spacing: 12
+                Label {
+                    Layout.alignment: Qt.AlignHCenter
+                    text: qsTr("Nothing matches.")
+                    color: Material.hintTextColor
+                }
+                FButton {
+                    Layout.alignment: Qt.AlignHCenter
+                    visible: discover.filterText.trim() !== ""
+                    text: qsTr("Search GitHub")
+                    onClicked: page.searchGithub(discover.filterText.trim())
+                }
+            }
             section.property: "section"
             section.delegate: Label {
                 required property string section
@@ -92,6 +164,7 @@ Item {
                 required property string url
                 required property string appId
                 required property bool resolving
+                required property int stars
                 readonly property bool showFocus: ListView.isCurrentItem && list.activeFocus && ui.keyboardMode
                 width: ListView.view.width
                 focusPolicy: Qt.NoFocus
@@ -135,13 +208,15 @@ Item {
                                 tip: row.installable ? qsTr("Has a download for the Frame") : qsTr("Install on its page lets you pick a file")
                                 tint: row.installable ? Material.accent : Material.hintTextColor
                             }
+                            Chip { visible: row.stars > 0; text: "★ " + row.stars; tip: qsTr("Stars on GitHub"); tint: Material.hintTextColor }
                             Chip { visible: row.added; text: qsTr("Added"); tip: qsTr("Already in your apps"); tint: Material.theme === Material.Dark ? "#EFB8C8" : "#7D5260" }
                             Chip { visible: row.hidden; text: qsTr("Hidden"); tip: qsTr("You hid it from Discover"); tint: Material.hintTextColor }
                         }
                     }
                     // Pointer shortcuts; the pad uses A / X for the same menu.
                     FButton {
-                        visible: !row.added && row.installable
+                        visible: !row.added && (row.installable || !row.linkChecked)
+                        enabled: !row.resolving
                         focusPolicy: Qt.NoFocus
                         text: qsTr("Add and install")
                         highlighted: true
@@ -179,7 +254,7 @@ Item {
         property var entry: ({})
         width: 300
         MenuItem { visible: !!rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible; text: qsTr("Open"); onTriggered: page.openApp(discover.add(rowMenu.row, false)) }
-        MenuItem { visible: !rowMenu.entry.added && !!rowMenu.entry.installable; height: visible ? implicitHeight : 0; enabled: visible; text: qsTr("Add and install"); onTriggered: page.addRow(rowMenu.row, true) }
+        MenuItem { visible: !rowMenu.entry.added && (!!rowMenu.entry.installable || !rowMenu.entry.linkChecked); height: visible ? implicitHeight : 0; enabled: visible && !rowMenu.entry.resolving; text: qsTr("Add and install"); onTriggered: page.addRow(rowMenu.row, true) }
         MenuItem { visible: !rowMenu.entry.added; height: visible ? implicitHeight : 0; enabled: visible && !rowMenu.entry.resolving; text: qsTr("Add"); onTriggered: page.addRow(rowMenu.row, false) }
         MenuItem { text: qsTr("QR code"); onTriggered: qrSheet.show(rowMenu.entry.name, rowMenu.entry.url) }
         MenuItem { text: rowMenu.entry.hidden ? qsTr("Unhide") : qsTr("Hide"); onTriggered: discover.setHidden(rowMenu.row, !rowMenu.entry.hidden) }
