@@ -128,6 +128,14 @@
   {
    "url": "https://github.com/Wurby/sideframe",
    "reason": "built on the Frame from source"
+  },
+  {
+   "url": "https://github.com/simplysanatori/BaijiVR",
+   "reason": "Boto VR replaced it"
+  },
+  {
+   "url": "https://github.com/Cogential/frametanium",
+   "reason": "Frametanium Plus replaces it"
   }
  ],
  "apps": [
@@ -137,7 +145,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/AzaharVR",
    "section": "Gaming",
-   "description": "3DS, DS, GBA and GB/GBC games in VR",
+   "description": "3DS, DS, GBA and GB/GBC games in VR or flat, with stereoscopic 3D and Immersive Mode. Bring your own games.",
    "options": {
     "installAs": "installer",
     "versionFile": "~/Games/AzaharFrame/app/VERSION",
@@ -157,7 +165,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/KartFrame",
    "section": "Gaming",
-   "description": "Mario Kart Wii in VR",
+   "description": "Mario Kart Wii in VR at 90 Hz. Grip the wheel to steer by hand. Needs your own PAL disc image.",
    "options": {
     "installAs": "installer",
     "versionFile": "~/Games/KartFrame/app/VERSION",
@@ -177,7 +185,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/GalaxyFrame",
    "section": "Gaming",
-   "description": "Super Mario Galaxy in VR",
+   "description": "Super Mario Galaxy in VR, as a diorama in front of you or on a giant screen. Needs your own disc image.",
    "options": {
     "installAs": "installer",
     "processes": [
@@ -196,7 +204,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/PrimedFrame",
    "section": "Gaming",
-   "description": "Metroid Prime in VR",
+   "description": "Metroid Prime in VR at 90 Hz, running natively. Needs your own GameCube disc image.",
    "options": {
     "installAs": "installer",
     "versionFile": "~/Games/PrimedFrame/app/VERSION",
@@ -213,11 +221,11 @@
   },
   {
    "id": "openframe",
-   "name": "OpenFrame",
+   "name": "Halo: Combat Evolved VR (OpenFrame)",
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/OpenFrame",
    "section": "Gaming",
-   "description": "Halo: Combat Evolved in VR",
+   "description": "Halo: Combat Evolved in VR at 90 Hz, with eye-tracked foveation, sprint, bullet time and parkour. Needs the map files from your own Xbox disc.",
    "options": {
     "installAs": "installer",
     "versionFile": "~/Games/OpenFrame/app/VERSION",
@@ -234,7 +242,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/LegendFrame",
    "section": "Gaming",
-   "description": "Tomb Raider: Legend in VR",
+   "description": "Tomb Raider: Legend in VR, with Frame controls and button prompts. Needs the game from Steam and Proton 11 (ARM64).",
    "options": {
     "installAs": "installer",
     "processes": [
@@ -252,7 +260,7 @@
    "author": "simplysanatori",
    "url": "https://github.com/simplysanatori/AwakeningFrame",
    "section": "Gaming",
-   "description": "Link's Awakening in VR",
+   "description": "Link's Awakening in VR, as a diorama on a table in front of you. Needs your own game files and keys.",
    "options": {
     "installAs": "installer",
     "includePrereleases": true,
@@ -276,6 +284,25 @@
     "versionFile": "~/Games/MoonlightXRNative/app/VERSION",
     "processes": [
      "moonlight-xr"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
+   "id": "botovr",
+   "name": "Boto VR",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/BotoVR",
+   "section": "Gaming",
+   "description": "GameCube and Wii games in VR or flat, with stereoscopic 3D and Immersive 3D. Bring your own games.",
+   "options": {
+    "installAs": "installer",
+    "includePrereleases": true,
+    "versionFile": "~/botovr/VERSION",
+    "processes": [
+     "botovr",
+     "boto-vr"
     ],
     "addToSteam": false
    },
@@ -492,7 +519,7 @@
    "author": "Cogential",
    "url": "https://github.com/Cogential/Shipwright-frame",
    "section": "Gaming",
-   "description": "Ocarina of Time PC port",
+   "description": "Ocarina of Time, the Ship of Harkinian PC port. Needs your own ROM.",
    "options": {
     "installAs": "library",
     "includePrereleases": true,
@@ -507,7 +534,7 @@
    "author": "Cogential",
    "url": "https://github.com/Cogential/Starship-frame",
    "section": "Gaming",
-   "description": "Star Fox 64 PC port",
+   "description": "Star Fox 64, the Starship PC port. Needs your own US ROM.",
    "options": {
     "installAs": "library",
     "includePrereleases": true,
@@ -522,7 +549,7 @@
    "author": "Cogential",
    "url": "https://github.com/Cogential/OpenCE-frame",
    "section": "Gaming",
-   "description": "Halo: Combat Evolved port",
+   "description": "Halo: Combat Evolved, the OpenCE port. Needs your own Xbox disc image.",
    "options": {
     "installAs": "library",
     "includePrereleases": true,
@@ -537,7 +564,7 @@
    "author": "Cogential",
    "url": "https://github.com/Cogential/Lighthouse",
    "section": "Gaming",
-   "description": "Banjo-Kazooie PC port",
+   "description": "Banjo-Kazooie, the Lighthouse PC port. Needs your own US ROM.",
    "options": {
     "installAs": "library",
     "includePrereleases": true,

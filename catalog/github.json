@@ -78,7 +78,6 @@
 {"pushed": "2026-12-01T06:01:13Z", "repo": "coah80/framecorder", "stars": 66},
 {"checked": "2026-12-16T07:04:51Z", "description": "youtube's tv app as a flat app for the steam frame, controller friendly", "installable": true, "pushed": "2026-10-22T03:09:52Z", "repo": "coah80/frametube", "stars": 14},
 {"checked": "2026-12-16T07:04:51Z", "pushed": "2026-10-13T21:25:20Z", "repo": "coah80/steam-frame-gamepad-mode", "stars": 0},
-{"checked": "2026-12-16T07:04:51Z", "description": "Installs and updates Steam Frame apps and ports from GitHub releases, like Obtainium", "installable": true, "pushed": "2026-10-22T21:28:29Z", "repo": "Cogential/frametanium", "stars": 36},
 {"checked": "2026-12-16T07:04:51Z", "pushed": "2026-11-15T15:46:29Z", "repo": "continuumxr/frameshift", "stars": 2},
 {"checked": "2026-12-16T07:04:51Z", "pushed": "2026-12-15T19:51:27Z", "repo": "CorrieDivitt/JetIsland-Frame-Mod", "stars": 1},
 {"checked": "2026-12-16T07:04:51Z", "description": "Lighthouse trackers and controllers aligned to a rooted Quest's or Steam Frame's own tracking, from its cameras seeing SteamVR base stations", "installable": true, "pushed": "2026-11-01T21:57:41Z", "repo": "CreoleVR/QuestLHSync", "stars": 324},

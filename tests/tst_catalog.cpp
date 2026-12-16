@@ -15,7 +15,7 @@ class TestCatalog : public QObject { Q_OBJECT
 private slots:
     void builtInCatalog() {
         const auto own = catalog::builtIn();
-        QCOMPARE(own.size(), 26);
+        QCOMPARE(own.size(), 27);
         QVERIFY(catalog::trustedByCatalog("simplysanatori/AzaharVR"));
         QVERIFY(catalog::trustedByCatalog("simplysanatori/BaijiVRPlus"));
         QVERIFY(catalog::trustedByCatalog("simplysanatori/BaijiVR"));   // its old name
@@ -70,6 +70,8 @@ private slots:
         QVERIFY(by["azahar"].description.contains("3DS"));
         QVERIFY(by["frameyap"].description.contains("voice"));
         QCOMPARE(by["frameyap"].origin, QString("catalog"));
+        QVERIFY(by["openframe"].description.contains("Halo"));
+        QVERIFY(by.contains("botovr") && !by.contains("baiji"));   // replaced: only shown to people who have it
         QVERIFY(by["fex"].origin == "awesome-steam-frame" && !by["fex"].checked);
         // A superseded build never shows.
         for (const auto& e : *r.value) QVERIFY(!e.config.url.contains("moonlight-android-xr-steam-frame"));

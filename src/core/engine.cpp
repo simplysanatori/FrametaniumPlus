@@ -1098,6 +1098,10 @@ Result<QList<CatalogEntry>> Engine::catalog(bool refresh) {
     QSet<QString> ids;
     for (const auto& c : out) ids.insert(c.config.id);
     const auto hidden = catalog::hiddenByCatalog();
+    // Ours can be hidden too (Baiji VR): still known for installs, shown only to the people who have it.
+    QSet<QString> retired;
+    for (const auto& c : out)
+        if (const QString slug = GitHub::parseRepo(c.config.url).slug().toLower(); hidden.contains(slug) && !c.added) retired << slug;
     for (CatalogEntry c : catalog::parseAwesome(md)) {
         const QString slug = GitHub::parseRepo(c.config.url).slug().toLower();
         if (hidden.contains(slug)) continue;
@@ -1142,6 +1146,7 @@ Result<QList<CatalogEntry>> Engine::catalog(bool refresh) {
         out << c;
     }
     if (md.isEmpty() && !fetchError.isEmpty() && out.isEmpty()) return {std::nullopt, fetchError};
+    out.removeIf([&](const CatalogEntry& c) { return retired.contains(GitHub::parseRepo(c.config.url).slug().toLower()); });
     return {out, {}};
 }
 
