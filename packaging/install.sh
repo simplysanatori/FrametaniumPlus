@@ -7,7 +7,7 @@ here=$(dirname "$(readlink -f "$0")")
 dev=""; name=frametanium-plus
 [ "$1" = "--dev" ] && { dev="--dev"; name=frametanium-plus-dev; }
 dest="$HOME/.local/share/$name/app"
-mkdir -p "$dest.new"
+rm -rf "$dest.new"; mkdir -p "$dest.new"
 cp -r "$here/bin/." "$here/art" "$here/VERSION" "$dest.new/"
 cp "$here/run.sh" "$here/update-all.sh" "$here/uninstall.sh" "$dest.new/"
 chmod +x "$dest.new/frametanium-plus" "$dest.new/run.sh" "$dest.new/update-all.sh" "$dest.new/uninstall.sh"
