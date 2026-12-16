@@ -34,6 +34,9 @@ public:
     virtual QFuture<Result<ResolvedApp>> resolveUrl(const QString& url, const AppOptions& options) = 0;
     virtual QFuture<Result<QList<Release>>> releases(const QString& id) = 0;
     virtual QFuture<Result<QList<CatalogEntry>>> catalog(bool refresh) = 0;
+    // Looks on GitHub for more Steam Frame apps (at most every 12 hours unless forced), a few at a time, and answers
+    // with the whole list again.
+    virtual QFuture<Result<QList<CatalogEntry>>> discoverMore(bool force) = 0;
     virtual QFuture<Result<QList<ArtCandidate>>> searchArt(const QString& id, ArtKind kind) = 0;
     virtual QFuture<Result<QList<AppConfig>>> searchGithub(const QString& query) = 0;  // owner/name autocomplete
 

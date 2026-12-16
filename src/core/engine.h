@@ -57,6 +57,9 @@ public:
     Result<QList<Release>> releases(const QString& id);
     Result<QList<AppConfig>> searchGithub(const QString& query);
     Result<QList<CatalogEntry>> catalog(bool refresh);
+    // Searches GitHub for Steam Frame repos and looks at the releases of the ones not known yet. Without a token it
+    // asks for a few per run and leaves most of the hourly limit to update checks. stop: something else wants GitHub.
+    void discoverMore(bool force, const std::function<bool()>& stop = {});
     Result<QList<ArtCandidate>> searchArt(const QString& id, ArtKind kind, bool sureOnly = false);
 
     // ---- jobs ----
@@ -92,6 +95,10 @@ public:
     ImportReport importFromManager(const QString& key);
 
     // ---- helpers ----
+    static bool isSelf(const AppConfig& app);   // Frametanium Plus in its own list
+    // The installed copy keeps itself in the list, so it updates like any app. Not the Dev copy, not a build folder,
+    // and not again once the user took it off.
+    void trackSelf(const QString& programDir);
     QString appDir(const QString& id) const { return paths().applications + "/" + id; }
     QString programPath(const AppConfig& app, const AppState& st, const QString& assetName = {}) const;
     bool oneFile(const QString& id, const AppState& st) const;   // installed as one file (rollback swaps .old)

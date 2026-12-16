@@ -69,7 +69,20 @@ QString devBase(const QString& v) {
     return s;
 }
 
-int compare(const QString& a, const QString& b) {
+// "frame-3d-v0.1.1" -> {"frame-3d-v", "0.1.1"}, "build-325" -> {"build-", "325"}; an empty prefix when there is none.
+static QPair<QString, QString> splitPrefix(const QString& raw) {
+    static const QRegularExpression dotted(QStringLiteral("^([A-Za-z].*?)(\\d+(?:\\.\\d+)+.*)$"));
+    static const QRegularExpression plain(QStringLiteral("^([A-Za-z][A-Za-z_ -]*)(\\d+)$"));
+    const QString v = normalize(raw);
+    for (const auto* re : {&dotted, &plain})
+        if (const auto m = re->match(v); m.hasMatch()) return {m.captured(1).toLower(), m.captured(2)};
+    return {{}, v};
+}
+
+int compare(const QString& rawA, const QString& rawB) {
+    const auto pa = splitPrefix(rawA), pb = splitPrefix(rawB);
+    const bool same = !pa.first.isEmpty() && pa.first == pb.first;   // the same kind of tag: only the numbers differ
+    const QString a = same ? pa.second : rawA, b = same ? pb.second : rawB;
     const Key ka = keyOf(a), kb = keyOf(b);
     const int n = qMax(ka.nums.size(), kb.nums.size());
     for (int i = 0; i < n; ++i) {

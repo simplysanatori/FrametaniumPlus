@@ -31,6 +31,7 @@ const char* const kUsage =
     "       frametanium-plus --update-all --yes\n"
     "       frametanium-plus --add <link or owner/name>   (GitHub, GitLab or Forgejo)\n"
     "       frametanium-plus --install <link, owner/name or id>\n"
+    "       frametanium-plus --discover   (looks for Frame apps on GitHub and lists what Discover has)\n"
     "       frametanium-plus --import <file.json>   (our export, frame-updates apps.json / installed.json, an Obtainium export)\n"
     "       frametanium-plus --import frame-updates|frametanium|obtainium   (from where that manager keeps its list)\n"
     "       frametanium-plus --background   (what Settings, In the background says: off, check, or check and install)\n"
@@ -255,7 +256,7 @@ int runBackground(ICore& core) {
 bool isCliMode(const QStringList& args) {
     for (const auto& a : args)
         if (a == "--check" || a == "--add" || a == "--install" || a == "--list" || a == "--yes" || a == "--import" || a == "--steam-entries" ||
-            a == "--remove-steam-entries" ||
+            a == "--remove-steam-entries" || a == "--discover" ||
             a == "--background" || a == "--apply-background" || a == "--remove-background")
             return true;
     // --update-all with no display: headless.
@@ -279,6 +280,14 @@ int runCli(ICore& core, const QStringList& args) {
         return 0;
     }
     if (args.contains("--background")) return runBackground(core);
+    if (args.contains("--discover")) {   // also how catalog/github.json is made (tools/update-discover.sh)
+        const auto r = waitFuture(core.discoverMore(true));
+        if (!r.ok()) { err() << r.error << "\n"; return 1; }
+        for (const auto& e : *r.value)
+            if (e.installable) out() << e.config.url << "  " << e.section << "\n";
+        out() << Qt::flush;
+        return 0;
+    }
     if (args.contains("--steam-entries") || args.contains("--remove-steam-entries"))
         return steamEntries(args.contains("--remove-steam-entries"), args.contains("--dev"));
     if (args.contains("--import")) {

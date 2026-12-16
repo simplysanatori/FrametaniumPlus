@@ -15,7 +15,7 @@ class TestCatalog : public QObject { Q_OBJECT
 private slots:
     void builtInCatalog() {
         const auto own = catalog::builtIn();
-        QCOMPARE(own.size(), 21);
+        QCOMPARE(own.size(), 26);
         QVERIFY(catalog::trustedByCatalog("simplysanatori/AzaharVR"));
         QVERIFY(catalog::trustedByCatalog("simplysanatori/BaijiVRPlus"));
         QVERIFY(catalog::trustedByCatalog("simplysanatori/BaijiVR"));   // its old name
@@ -110,6 +110,72 @@ private slots:
         QVERIFY(by["fex"].checked);
         QVERIFY(by["fex"].installable);
         QVERIFY(by["fex"].added);
+        qunsetenv("FTPLUS_AWESOME_URL");
+    }
+
+    void githubFinds() {
+        TempHome home;
+        FakeHttp srv;
+        qputenv("FTPLUS_AWESOME_URL", (srv.base() + "/README.md").toUtf8());
+        qputenv("FTPLUS_GITHUB_API", srv.base().toUtf8());
+        srv.route("/README.md", "# Awesome\n");
+        Engine eng(Paths::fromEnvironment());
+        // Out of requests (no token): nothing lost, nothing found, the list still loads.
+        eng.discoverMore(false);
+        QVERIFY(!srv.seen.isEmpty());
+        QVERIFY(eng.catalog(false).ok());
+
+        const auto repo = [](const QString& slug, int stars, bool fork = false) {
+            return QJsonObject{{"full_name", slug}, {"description", "About " + slug}, {"stargazers_count", stars}, {"fork", fork},
+                               {"archived", false}, {"private", false}, {"pushed_at", "2026-12-01T10:00:00Z"}};
+        };
+        const QJsonArray items{repo("a/good", 9), repo("a/nofile", 50), repo("a/pcmod", 40), repo("a/fork", 99, true)};
+        const QByteArray body = QJsonDocument(QJsonObject{{"total_count", 4}, {"items", items}}).toJson();
+        // Whatever the five searches ask: answer them all the same.
+        srv.seen.clear();
+        eng.discoverMore(true);
+        QVERIFY(!srv.seen.isEmpty());
+        for (int i = 0; i < 6; ++i) {
+            const QByteArray last = srv.seen.last().path;
+            if (!last.startsWith("/search/repositories")) break;
+            srv.route(last, body);
+            if (i == 0) {
+                srv.route("/repos/a/good/releases?per_page=20", QJsonDocument(QJsonArray{releaseJson(srv.base(), "v1", {{"good-linux-arm64.tar.gz", "x"}})}).toJson());
+                srv.route("/repos/a/pcmod/releases?per_page=20", QJsonDocument(QJsonArray{releaseJson(srv.base(), "v1", {{"pcmod.zip", "x"}})}).toJson());
+                srv.route("/repos/a/nofile/releases?per_page=20", "[]");
+            }
+            eng.discoverMore(true);
+        }
+        const auto r = eng.catalog(false);
+        QVERIFY(r.ok());
+        QStringList github;
+        for (const auto& e : *r.value) if (e.origin == "github") {
+            github << e.config.url;
+            QVERIFY(e.installable);
+            QCOMPARE(e.stars, 9);
+        }
+        QCOMPARE(github, QStringList{"https://github.com/a/good"});   // not the fork, the empty one or the one that doesn't name the Frame
+        qunsetenv("FTPLUS_AWESOME_URL");
+    }
+
+    void awesomeListIsRefetched() {
+        TempHome home;
+        FakeHttp srv;
+        qputenv("FTPLUS_AWESOME_URL", (srv.base() + "/README.md").toUtf8());
+        srv.route("/README.md", fixture("awesome/README.md"), "\"r1\"");
+        Engine eng(Paths::fromEnvironment());
+        QVERIFY(eng.catalog(false).ok());
+        const int n = srv.seen.size();
+        const QString marker = eng.paths().cacheDir + "/awesome-steam-frame.md.checked";
+        QVERIFY(QFile::exists(marker));
+        QFile f(marker);
+        QVERIFY(f.open(QIODevice::ReadWrite));
+        QVERIFY(f.setFileTime(QDateTime::currentDateTime().addDays(-1), QFileDevice::FileModificationTime));
+        f.close();
+        QVERIFY(eng.catalog(false).ok());
+        QCOMPARE(srv.seen.size(), n + 1);
+        QVERIFY(eng.catalog(false).ok());
+        QCOMPARE(srv.seen.size(), n + 1);
         qunsetenv("FTPLUS_AWESOME_URL");
     }
 

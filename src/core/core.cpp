@@ -1,6 +1,7 @@
 #include "core.h"
 #include "http.h"
 #include "steam/cefsteam.h"
+#include <QCoreApplication>
 #include <QPromise>
 #include <QThread>
 
@@ -13,12 +14,14 @@ Core::Core(QObject* parent, const Paths& paths) : ICore(parent), m_engine(std::m
     m_queryPool.setMaxThreadCount(4);
     m_steam = std::make_unique<CefSteam>();
     m_engine->setSteam(m_steam.get());
+    m_engine->trackSelf(QCoreApplication::applicationDirPath());
     reload();
 }
 
 Core::~Core() { shutdown(); }
 
 void Core::shutdown() {
+    m_closing = true;
     for (const auto& j : m_jobs) { j->cancelled = true; j->cv.wakeAll(); }
     waitForIdle();
 }
@@ -87,6 +90,18 @@ QFuture<Result<QList<Release>>> Core::releases(const QString& id) {
 QFuture<Result<QList<CatalogEntry>>> Core::catalog(bool refresh) {
     Engine* e = m_engine.get();
     return query<QList<CatalogEntry>>([e, refresh] { return e->catalog(refresh); });
+}
+
+QFuture<Result<QList<CatalogEntry>>> Core::discoverMore(bool force) {
+    Engine* e = m_engine.get();
+    return query<QList<CatalogEntry>>([this, e, force] {
+        // Checks and installs go first: it waits while one runs.
+        e->discoverMore(force, [this] {
+            while (m_jobsWaiting.load() > 0 && !m_closing.load()) QThread::msleep(100);
+            return m_closing.load();
+        });
+        return e->catalog(false);
+    });
 }
 
 QFuture<Result<QList<ArtCandidate>>> Core::searchArt(const QString& id, ArtKind kind) {
@@ -211,6 +226,7 @@ JobId Core::startJob(QThreadPool& pool, const QString& appId, Work work) {
     m_jobs.insert(job->id, job);
     const JobContext ctx = contextFor(job);
     QThreadPool* writes = &m_persistPool;
+    m_jobsWaiting++;
     pool.start([this, job, ctx, work, writes] {
         writes->waitForDone();   // config written by addApp & co. is on disk first
         Outcome o;
@@ -220,6 +236,7 @@ JobId Core::startJob(QThreadPool& pool, const QString& appId, Work work) {
         } catch (const std::exception& e) {
             o = Outcome::bad(QString::fromLocal8Bit(e.what()));
         }
+        m_jobsWaiting--;
         post([this, job, o] {
             m_jobs.remove(job->id);
             if (job->id == m_checkAllJob) m_checkAllJob = 0;

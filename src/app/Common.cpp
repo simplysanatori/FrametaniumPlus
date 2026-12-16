@@ -1,4 +1,7 @@
 #include "Common.h"
+#include <QUrl>
+#include <QFileInfo>
+#include <QDir>
 #include <QCoreApplication>
 #include <QLocale>
 
@@ -75,6 +78,13 @@ QString confirmKindToString(ConfirmKind k) {
 bool hasUpdate(const AppConfig& c, const AppState& s) {
     return s.updateAvailable && !s.devBuild && !c.options.trackOnly && !s.installedVersion.isEmpty();
 }
+
+QString iconFor(const QString& id) {
+    const QString path = QDir::homePath() + "/.local/share/frametanium-plus/icons/" + id + ".png";
+    return QFileInfo::exists(path) ? QUrl::fromLocalFile(path).toString() : QString();
+}
+
+QString newBuildText() { return QCoreApplication::translate("ftp", "a new build"); }
 
 QString relativeTime(const QDateTime& t) {
     if (!t.isValid()) return QCoreApplication::translate("ftp", "never");

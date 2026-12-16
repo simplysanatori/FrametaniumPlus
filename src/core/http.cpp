@@ -75,7 +75,8 @@ HttpResponse get(const QUrl& start, const Headers& headers, const QByteArray& au
         fillHeaders(r, out);
         if (stopped) { delete r; out.cancelled = true; out.error = QStringLiteral("cancelled"); return out; }
         out.body = r->readAll();
-        if (out.status == 0) out.error = plainError(r);
+        // A body cut short still carries its 200: never take it for the whole answer.
+        if (out.status == 0 || (out.status >= 200 && out.status < 300 && r->error() != QNetworkReply::NoError)) out.error = plainError(r);
         const QUrl next = r->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl();
         delete r;
         if (isRedirect(out.status) && next.isValid()) {

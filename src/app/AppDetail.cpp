@@ -84,6 +84,15 @@ bool AppDetail::noFrameDownload() const {
     return !picker::pick(m_rels, o).release;
 }
 
+QVariant AppDetail::latestRelease() const {
+    if (m_rels.isEmpty()) return QVariant::fromValue(nullptr);
+    picker::Pick p = picker::pick(m_rels, m_cfg.options);
+    if (!p.release) p = picker::pick(m_rels, m_cfg.options, {}, false);
+    const QString tag = p.release ? p.release->tag : m_rels.first().tag;
+    for (const auto& r : m_releases) if (r.toMap()["tag"].toString() == tag) return r;
+    return QVariant::fromValue(nullptr);
+}
+
 const Release* AppDetail::releaseFor(const QString& tag) const {
     if (!tag.isEmpty()) {
         for (const auto& r : m_rels) if (r.tag == tag) return &r;

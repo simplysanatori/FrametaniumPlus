@@ -219,6 +219,20 @@ QFuture<Result<QList<CatalogEntry>>> FakeCore::catalog(bool) {
     });
 }
 
+QFuture<Result<QList<CatalogEntry>>> FakeCore::discoverMore(bool) {
+    auto base = catalog(false);
+    return later<QList<CatalogEntry>>(this, 2500, [base]() -> Result<QList<CatalogEntry>> {
+        QList<CatalogEntry> es = base.isFinished() && base.result().ok() ? *base.result().value : QList<CatalogEntry>{};
+        int stars = 120;
+        for (const QString n : {"frame-perf-overlay", "frame-mic-tuner", "steam-frame-notify"}) {
+            CatalogEntry c; c.config.name = c.config.id = n; c.config.author = "someone"; c.config.url = "https://github.com/someone/" + n;
+            c.section = "More on GitHub"; c.origin = "github"; c.installable = c.checked = true; c.stars = stars; stars -= 45;
+            c.description = "Found on GitHub"; es << c;
+        }
+        return ok(es);
+    });
+}
+
 QFuture<Result<QList<ArtCandidate>>> FakeCore::searchArt(const QString& id, ArtKind kind) {
     return later<QList<ArtCandidate>>(this, 500, [id, kind]() -> Result<QList<ArtCandidate>> {
         if (id == "frameyap") return fail<QList<ArtCandidate>>("SteamGridDB found nothing for this name");

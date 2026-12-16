@@ -62,6 +62,61 @@ QHash<QString, QString> hiddenByCatalog() {
     return f.open(QIODevice::ReadOnly) ? parseHidden(f.readAll()) : QHash<QString, QString>{};
 }
 
+QHash<QString, FoundRepo> parseFound(const QByteArray& data) {
+    QHash<QString, FoundRepo> out;
+    for (const auto& v : QJsonDocument::fromJson(data).object()["repos"].toArray()) {
+        const QJsonObject o = v.toObject();
+        FoundRepo f;
+        f.slug = o["repo"].toString();
+        if (!GitHub::parseRepo(f.slug).valid()) continue;
+        f.description = o["description"].toString();
+        f.stars = o["stars"].toInt();
+        f.pushed = QDateTime::fromString(o["pushed"].toString(), Qt::ISODate);
+        f.checked = QDateTime::fromString(o["checked"].toString(), Qt::ISODate);
+        f.installable = o["installable"].toBool();
+        f.gone = o["gone"].toBool();
+        out.insert(f.slug.toLower(), f);
+    }
+    return out;
+}
+
+QByteArray foundJson(const QHash<QString, FoundRepo>& repos, const QDateTime& searched) {
+    QStringList keys = repos.keys();
+    keys.sort();
+    QJsonArray list;
+    for (const QString& k : keys) {
+        const FoundRepo& f = repos[k];
+        QJsonObject o{{"repo", f.slug}, {"stars", f.stars}};
+        if (f.installable) o["installable"] = true;
+        if (f.gone) o["gone"] = true;
+        if (!f.description.isEmpty()) o["description"] = f.description;
+        if (f.pushed.isValid()) o["pushed"] = f.pushed.toUTC().toString(Qt::ISODate);
+        if (f.checked.isValid()) o["checked"] = f.checked.toUTC().toString(Qt::ISODate);
+        list.append(o);
+    }
+    QJsonObject root{{"version", 1}, {"repos", list}};
+    if (searched.isValid()) root["searched"] = searched.toUTC().toString(Qt::ISODate);
+    return QJsonDocument(root).toJson(QJsonDocument::Compact);
+}
+
+QHash<QString, FoundRepo> foundRepos(const QString& cacheDir) {
+    QHash<QString, FoundRepo> out;
+    // FTPLUS_NO_SEED: tests, and making the list itself.
+    QFile seed(QStringLiteral(":/ftplus/catalog/github.json"));
+    if (!qEnvironmentVariableIsSet("FTPLUS_NO_SEED") && seed.open(QIODevice::ReadOnly)) out = parseFound(seed.readAll());
+    QFile own(cacheDir + "/discover.json");
+    if (!own.open(QIODevice::ReadOnly)) return out;
+    const auto mine = parseFound(own.readAll());
+    for (auto it = mine.cbegin(); it != mine.cend(); ++it) {
+        const auto had = out.constFind(it.key());
+        if (had == out.constEnd()) { out.insert(it.key(), *it); continue; }
+        FoundRepo f = *it;
+        if (!f.checked.isValid() || had->checked > f.checked) { f.checked = had->checked; f.installable = had->installable; }
+        out.insert(it.key(), f);
+    }
+    return out;
+}
+
 QString defaultAwesomeUrl() {
     const QString env = qEnvironmentVariable("FTPLUS_AWESOME_URL");
     return env.isEmpty() ? QStringLiteral("https://raw.githubusercontent.com/kosantosbik/awesome-steam-frame/main/README.md") : env;

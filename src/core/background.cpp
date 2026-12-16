@@ -1,5 +1,6 @@
 #include "background.h"
 #include "fileutil.h"
+#include "install/kinds.h"
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -12,6 +13,9 @@ const QString kName = QStringLiteral("frametanium-plus-background");
 
 QString systemctl(const QStringList& args) {
     QProcess p;
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    if (const QString dir = install::userBusDir(env.value("XDG_RUNTIME_DIR")); !dir.isEmpty()) env.insert("XDG_RUNTIME_DIR", dir);
+    p.setProcessEnvironment(env);
     p.start(qEnvironmentVariable("FTPLUS_SYSTEMCTL", QStringLiteral("systemctl")), QStringList{"--user"} + args);
     if (!p.waitForFinished(20000)) return QStringLiteral("systemctl didn't answer");
     if (p.exitStatus() != QProcess::NormalExit || p.exitCode() != 0)

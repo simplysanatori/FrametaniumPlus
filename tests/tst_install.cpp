@@ -611,6 +611,117 @@ private slots:
         QVERIFY(!eng->resolve("not a link", AppOptions{}).ok());
         QVERIFY(!eng->resolve("o/none", AppOptions{}).ok());
     }
+
+    // ---- 0.2.0: the right thing, every time ----
+    void installerNames() {
+        const auto found = [this](const QString& dir, const QStringList& files) {
+            const QString root = H("layout-" + dir);
+            for (const auto& f : files) writeText(root + "/" + f, "#!/bin/sh\n", true);
+            const QString s = install::findInstallScript(root);
+            return s.isEmpty() ? s : QDir(root).relativeFilePath(s);
+        };
+        QCOMPARE(found("plain", {"install.sh", "install-other.sh"}), QString("install.sh"));
+        QCOMPARE(found("case", {"Install.sh"}), QString("Install.sh"));
+        QCOMPARE(found("named", {"install-banjo.sh", "run.sh"}), QString("install-banjo.sh"));
+        QCOMPARE(found("two", {"install-a.sh", "install-b.sh"}), QString());
+        QCOMPARE(found("sub", {"frame/install.sh"}), QString("frame/install.sh"));
+        QCOMPARE(found("none", {"run.sh"}), QString());
+    }
+    void mainProgramChoice() {
+        QCOMPARE(install::mainProgram({"bin/a", "bin/b", "run.sh"}, {"x"}), QString("run.sh"));
+        QCOMPARE(install::mainProgram({"bin/helper", "bin/tool"}, {"tool"}), QString("bin/tool"));
+        QCOMPARE(install::mainProgram({"bin/a", "bin/b"}, {"x"}), QString());
+    }
+    void userBus() {
+        // Desktop Mode programs can have their own XDG_RUNTIME_DIR, without the user's bus in it.
+        const QString usual = H("run/user"), own = H("run/user/app");
+        writeText(usual + "/bus", "");
+        QDir().mkpath(own);
+        QCOMPARE(install::userBusDir(own, usual), usual);
+        QCOMPARE(install::userBusDir(usual, usual), usual);
+    }
+    void zipWithoutExecBits() {
+        // Zips made on Windows carry no permissions.
+        QTemporaryDir d;
+        makeArchive(d.path() + "/a.zip", {{"game/game.arm64", fakeAarch64Elf()}, {"game/data.bin", "x"}});
+        FakeRepo repo(*srv, "o/game");
+        repo.add("v1", {{"game-aarch64.zip", readBytes(d.path() + "/a.zip")}});
+        addApp("game", "o/game");
+        const Outcome o = eng->install("game", {}, Asks().ctx());
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QCOMPARE(eng->store().state("game").installedVersion, QString("1"));
+    }
+    void truncatedReplyIsNotKept() {
+        FakeRepo repo(*srv, "o/cut");
+        repo.add("v1", {{"cut-aarch64.AppImage", "x"}});
+        const QByteArray path = "/repos/o/cut/releases?per_page=20";
+        const FakeRoute good = srv->routes[path];
+        FakeRoute bad = good;
+        bad.body = good.body.left(good.body.size() / 2);
+        srv->routes[path] = bad;
+        addApp("cut", "o/cut");
+        QVERIFY(!eng->check("cut", {}).ok);
+        srv->routes[path] = good;   // same ETag: a kept half reply would come back as "not modified"
+        const Outcome o = eng->check("cut", {});
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QCOMPARE(eng->store().state("cut").latestVersion, QString("1"));
+    }
+    void onlyPrereleases() {
+        FakeRepo repo(*srv, "o/beta");
+        repo.add("v0.1", {{"beta-aarch64.AppImage", "x"}}, true);
+        const auto r = eng->resolve("o/beta", AppOptions{});
+        QVERIFY2(r.ok(), qPrintable(r.error));
+        QVERIFY(r.value->installable);
+        QVERIFY(r.value->config.options.includePrereleases);
+    }
+    void rebuiltUnderTheSameTag() {
+        FakeRepo repo(*srv, "o/roll");
+        const auto lib = [](const QByteArray& extra) { return tarGz({{"roll/bin/roll", fakeAarch64Elf() + extra, true}}); };
+        repo.add("latest", {{"roll-aarch64.tar.gz", lib("1")}});
+        addApp("roll", "o/roll");
+        QVERIFY(eng->install("roll", {}, Asks().ctx()).ok);
+        QVERIFY(eng->check("roll", {}).ok);
+        QVERIFY(!eng->store().state("roll").updateAvailable);
+        repo.releases = {};
+        repo.add("latest", {{"roll-aarch64.tar.gz", lib("22")}});
+        QVERIFY(eng->check("roll", {}).ok);
+        QVERIFY(eng->store().state("roll").updateAvailable);
+        QVERIFY(eng->install("roll", {}, Asks().ctx()).ok);
+        QVERIFY(eng->check("roll", {}).ok);
+        QVERIFY(!eng->store().state("roll").updateAvailable);
+    }
+    void plusTracksAndUpdatesItself() {
+        const QString app = H(".local/share/frametanium-plus/app");
+        writeText(app + "/VERSION", "0.2.0\n");
+        writeText(H("elsewhere/VERSION"), "0.2.0\n");
+        eng->trackSelf(H("elsewhere"));   // a Dev copy or a build folder
+        QVERIFY(eng->store().apps().isEmpty());
+        eng->trackSelf(app);
+        QCOMPARE(eng->store().apps().size(), 1);
+        const AppConfig self = eng->store().apps().first();
+        QVERIFY(Engine::isSelf(self));
+        QCOMPARE(eng->store().state(self.id).installedVersion, QString("0.2.0"));
+        eng->trackSelf(app);
+        QCOMPARE(eng->store().apps().size(), 1);
+
+        FakeRepo repo(*srv, "simplysanatori/FrametaniumPlus");
+        const QByteArray script = "#!/bin/bash\nset -e\ncp \"$(dirname \"$0\")/VERSION\" \"$HOME/.local/share/frametanium-plus/app/VERSION\"\n";
+        repo.add("v0.2.1", {{"frametanium-plus-0.2.1-linux-arm64.tar.gz",
+                             tarGz({{"frametanium-plus/install.sh", script, true}, {"frametanium-plus/VERSION", "0.2.1\n"}})}});
+        addApp("other", "o/other");
+        eng->store().updateState("other", [](AppState& s) { s.installedVersion = "1"; s.latestVersion = "2"; s.updateAvailable = true; });
+        QVERIFY(eng->check(self.id, {}).ok);
+        QCOMPARE(eng->updatable(), (QStringList{"other", self.id}));   // last: it's the one running the others
+        const Outcome o = eng->install(self.id, {}, Asks().ctx());
+        QVERIFY2(o.ok, qPrintable(o.message));
+        QVERIFY(o.message.contains("reopen"));
+        QCOMPARE(eng->store().state(self.id).installedVersion, QString("0.2.1"));
+
+        QVERIFY(eng->remove(self.id, false, {}).ok);
+        eng->trackSelf(app);   // taken off the list: stays off
+        for (const auto& a : eng->store().apps()) QVERIFY(!Engine::isSelf(a));
+        QVERIFY(QFile::exists(app + "/VERSION"));
+    }
 };
 
 QTEST_GUILESS_MAIN(TestInstall)

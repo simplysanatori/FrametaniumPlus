@@ -17,8 +17,13 @@ struct Pick {
 
 // Releases are in GitHub's order (newest first). wantTag picks one release (prerelease filter off).
 // needAsset=false (track only) takes the first eligible release even without a download.
-Pick pick(const QList<Release>& releases, const AppOptions& o, const QString& wantTag = {}, bool needAsset = true);
-QList<Asset> candidates(const QList<Asset>& assets, const QString& assetRegex);
+// like: the file installed now; a release that has the same one (another version of it) keeps to it.
+Pick pick(const QList<Release>& releases, const AppOptions& o, const QString& wantTag = {}, bool needAsset = true,
+          const QString& like = {});
+QList<Asset> candidates(const QList<Asset>& assets, const QString& assetRegex, const QString& tag = {}, const QString& like = {});
+// The name itself says it's for the Frame: arm64, aarch64 or "steam-frame" / "-frame-". An archive without any of
+// those can still be picked, but may turn out to be a PC mod.
+bool namesFrame(const QString& name);
 
 // What a file is for, in the pick sheet: the Frame (arm64 or no arch), x86-64 Linux (FEX), Windows (Proton), an
 // Android APK (Lepton), or nothing Plus can install (checksums, other OSes, Flatpaks). Only Frame files are ever

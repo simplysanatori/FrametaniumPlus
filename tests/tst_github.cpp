@@ -258,7 +258,7 @@ private slots:
         QVERIFY(!botw.options.trackOnly);
         QCOMPARE(botw.options.kind, InstallKind::AppImage);
         QVERIFY(botw.options.note.isEmpty());
-        QCOMPARE(e.store().app("baiji")->url, QString("https://github.com/simplysanatori/BaijiVRPlus"));
+        QCOMPARE(e.store().app("baiji")->url, QString("https://github.com/simplysanatori/BaijiVR"));   // its new name
         QCOMPARE(e.store().app("frameplayerx")->options.installerPath, QString("~/.local/share/frameplayerx-art/frametanium-install.sh"));
         QCOMPARE(e.store().app("frameyap")->options.versionFile, QString("~/.local/share/frameyap/current"));
         // Filled in from the built-in catalog where the list has none.

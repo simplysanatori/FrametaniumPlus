@@ -22,6 +22,8 @@ QString confirmKindToString(ConfirmKind k);    // trust | asset | program | clos
 // The one "has update" rule: chip, count, Update All and the update-all window all use it.
 bool hasUpdate(const AppConfig& c, const AppState& s);
 
+QString iconFor(const QString& id);    // its icon in ~/.local/share/frametanium-plus/icons, as a file link; "" = none
+QString newBuildText();                // the "version" of an update that kept its tag
 QString relativeTime(const QDateTime& t);      // "just now", "5 min ago", "3 days ago"
 QString shortDate(const QDateTime& t);         // "3 Dec 2026"
 QString jobIdString(JobId id);                 // QML gets job ids as strings (no int overflow)

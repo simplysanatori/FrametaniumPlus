@@ -16,6 +16,15 @@ UiState::UiState(bool fake, QObject* parent)
 
 QString UiState::version() const { return QCoreApplication::applicationVersion(); }
 
+void UiState::lookForNewer() {
+    QFile f(QCoreApplication::applicationDirPath() + "/VERSION");
+    const QString v = f.open(QIODevice::ReadOnly) ? QString::fromUtf8(f.readLine(128)).trimmed() : QString();
+    const QString now = v == version() ? QString() : v;
+    if (now == m_newer) return;
+    m_newer = now;
+    emit newerVersionChanged();
+}
+
 void UiState::setKeyboardMode(bool on) {
     if (on == m_keyboard) return;
     m_keyboard = on;

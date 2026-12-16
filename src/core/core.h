@@ -27,6 +27,7 @@ public:
     QFuture<Result<ResolvedApp>> resolveUrl(const QString& url, const AppOptions& options) override;
     QFuture<Result<QList<Release>>> releases(const QString& id) override;
     QFuture<Result<QList<CatalogEntry>>> catalog(bool refresh) override;
+    QFuture<Result<QList<CatalogEntry>>> discoverMore(bool force) override;
     QFuture<Result<QList<ArtCandidate>>> searchArt(const QString& id, ArtKind kind) override;
     QFuture<Result<QList<AppConfig>>> searchGithub(const QString& query) override;
 
@@ -86,6 +87,8 @@ private:
     Settings m_settings;
     QHash<JobId, std::shared_ptr<Job>> m_jobs;   // GUI thread only
     std::atomic<JobId> m_next{1};
+    std::atomic<int> m_jobsWaiting{0};   // queued or running: looking for more apps makes way for them
+    std::atomic<bool> m_closing{false};
     JobId m_checkAllJob = 0;
     int m_pendingWrites = 0;
     bool m_reloadWanted = false;

@@ -11,6 +11,8 @@
 #include "SettingsModel.h"
 #include "UiState.h"
 #include <QCoreApplication>
+#include <QFile>
+#include <QFileInfo>
 #include <QGuiApplication>
 #include <QMouseEvent>
 #include <QKeyEvent>
@@ -115,7 +117,11 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) args << QString::fromLocal8Bit(argv[i]);
     QCoreApplication::setApplicationName("frametanium-plus");
     QCoreApplication::setOrganizationName("frametanium-plus");
-    QCoreApplication::setApplicationVersion(QStringLiteral(PROJECT_VERSION_STRING));
+    QString version = QStringLiteral(PROJECT_VERSION_STRING);
+    // An installed copy has its release's version next to it.
+    if (QFile vf(QFileInfo(QString::fromLocal8Bit(argv[0])).absolutePath() + "/VERSION"); vf.open(QIODevice::ReadOnly))
+        if (const QString v = QString::fromUtf8(vf.readLine(128)).trimmed(); !v.isEmpty()) version = v;
+    QCoreApplication::setApplicationVersion(version);
 
     const bool fake = args.contains("--fake") || qEnvironmentVariableIsSet("FTPLUS_FAKE");
     bool usingFake = fake;
@@ -147,6 +153,7 @@ int main(int argc, char** argv) {
     auto* apps = new ftp::AppsModel(core, jobs, &app);
     auto* settings = new ftp::SettingsModel(core, &app);
     auto* ui = new ftp::UiState(usingFake, &app);
+    QObject::connect(core, &ftp::ICore::jobFinished, ui, &ftp::UiState::lookForNewer);   // Plus may have updated itself
     auto* pad = new ftp::Gamepad(&app);
     pad->start();
 

@@ -9,14 +9,9 @@
 namespace ftp {
 
 namespace {
-// Icons are kept by the core in ~/.local/share/frametanium-plus/icons/<id>.png (PLAN §9).
-QString iconFor(const QString& id) {
-    const QString path = QDir::homePath() + "/.local/share/frametanium-plus/icons/" + id + ".png";
-    return QFileInfo::exists(path) ? QUrl::fromLocalFile(path).toString() : QString();
-}
-
 // "v1.2.0" shows as "1.2.0".
 QString displayVersion(const QString& v) { return v.startsWith('v') && v.size() > 1 && v[1].isDigit() ? v.mid(1) : v; }
+QString latestShown(const AppState& s) { return s.updateAvailable && s.latestVersion == s.installedVersion ? newBuildText() : displayVersion(s.latestVersion); }
 } // namespace
 
 AppsModel::AppsModel(ICore* core, JobTracker* jobs, QObject* parent) : QAbstractListModel(parent), m_core(core), m_jobs(jobs) {
@@ -101,7 +96,7 @@ QVariant AppsModel::data(const QModelIndex& index, int role) const {
     switch (role) {
     case InstalledRole: return !s.installedVersion.isEmpty();
     case InstalledVersionRole: return displayVersion(s.installedVersion);
-    case LatestVersionRole: return displayVersion(s.latestVersion);
+    case LatestVersionRole: return latestShown(s);
     case HasUpdateRole: return hasUpdate(*c, s);
     case DevBuildRole: return s.devBuild;
     case ErrorRole: return s.lastError;
@@ -174,7 +169,7 @@ QVariantList AppsModel::updates() const {
         const auto s = m_core->state(a.id);
         if (!hasUpdate(a, s)) continue;
         out << QVariantMap{{"appId", a.id}, {"name", a.name}, {"from", displayVersion(s.installedVersion)},
-                           {"to", displayVersion(s.latestVersion)}};
+                           {"to", latestShown(s)}};
     }
     return out;
 }

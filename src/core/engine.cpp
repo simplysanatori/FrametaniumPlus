@@ -20,6 +20,8 @@
 #include <QMutex>
 #include <QJsonDocument>
 #include <QRegularExpression>
+#include <QScopeGuard>
+#include <QSet>
 #include <QTemporaryDir>
 
 namespace ftp {
@@ -118,6 +120,29 @@ QString globToRegex(const QString& glob) {
 
 Engine::Engine(Paths paths) : m_store(std::move(paths)) {}
 
+bool Engine::isSelf(const AppConfig& app) {
+    return sources::repoOf(app).key().compare("simplysanatori/FrametaniumPlus", Qt::CaseInsensitive) == 0;
+}
+
+namespace { const QString kSelfKey = QStringLiteral("_self"); }
+
+void Engine::trackSelf(const QString& programDir) {
+    const QString home = QDir(paths().home + "/.local/share/frametanium-plus/app").canonicalPath();
+    if (home.isEmpty() || QDir(programDir).canonicalPath() != home || !QFileInfo::exists(home + "/VERSION")) return;
+    for (const auto& a : m_store.apps()) if (isSelf(a)) return;
+    if (m_store.extra(kSelfKey)["removed"].toBool()) return;
+    const auto own = catalog::builtInFor(QStringLiteral("simplysanatori/FrametaniumPlus"));
+    if (!own) return;
+    AppConfig c = own->entry.config;
+    c.id = m_store.uniqueId(c.id);
+    m_store.putApp(c);
+    m_store.updateState(c.id, [&](AppState& s) {
+        s.installedVersion = version::normalize(firstLine(home + "/VERSION"));
+        s.devBuild = version::isDevBuild(s.installedVersion);
+        s.kind = InstallKind::Installer;
+    });
+}
+
 GitHub Engine::github() const {
     return GitHub(m_store.githubToken(), paths().httpCacheDir());
 }
@@ -171,7 +196,13 @@ Result<ResolvedApp> Engine::resolve(const QString& url, const AppOptions& option
     if (repo.kind != SourceKind::GitHub) c.source = sources::kindName(repo.kind);
     c.id = m_store.uniqueId(repo.name);
     c.options = options;
-    const picker::Pick p = picker::pick(rels, options);
+    picker::Pick p = picker::pick(rels, options);
+    if (!p.release && !options.includePrereleases) {
+        // Only pre-releases have a Frame download so far: follow those.
+        AppOptions pre = options;
+        pre.includePrereleases = true;
+        if (const picker::Pick q = picker::pick(rels, pre); q.release) { p = q; c.options.includePrereleases = true; }
+    }
     // Discover's "Installable / Link only" comes from here, also for a repo that is already added.
     rememberInstallable(repo.key(), p.release.has_value());
     for (const auto& a : m_store.apps())
@@ -298,13 +329,28 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
         return o;
     }
     const bool track = app->options.trackOnly || app->options.kind == InstallKind::TrackOnly;
-    const picker::Pick p = picker::pick(rels, app->options, {}, !track);
+    const AppState before = m_store.state(id);
+    const picker::Pick p = picker::pick(rels, app->options, {}, !track, before.assetName);
     // Discover's Installable / Link only follows the latest check too (a track-only app can gain a Frame download).
     rememberInstallable(repo.key(), track ? picker::pick(rels, app->options).release.has_value() : p.release.has_value());
     // No Frame download: the latest release is still shown (Install offers its files).
     const picker::Pick any = p.release ? p : picker::pick(rels, app->options, {}, false);
-    const AppState before = m_store.state(id);
     const Installed have = detectInstalled(*app, before, rels);
+    // Newer without a higher number: a tag that moves (frame-latest) got a new file, or two tags that can't be
+    // ordered by name (two build names) and the other one came out later.
+    const bool rebuilt = [&] {
+        if (!p.release || have.version.isEmpty()) return false;
+        const QString latest = version::normalize(p.release->tag);
+        if (latest == have.version) {
+            const Asset* a = p.asset();
+            return a && a->name == before.assetName && !a->sha256.isEmpty() && !before.assetSha256.isEmpty() &&
+                   before.installedVersion == have.version && a->sha256 != before.assetSha256;
+        }
+        if (version::compare(latest, have.version) != 0) return false;
+        for (const auto& r : rels)
+            if (version::normalize(r.tag) == have.version) return r.date.isValid() && p.release->date > r.date;
+        return false;
+    }();
     QString msg;
     m_store.updateState(id, [&](AppState& s) {
         s.lastCheck = QDateTime::currentDateTimeUtc();
@@ -319,7 +365,7 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
             if (any.release) { s.latestVersion = version::normalize(any.release->tag); s.latestDate = any.release->date; }
         }
         s.updateAvailable = p.release && !s.installedVersion.isEmpty() && !s.latestVersion.isEmpty() &&
-                            version::newer(s.latestVersion, s.installedVersion);
+                            (rebuilt || version::newer(s.latestVersion, s.installedVersion));
         if (!have.version.isEmpty() && s.kind == InstallKind::Auto && !track) {
             if (app->options.kind != InstallKind::Auto) s.kind = app->options.kind;
             else if (have.how == "symlink") s.kind = InstallKind::LibraryApp;
@@ -338,13 +384,15 @@ Outcome Engine::check(const QString& id, const JobContext& ctx) {
 
 QStringList Engine::updatable() const {
     QStringList out;
+    QString self;
     const auto states = m_store.states();
     for (const auto& a : m_store.apps()) {
         const AppState s = states.value(a.id);
         if (a.options.trackOnly || a.options.kind == InstallKind::TrackOnly) continue;
         if (s.installedVersion.isEmpty() || s.devBuild || !s.updateAvailable) continue;
-        out << a.id;
+        if (isSelf(a)) self = a.id; else out << a.id;
     }
+    if (!self.isEmpty()) out << self;   // Plus itself last, so nothing else waits on it
     return out;
 }
 
@@ -380,7 +428,8 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
         o.rateLimited = err.rateLimited;
         return o;
     }
-    const picker::Pick p = picker::pick(rels, app.options, wantTag);
+    const AppState before = m_store.state(id);
+    const picker::Pick p = picker::pick(rels, app.options, wantTag, true, before.assetName);
     if (!p.release) return Outcome::bad(p.error);
     const Release rel = *p.release;
     Asset asset;
@@ -397,24 +446,28 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     if (const QString no = picker::refusal(asset.name); !no.isEmpty()) return Outcome::bad(no);
     if (ctx.stop()) return cancelled();
 
-    // Never while it runs: checked before the download.
-    const AppState before = m_store.state(id);
-    for (int tries = 0;; ++tries) {
-        const auto running = procs::find(watchPaths(app, before), app.options.processes);
-        if (!running) break;
-        if (tries >= 2) return Outcome::bad(QStringLiteral("%1 is running (%2): close it first").arg(app.name, running->name));
-        const QString a = ctx.ask(id, ConfirmKind::CloseRunningApp, {{"name", app.name}, {"process", running->name}});
-        if (a != "yes") {
-            if (ctx.stop()) return cancelled();
-            return Outcome::skip(QStringLiteral("%1 is running (%2)").arg(app.name, running->name));
+    // Never while it runs: checked before the download, and again before anything is replaced (a big download takes
+    // long enough to start it meanwhile). Plus itself is the exception: its installer leaves the running copy alone.
+    auto waitClosed = [&]() -> std::optional<Outcome> {
+        if (isSelf(app)) return std::nullopt;
+        for (int tries = 0;; ++tries) {
+            const auto running = procs::find(watchPaths(app, before), app.options.processes);
+            if (!running) return std::nullopt;
+            if (tries >= 2) return Outcome::bad(QStringLiteral("%1 is running (%2): close it first").arg(app.name, running->name));
+            const QString a = ctx.ask(id, ConfirmKind::CloseRunningApp, {{"name", app.name}, {"process", running->name}});
+            if (a != "yes") {
+                if (ctx.stop()) return cancelled();
+                return Outcome::skip(QStringLiteral("%1 is running (%2)").arg(app.name, running->name));
+            }
         }
-    }
+    };
+    if (const auto o = waitClosed()) return *o;
 
     // Download.
     QDir().mkpath(paths().workDir());
     QTemporaryDir work(paths().workDir() + "/" + id + "-XXXXXX");
     if (!work.isValid()) return Outcome::bad(QStringLiteral("cannot make a work folder"));
-    const QString file = work.path() + "/" + QFileInfo(asset.name).fileName();
+    QString file = work.path() + "/" + QFileInfo(asset.name).fileName();
     log(id, QStringLiteral("downloading %1 (%2 MB) from %3").arg(asset.name).arg(asset.size / 1048576).arg(rel.tag));
     QCryptographicHash hash(QCryptographicHash::Sha256);
     int lastPc = -1;
@@ -438,12 +491,12 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     // How to install it.
     InstallKind kind = app.options.kind;
     if (!app.options.installerPath.isEmpty()) kind = InstallKind::Installer;
-    const bool archive = picker::isArchive(asset.name);
+    bool archive = picker::isArchive(asset.name);
     if (kind == InstallKind::Auto && picker::isApk(asset.name)) kind = InstallKind::Android;
     if (kind == InstallKind::Auto && picker::isExe(asset.name)) kind = InstallKind::Windows;
     if (kind == InstallKind::Auto && !archive) kind = InstallKind::AppImage;
     if (kind == InstallKind::AppImage && archive) return Outcome::bad(QStringLiteral("the download is an archive, not a program"));
-    if (kind == InstallKind::Android && !picker::isApk(asset.name)) return Outcome::bad(QStringLiteral("the download is not an APK"));
+    if (kind == InstallKind::Android && !archive && !picker::isApk(asset.name)) return Outcome::bad(QStringLiteral("the download is not an APK"));
     if (kind == InstallKind::Windows && !archive && !picker::isExe(asset.name))
         return Outcome::bad(QStringLiteral("the download is not a Windows program"));
 
@@ -466,8 +519,21 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
                                   install::findPrograms(root).isEmpty() && !install::findWindowsPrograms(root).isEmpty());
             kind = !script.isEmpty() ? InstallKind::Installer : windows ? InstallKind::Windows : InstallKind::LibraryApp;
         }
+        // A Frame port packed as an APK with its notes (no installer, no program): the APK is the app.
+        if ((kind == InstallKind::LibraryApp && app.options.program.isEmpty() && !QFileInfo(root + "/run.sh").isFile()) ||
+            kind == InstallKind::Android) {
+            const QFileInfoList apks = QDir(root).entryInfoList({"*.apk"}, QDir::Files);
+            if (apks.size() == 1 && !apks.first().isSymLink() && (kind == InstallKind::Android || install::findPrograms(root).isEmpty())) {
+                kind = InstallKind::Android;
+                file = apks.first().absoluteFilePath();
+                archive = false;
+            } else if (kind == InstallKind::Android) {
+                return Outcome::bad(QStringLiteral("the download is not an APK"));
+            }
+        }
     }
     if (ctx.stop()) return cancelled();
+    if (const auto o = waitClosed()) return *o;
 
     const QString oldVersion = before.installedVersion;
     const QString oldTag = m_store.extra(id)["installedTag"].toString();
@@ -529,10 +595,12 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
                 if (windows) return Outcome::bad(QStringLiteral("no .exe at the top of the download"));
                 QDirIterator exe(root, {"*.exe", "*.EXE"}, QDir::Files, QDirIterator::Subdirectories);
                 if (exe.hasNext()) return Outcome::bad(QStringLiteral("this is a Windows build: install it as Windows (Proton)"));
+                rememberInstallable(sources::repoOf(app).key(), false);   // Discover stops offering it
                 return Outcome::bad(QStringLiteral("no program for the Frame found in the download"));
             }
-            if (found.size() == 1) program = found.first();
-            else {
+            program = windows ? (found.size() == 1 ? found.first() : QString())
+                              : install::mainProgram(found, {app.name, sources::repoOf(app).name, id});
+            if (program.isEmpty()) {
                 const QString a = ctx.ask(id, ConfirmKind::PickProgram, {{"choices", found}});
                 if (!found.contains(a)) return ctx.stop() ? cancelled() : Outcome::skip(QStringLiteral("no program picked"));
                 program = a;
@@ -549,6 +617,8 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
             QDir(dir + "/" + aside).removeRecursively();
             if (!QDir(dir).rename(vdir, aside) || !install::switchCurrent(dir, aside, &e)) return Outcome::bad(QStringLiteral("cannot reinstall"));
         }
+        if (!windows && !program.isEmpty())   // a zip may have lost its permissions
+            QFile::setPermissions(root + "/" + program, QFile::permissions(root + "/" + program) | QFileDevice::ExeOwner | QFileDevice::ExeUser);
         if (!install::placeVersion(root, dir, vdir, &e)) return Outcome::bad(e);
         if (!windows && !atomicWrite(dir + "/run.sh", install::launcherScript(program), 0755, &e)) return Outcome::bad(e);
         if (!install::switchCurrent(dir, vdir, &e)) return Outcome::bad(e);
@@ -594,6 +664,7 @@ Outcome Engine::installLocked(const AppConfig& app, const QString& wantTag, cons
     log(id, QStringLiteral("installed %1 (%2, %3)").arg(rel.tag, json::kindName(kind), verified ? "verified" : "not verified"));
 
     QString note;
+    if (isSelf(app)) note = QStringLiteral("; close and reopen Frametanium Plus to use it");
     if (kind == InstallKind::Android && !install::leptonInstalled(paths().home)) {
         note = QStringLiteral("; install Lepton from Steam → Library → Tools before starting it");
         log(id, "Lepton is not installed");
@@ -717,7 +788,7 @@ UninstallPlan Engine::uninstallPlan(const QString& id) const {
     UninstallPlan plan;
     const auto app = m_store.app(id);
     if (!app) { plan.blocked = QStringLiteral("unknown app"); return plan; }
-    if (sources::repoOf(*app).key().compare("simplysanatori/FrametaniumPlus", Qt::CaseInsensitive) == 0) {
+    if (isSelf(*app)) {
         plan.blocked = QStringLiteral("this is Frametanium Plus itself");
         return plan;
     }
@@ -803,6 +874,7 @@ Outcome Engine::remove(const QString& id, bool uninstall, const JobContext& ctx,
     }
     m_store.removeApp(id);
     m_store.removeState(id);
+    if (isSelf(*app)) m_store.updateExtra(kSelfKey, [](QJsonObject& e) { e["removed"] = true; });
     log(id, (uninstall ? "uninstalled" : "no longer tracked") + note);
     ctx.step(id, QStringLiteral("Done"), 100);
     return Outcome::good((uninstall ? QStringLiteral("uninstalled") : QStringLiteral("removed")) + note);
@@ -934,17 +1006,24 @@ Outcome Engine::applyArt(const QString& id, const ArtCandidate& art, const JobCo
 }
 
 void Engine::autoArt(const AppConfig& app, const JobContext& ctx) {
-    if (!m_store.settings().fetchArtAutomatically || m_store.steamGridDbKey().isEmpty()) return;
+    if (!m_store.settings().fetchArtAutomatically) return;
     if (m_store.extra(app.id)["artDone"].toBool()) return;
     ctx.step(app.id, QStringLiteral("Fetching art"), 97);
     int set = 0;
-    for (ArtKind k : {ArtKind::Portrait, ArtKind::Wide, ArtKind::Hero, ArtKind::Logo, ArtKind::Icon}) {
+    if (!m_store.steamGridDbKey().isEmpty()) for (ArtKind k : {ArtKind::Portrait, ArtKind::Wide, ArtKind::Hero, ArtKind::Logo, ArtKind::Icon}) {
         if (ctx.stop()) return;
         const auto found = searchArt(app.id, k, true);
         if (!found.ok() || found.value->isEmpty()) continue;
         if (applyArt(app.id, found.value->first(), JobContext{}).ok) set++;
     }
-    if (set > 0) m_store.updateExtra(app.id, [](QJsonObject& e) { e["artDone"] = true; });
+    if (set > 0) { m_store.updateExtra(app.id, [](QJsonObject& e) { e["artDone"] = true; }); return; }
+    // SteamGridDB doesn't know it: the project's card on GitHub, once, so the entry isn't blank.
+    const RepoRef ref = sources::repoOf(app);
+    if (ref.kind != SourceKind::GitHub || ctx.stop() || m_store.extra(app.id)["cardDone"].toBool()) return;
+    const QString base = qEnvironmentVariable("FTPLUS_CARD_BASE", QStringLiteral("https://opengraph.githubassets.com"));
+    const HttpResponse card = http::get(QUrl(base + "/1/" + ref.slug()), {}, {}, {}, 15000);
+    if (card.ok() && applyArtData(app.id, ArtKind::Wide, card.body).ok)
+        m_store.updateExtra(app.id, [](QJsonObject& e) { e["cardDone"] = true; });
 }
 
 Result<QList<ArtCandidate>> Engine::searchArt(const QString& id, ArtKind kind, bool sureOnly) {
@@ -984,21 +1063,29 @@ Result<QList<CatalogEntry>> Engine::catalog(bool refresh) {
     QByteArray md, etag;
     const bool haveCache = readFile(cache, md);
     QString fetchError;
-    if (refresh || !haveCache) {
+    // Twelve hours is long enough: a Frame that's never restarted still hears about new apps.
+    const QDateTime looked = QFileInfo(cache + ".checked").lastModified();
+    const bool old = !looked.isValid() || looked.secsTo(QDateTime::currentDateTime()) > 12 * 3600 || looked > QDateTime::currentDateTime();
+    if (refresh || !haveCache || old) {
         Headers h;
         if (haveCache && readFile(etagFile, etag) && !etag.isEmpty()) h << qMakePair(QByteArrayLiteral("If-None-Match"), etag);
         const HttpResponse r = http::get(QUrl(catalog::defaultAwesomeUrl()), h);
-        if (r.status == 200) {
+        // Only a whole list replaces the one we have.
+        if (r.ok() && !catalog::parseAwesome(r.body).isEmpty()) {
             md = r.body;
             atomicWrite(cache, md);
             if (r.headers.contains("etag")) atomicWrite(etagFile, r.headers.value("etag"));
-        } else if (r.status != 304) {
+            else QFile::remove(etagFile);
+        }
+        if (r.ok() || r.status == 304) atomicWrite(cache + ".checked", {});
+        else {
             fetchError = r.error.isEmpty() ? QStringLiteral("the awesome-steam-frame list answered HTTP %1").arg(r.status) : r.error;
         }
     }
     QByteArray checksRaw;
     readFile(paths().cacheDir + "/catalog-checks.json", checksRaw);
     const QJsonObject checks = QJsonDocument::fromJson(checksRaw).object();
+    const QHash<QString, catalog::FoundRepo> found = catalog::foundRepos(paths().cacheDir);
     QSet<QString> added;
     for (const auto& a : m_store.apps()) added.insert(sources::repoOf(a).key().toLower());
 
@@ -1032,11 +1119,119 @@ Result<QList<CatalogEntry>> Engine::catalog(bool refresh) {
         c.config.id = id;
         c.added = added.contains(slug);
         if (checks.contains(slug)) { c.checked = true; c.installable = checks[slug].toBool(); }
+        else if (found.contains(slug) && found[slug].checked.isValid()) { c.checked = true; c.installable = found[slug].installable; }
         bySlug.insert(slug, out.size());
+        out << c;
+    }
+    // Found on GitHub: only the ones with a Frame download.
+    QStringList slugs = found.keys();
+    slugs.sort();
+    for (const QString& slug : slugs) {
+        const catalog::FoundRepo& f = found[slug];
+        if (!f.installable || f.gone || hidden.contains(slug) || bySlug.contains(slug)) continue;
+        if (checks.contains(slug) && !checks[slug].toBool()) continue;   // an install or a lookup since then found none
+        const RepoRef ref = GitHub::parseRepo(f.slug);
+        if (!ref.valid()) continue;
+        CatalogEntry c;
+        c.config.name = ref.name;
+        c.config.author = ref.owner;
+        c.config.url = ref.url();
+        c.config.id = ref.name.toLower();
+        for (int n = 2; ids.contains(c.config.id); ++n) c.config.id = ref.name.toLower() + "-" + QString::number(n);
+        ids.insert(c.config.id);
+        c.description = f.description;
+        c.section = QString::fromLatin1(catalog::kGithubSection);
+        c.config.categories = {c.section};
+        c.origin = QStringLiteral("github");
+        c.stars = f.stars;
+        c.installable = c.checked = true;
+        c.added = added.contains(slug);
         out << c;
     }
     if (md.isEmpty() && !fetchError.isEmpty() && out.isEmpty()) return {std::nullopt, fetchError};
     return {out, {}};
+}
+
+void Engine::discoverMore(bool force, const std::function<bool()>& stop) {
+    static QMutex one;
+    if (!one.tryLock()) return;
+    const auto unlock = qScopeGuard([] { one.unlock(); });
+    const QString file = paths().cacheDir + "/discover.json";
+    QHash<QString, catalog::FoundRepo> found = catalog::foundRepos(paths().cacheDir);
+    const QDateTime now = QDateTime::currentDateTimeUtc();
+    QByteArray raw;
+    readFile(file, raw);
+    QDateTime searched = QDateTime::fromString(QJsonDocument::fromJson(raw).object()["searched"].toString(), Qt::ISODate);
+    const bool token = !m_store.githubToken().isEmpty();
+    const int envMost = qEnvironmentVariableIntValue("FTPLUS_DISCOVER_MOST");
+    int most = envMost > 0 ? envMost : token ? 100 : 12;
+    const int keep = envMost > 0 ? 5 : token ? 500 : 30;   // left for checks and installs
+    const auto stopped = [&] { return stop && stop(); };
+
+    if (force || !searched.isValid() || searched > now || searched.secsTo(now) > 12 * 3600) {
+        bool all = true;
+        for (const char* q : {"topic:steam-frame", "topic:steamframe", "\"steam frame\" in:name,description",
+                              "steamframe in:name,description", "\"steam-frame\" in:name"}) {
+            if (stopped()) return;
+            QList<QJsonObject> items;
+            FetchError err;
+            if (!github().search(QString::fromLatin1(q), items, &err, 100, QStringLiteral("updated"))) { all = false; break; }
+            for (const QJsonObject& o : items) {
+                const QString slug = o["full_name"].toString();
+                if (!GitHub::parseRepo(slug).valid() || o["private"].toBool()) continue;
+                catalog::FoundRepo& f = found[slug.toLower()];
+                f.slug = slug;
+                f.description = o["description"].toString().simplified().left(300);
+                f.stars = o["stargazers_count"].toInt();
+                f.pushed = QDateTime::fromString(o["pushed_at"].toString(), Qt::ISODate);
+                f.gone = o["fork"].toBool() || o["archived"].toBool();
+            }
+        }
+        if (all) searched = now;
+    }
+
+    // The awesome list's apps get their answer here too, before the ones only found by the search.
+    QByteArray md, checksRaw;
+    readFile(paths().cacheDir + "/awesome-steam-frame.md", md);
+    readFile(paths().cacheDir + "/catalog-checks.json", checksRaw);
+    const QJsonObject checks = QJsonDocument::fromJson(checksRaw).object();
+    QStringList ask;
+    QSet<QString> listed;
+    for (const CatalogEntry& e : catalog::parseAwesome(md)) {
+        const QString slug = GitHub::parseRepo(e.config.url).slug();
+        listed << slug.toLower();
+        if (!checks.contains(slug.toLower()) && !found.value(slug.toLower()).checked.isValid()) ask << slug;
+    }
+    QList<catalog::FoundRepo> later;
+    const auto hidden = catalog::hiddenByCatalog();
+    for (auto it = found.cbegin(); it != found.cend(); ++it) {
+        if (it->gone || hidden.contains(it.key()) || listed.contains(it.key()) || catalog::builtInFor(it.key())) continue;
+        // Again only when it was pushed to since, and not at once: 2 days without a download, a week with one.
+        const bool due = !it->checked.isValid() || (it->pushed > it->checked && it->checked.daysTo(now) >= (it->installable ? 7 : 2));
+        if (due) later << *it;
+    }
+    std::sort(later.begin(), later.end(), [](const auto& a, const auto& b) { return a.stars != b.stars ? a.stars > b.stars : a.slug < b.slug; });
+    for (const auto& f : later) ask << f.slug;
+
+    for (const QString& slug : ask) {
+        if (most-- <= 0 || stopped()) break;
+        GitHub gh = github();
+        QList<Release> rels;
+        FetchError err;
+        const RepoRef ref = GitHub::parseRepo(slug);
+        if (!gh.releases(ref, rels, &err) && !err.notFound) break;   // offline or out of requests: next time
+        catalog::FoundRepo& f = found[slug.toLower()];
+        f.slug = slug;
+        f.checked = now;
+        AppOptions o;
+        o.includePrereleases = true;
+        const picker::Pick p = picker::pick(rels, o);
+        // The list's apps are picked by people; a repo from the search has to say it's for the Frame.
+        f.installable = p.release && (listed.contains(slug.toLower()) ||
+                                      std::any_of(p.candidates.begin(), p.candidates.end(), [](const Asset& a) { return picker::namesFrame(a.name); }));
+        if (gh.rateRemaining() >= 0 && gh.rateRemaining() < keep) break;
+    }
+    atomicWrite(file, catalog::foundJson(found, searched));
 }
 
 // ---- import / export ----

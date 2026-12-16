@@ -95,7 +95,8 @@ struct CatalogEntry {
     AppConfig config;              // ready to add
     QString description;
     QString section;               // awesome-steam-frame section or our category
-    QString origin;                // "catalog" | "awesome-steam-frame"
+    QString origin;                // "catalog" | "awesome-steam-frame" | "github"
+    int stars = 0;                 // github only
     bool installable = false;      // has an arm64 Linux download (checked lazily)
     bool checked = false;
     bool added = false;

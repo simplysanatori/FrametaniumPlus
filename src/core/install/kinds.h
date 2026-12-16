@@ -10,7 +10,11 @@ namespace ftp::install {
 // The environment with Steam's runtime variables removed, plus FRAMETANIUM_PLUS=1 and FRAME_UPDATES_SRC.
 // homeOverride (FTPLUS_HOME in tests) replaces HOME.
 QProcessEnvironment cleanEnv(const QString& srcRoot, const QString& homeOverride = {});
-QString findInstallScript(const QString& root);          // install.sh, bin/install.sh, steam-frame/install.sh
+// runtimeDir, or the user's usual one (/run/user/<uid>) when only that has the user bus.
+QString userBusDir(const QString& runtimeDir, const QString& usual = {});
+// install.sh at the top or in bin, steam-frame, frame, contrib or scripts, the only install-<something>.sh at the top,
+// or setup.sh.
+QString findInstallScript(const QString& root);
 QString firstLines(const QString& path, int n = 20);
 
 struct RunResult {
@@ -35,6 +39,8 @@ bool rollbackProgram(const QString& dest, QString* error);   // swaps dest and d
 QString safeVersionDir(const QString& version);   // empty when unusable
 // Programs that could be started: aarch64 ELF files and top-level *.sh (not install/uninstall), relative paths.
 QStringList findPrograms(const QString& root);
+// The one of them that starts the app (a launcher script, or the program named like the app); empty when unsure.
+QString mainProgram(const QStringList& found, const QStringList& names);
 bool isElfAarch64(const QString& path);
 // The stable launcher at <appDir>/run.sh. program is relative to the version folder; empty = its own run.sh.
 QByteArray launcherScript(const QString& program);

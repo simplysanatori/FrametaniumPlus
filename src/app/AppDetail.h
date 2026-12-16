@@ -46,6 +46,8 @@ class AppDetail : public QObject {
     // The default pick finds no Frame download (or it is track only): Install offers the release's files.
     Q_PROPERTY(bool needsPick READ needsPick NOTIFY changed)
     Q_PROPERTY(bool noFrameDownload READ noFrameDownload NOTIFY changed)
+    Q_PROPERTY(QString icon READ icon NOTIFY changed)
+    Q_PROPERTY(QVariant latestRelease READ latestRelease NOTIFY changed)   // what Install takes (null = none yet)
 public:
     explicit AppDetail(QObject* parent = nullptr);
 
@@ -86,6 +88,8 @@ public:
     QString releasesError() const { return m_releasesError; }
     bool needsPick() const { return trackOnly() || noFrameDownload(); }
     bool noFrameDownload() const;
+    QString icon() const { return iconFor(m_id); }
+    QVariant latestRelease() const;
 
     Q_INVOKABLE void loadReleases();
     Q_INVOKABLE void install(const QString& tag = {});

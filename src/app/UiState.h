@@ -14,6 +14,7 @@ class UiState : public QObject {
     Q_PROPERTY(bool popupOpen READ popupOpen NOTIFY popupsChanged)
     Q_PROPERTY(bool fake READ fake CONSTANT)
     Q_PROPERTY(QString version READ version CONSTANT)
+    Q_PROPERTY(QString newerVersion READ newerVersion NOTIFY newerVersionChanged)   // installed over this copy; "" = none
 public:
     UiState(bool fake, QObject* parent = nullptr);
 
@@ -22,6 +23,8 @@ public:
     bool popupOpen() const { return !m_popups.isEmpty(); }
     bool fake() const { return m_fake; }
     QString version() const;
+    QString newerVersion() const { return m_newer; }
+    void lookForNewer();
 
     Q_INVOKABLE void popupOpened(QObject* popup);
     Q_INVOKABLE void popupClosed(QObject* popup);
@@ -44,6 +47,7 @@ public:
     Q_INVOKABLE QString clipboardText() const;
 
 signals:
+    void newerVersionChanged();
     void keyboardModeChanged();
     void popupsChanged();
 
@@ -51,6 +55,7 @@ protected:
     bool eventFilter(QObject* obj, QEvent* ev) override;
 
 private:
+    QString m_newer;
     bool m_keyboard = false;
     bool m_fake;
     QList<QPointer<QObject>> m_popups;

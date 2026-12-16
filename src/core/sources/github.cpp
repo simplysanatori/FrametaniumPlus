@@ -99,7 +99,8 @@ bool GitHub::getJson(const QString& path, QByteArray& body, FetchError* err) {
     const QString bodyFile = base.isEmpty() ? QString() : base + ".json";
     Headers h{{"Accept", "application/vnd.github+json"}, {"X-GitHub-Api-Version", "2022-11-28"}};
     QByteArray etag, cached;
-    if (!etagFile.isEmpty() && readFile(etagFile, etag) && readFile(bodyFile, cached) && !etag.trimmed().isEmpty())
+    if (!etagFile.isEmpty() && readFile(etagFile, etag) && readFile(bodyFile, cached) && !etag.trimmed().isEmpty() &&
+        !QJsonDocument::fromJson(cached).isNull())   // a broken cached answer is fetched again in full
         h << qMakePair(QByteArrayLiteral("If-None-Match"), etag.trimmed());
     auto limitMessage = [this] {
         const QString when = m_reset.isValid() ? m_reset.toLocalTime().toString("HH:mm") : QString();
@@ -146,7 +147,9 @@ bool GitHub::getJson(const QString& path, QByteArray& body, FetchError* err) {
         return fail(QStringLiteral("not found on GitHub"));
     }
     if (r.status == 401) return fail(QStringLiteral("GitHub refused the token"));
+    if (r.status >= 200 && r.status < 300 && !r.error.isEmpty()) return fail(r.error);
     if (!r.ok()) return fail(QStringLiteral("GitHub answered HTTP %1").arg(r.status));
+    if (QJsonDocument::fromJson(r.body).isNull()) return fail(QStringLiteral("GitHub sent something unexpected"));
     body = r.body;
     if (!etagFile.isEmpty() && r.headers.contains("etag")) {
         atomicWrite(bodyFile, body, 0600);
@@ -291,10 +294,11 @@ bool GitHub::repoInfo(const RepoRef& repo, QJsonObject& out, FetchError* err) {
     return !out.isEmpty();
 }
 
-bool GitHub::search(const QString& query, QList<QJsonObject>& out, FetchError* err) {
+bool GitHub::search(const QString& query, QList<QJsonObject>& out, FetchError* err, int perPage, const QString& sort) {
     QUrlQuery q;
-    q.addQueryItem("q", query);
-    q.addQueryItem("per_page", "10");
+    q.addQueryItem("q", QString::fromLatin1(QUrl::toPercentEncoding(query)));
+    q.addQueryItem("per_page", QString::number(perPage));
+    if (!sort.isEmpty()) q.addQueryItem("sort", sort);
     QByteArray body;
     if (!getJson("/search/repositories?" + q.toString(QUrl::FullyEncoded), body, err)) return false;
     for (const auto& v : QJsonDocument::fromJson(body).object()["items"].toArray()) out << v.toObject();

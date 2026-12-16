@@ -4,6 +4,62 @@
   {
    "url": "https://github.com/ajbeavers/moonlight-android-xr-steam-frame",
    "reason": "superseded Lepton build"
+  },
+  {
+   "url": "https://github.com/SteamLuaTools/SteamLuaTools",
+   "reason": "not for the Frame"
+  },
+  {
+   "url": "https://github.com/Krvulinek/Resident-evil-2-Remake---Steam-Frame-Controllers",
+   "reason": "PC game mod"
+  },
+  {
+   "url": "https://github.com/adepssimius/frame-lights-out",
+   "reason": "no program to install"
+  },
+  {
+   "url": "https://github.com/astromaddie/gtasa-vr",
+   "reason": "a kit that is built on a PC"
+  },
+  {
+   "url": "https://github.com/CR4zyHoBb1T52P1Ck/PORTAL_STEAM_FRAME_STANDALONE_VR",
+   "reason": "a kit that is built on a PC"
+  },
+  {
+   "url": "https://github.com/SgZincanya/SteamFrame-ChargeProtocol",
+   "reason": "no program to install"
+  },
+  {
+   "url": "https://github.com/uxandy/frame-input",
+   "reason": "set up from a PC"
+  },
+  {
+   "url": "https://github.com/F-19-F/SurfXRStreamer",
+   "reason": "set up from a PC"
+  },
+  {
+   "url": "https://github.com/hakumaguro/vrcft-steam-frame",
+   "reason": "set up from a PC"
+  },
+  {
+   "url": "https://github.com/astromaddie/sfvr",
+   "reason": "a library for developers"
+  },
+  {
+   "url": "https://github.com/mmis1000/steamframe-iris-av1-poc",
+   "reason": "a driver experiment"
+  },
+  {
+   "url": "https://github.com/SPD13/lemmix-frame",
+   "reason": "set up from a PC"
+  },
+  {
+   "url": "https://github.com/chaosfox26/framey-app",
+   "reason": "set up from a PC"
+  },
+  {
+   "url": "https://github.com/travelerdev/frameloader",
+   "reason": "runs on a PC"
   }
  ],
  "apps": [
@@ -159,9 +215,9 @@
   },
   {
    "id": "baiji",
-   "name": "Baiji VR Plus",
+   "name": "Baiji VR",
    "author": "simplysanatori",
-   "url": "https://github.com/simplysanatori/BaijiVRPlus",
+   "url": "https://github.com/simplysanatori/BaijiVR",
    "section": "Gaming",
    "description": "GameCube and Wii games in VR",
    "options": {
@@ -175,7 +231,7 @@
    },
    "trustedInstaller": true,
    "aliases": [
-    "simplysanatori/BaijiVR"
+    "simplysanatori/BaijiVRPlus"
    ]
   },
   {
@@ -361,6 +417,80 @@
     "addToSteam": false,
     "note": "the headset agent is a Flatpak bundle (framemate-agent.flatpak): install it with flatpak"
    }
+  },
+  {
+   "id": "soh",
+   "name": "Ocarina of Time (Ship of Harkinian)",
+   "author": "Cogential",
+   "url": "https://github.com/Cogential/Shipwright-frame",
+   "section": "Gaming",
+   "description": "Ocarina of Time PC port",
+   "options": {
+    "installAs": "library",
+    "includePrereleases": true,
+    "assetRegex": "^soh-steam-frame-arm64\\.zip$",
+    "addToSteam": true,
+    "note": "Needs your own Ocarina of Time ROM (.z64) in ~/.local/share/soh"
+   }
+  },
+  {
+   "id": "starship",
+   "name": "Star Fox 64 (Starship)",
+   "author": "Cogential",
+   "url": "https://github.com/Cogential/Starship-frame",
+   "section": "Gaming",
+   "description": "Star Fox 64 PC port",
+   "options": {
+    "installAs": "library",
+    "includePrereleases": true,
+    "assetRegex": "^starship-steam-frame-arm64\\.zip$",
+    "addToSteam": true,
+    "note": "Needs your own Star Fox 64 ROM (US, .z64) in ~/.local/share/starship"
+   }
+  },
+  {
+   "id": "opence",
+   "name": "Halo: Combat Evolved (OpenCE)",
+   "author": "Cogential",
+   "url": "https://github.com/Cogential/OpenCE-frame",
+   "section": "Gaming",
+   "description": "Halo: Combat Evolved port",
+   "options": {
+    "installAs": "library",
+    "includePrereleases": true,
+    "assetRegex": "^halo-steam-frame-arm64\\.zip$",
+    "addToSteam": true,
+    "note": "Needs your own Xbox disc image (.iso) in ~/.local/share/halo-ce"
+   }
+  },
+  {
+   "id": "lighthouse",
+   "name": "Banjo-Kazooie (Lighthouse)",
+   "author": "Cogential",
+   "url": "https://github.com/Cogential/Lighthouse",
+   "section": "Gaming",
+   "description": "Banjo-Kazooie PC port",
+   "options": {
+    "installAs": "library",
+    "includePrereleases": true,
+    "assetRegex": "^lighthouse-steam-frame-arm64\\.zip$",
+    "addToSteam": true,
+    "note": "Needs your own Banjo-Kazooie ROM (US, .z64) in ~/.local/share/Lighthouse"
+   }
+  },
+  {
+   "id": "frametanium-plus",
+   "name": "Frametanium Plus",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/FrametaniumPlus",
+   "section": "General",
+   "description": "This app",
+   "options": {
+    "installAs": "installer",
+    "versionFile": "~/.local/share/frametanium-plus/app/VERSION",
+    "addToSteam": false
+   },
+   "trustedInstaller": true
   }
  ]
 }

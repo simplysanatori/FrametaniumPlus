@@ -139,6 +139,7 @@ QString AddAppModel::add(bool install) {
     if (samePick(m_options, m_previewOptions)) {
         // No Frame download: added anyway; Install on its page offers the files.
         if (m_preview->installable && c.options.kind == InstallKind::Auto) c.options.kind = m_preview->config.options.kind;
+        c.options.includePrereleases = m_preview->config.options.includePrereleases;   // it may only have those
     }
     Services::core->addApp(c);
     if (install && !c.options.trackOnly) Services::jobs->install(c.id);

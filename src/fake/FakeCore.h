@@ -23,6 +23,7 @@ public:
     QFuture<Result<ResolvedApp>> resolveUrl(const QString& url, const AppOptions& options) override;
     QFuture<Result<QList<Release>>> releases(const QString& id) override;
     QFuture<Result<QList<CatalogEntry>>> catalog(bool refresh) override;
+    QFuture<Result<QList<CatalogEntry>>> discoverMore(bool force) override;
     QFuture<Result<QList<ArtCandidate>>> searchArt(const QString& id, ArtKind kind) override;
     QFuture<Result<QList<AppConfig>>> searchGithub(const QString& query) override;
 

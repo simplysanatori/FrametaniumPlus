@@ -16,9 +16,12 @@ class DiscoverModel : public QAbstractListModel {
     Q_PROPERTY(bool showHidden READ showHidden WRITE setShowHidden NOTIFY stateChanged)
     Q_PROPERTY(int hiddenCount READ hiddenCount NOTIFY stateChanged)
     Q_PROPERTY(int count READ rowCount NOTIFY stateChanged)
+    Q_PROPERTY(QString filterText READ filterText WRITE setFilterText NOTIFY stateChanged)
+    Q_PROPERTY(QString category READ category WRITE setCategory NOTIFY stateChanged)   // "" = all
+    Q_PROPERTY(QStringList categories READ categories NOTIFY stateChanged)
 public:
     enum Role { NameRole = Qt::UserRole + 1, AuthorRole, DescriptionRole, SectionRole, InstallableRole, CheckedRole,
-                AddedRole, NewRole, HiddenRole, UrlRole, IdRole, ResolvingRole };
+                AddedRole, NewRole, HiddenRole, UrlRole, IdRole, ResolvingRole, StarsRole };
     explicit DiscoverModel(QObject* parent = nullptr);
 
     int rowCount(const QModelIndex& parent = {}) const override { return parent.isValid() ? 0 : int(m_rows.size()); }
@@ -31,6 +34,15 @@ public:
     void setShowHidden(bool on);
     int hiddenCount() const;
 
+    QString filterText() const { return m_filter; }
+    void setFilterText(const QString& t);
+    QString category() const { return m_category; }
+    void setCategory(const QString& c);
+    QStringList categories() const;
+    Q_INVOKABLE QString urlAt(int row) const;
+    Q_INVOKABLE int indexOf(const QString& url) const;
+
+    // The list, then whatever GitHub has on top of it (quietly: the list is usable meanwhile).
     Q_INVOKABLE void refresh(bool force = false);
     // Returns the app id. An entry not checked yet is looked up first (resolveUrl): it is added once that answers
     // (track only when it has no Frame download) and "" comes back.
@@ -42,6 +54,8 @@ signals:
 
 private:
     void rebuild();
+    void apply(QList<CatalogEntry> all);
+    QString appFor(const CatalogEntry& e) const;   // the id it has in our apps, "" when it isn't there
     void markAdded();
     QString addChecked(const CatalogEntry& e, bool install);
     void rowChanged(const QString& key);
@@ -50,7 +64,7 @@ private:
     QSet<QString> m_new, m_hidden, m_added, m_resolving;
     bool m_loading = false;
     bool m_showHidden = false;
-    QString m_error;
+    QString m_error, m_filter, m_category;
     int m_request = 0;
 };
 

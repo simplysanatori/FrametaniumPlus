@@ -15,6 +15,14 @@ namespace ftp::install {
 
 // ---- installer ----
 
+QString userBusDir(const QString& runtimeDir, const QString& usual) {
+    // Desktop Mode gives its programs a runtime folder of their own without the user's bus, where systemctl --user
+    // can't work. The usual folder has it.
+    const QString dir = usual.isEmpty() ? QStringLiteral("/run/user/%1").arg(::getuid()) : usual;
+    if (!runtimeDir.isEmpty() && QFileInfo::exists(runtimeDir + "/bus")) return runtimeDir;
+    return QFileInfo::exists(dir + "/bus") ? dir : runtimeDir;
+}
+
 QProcessEnvironment cleanEnv(const QString& srcRoot, const QString& homeOverride) {
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     for (const QString& k : env.keys()) {
@@ -22,6 +30,8 @@ QProcessEnvironment cleanEnv(const QString& srcRoot, const QString& homeOverride
             k.startsWith("FTPLUS_") || k == "GITHUB_TOKEN" || k == "GH_TOKEN")
             env.remove(k);
     }
+    env.insert("XDG_RUNTIME_DIR", userBusDir(env.value("XDG_RUNTIME_DIR")));
+    if (env.value("XDG_RUNTIME_DIR").isEmpty()) env.remove("XDG_RUNTIME_DIR");
     env.insert("FRAMETANIUM_PLUS", "1");
     env.insert("FRAME_UPDATES_SRC", srcRoot);
     if (!homeOverride.isEmpty()) env.insert("HOME", homeOverride);
@@ -29,11 +39,20 @@ QProcessEnvironment cleanEnv(const QString& srcRoot, const QString& homeOverride
 }
 
 QString findInstallScript(const QString& root) {
-    for (const char* c : {"install.sh", "bin/install.sh", "steam-frame/install.sh"}) {
-        const QFileInfo fi(root + "/" + c);
-        if (fi.isFile() && !fi.isSymLink()) return fi.absoluteFilePath();
-    }
-    return {};
+    auto at = [&](const QString& dir, const QString& name) -> QString {
+        for (const QFileInfo& fi : QDir(root + dir).entryInfoList(QDir::Files))
+            if (!fi.isSymLink() && fi.fileName().compare(name, Qt::CaseInsensitive) == 0) return fi.absoluteFilePath();
+        return {};
+    };
+    for (const char* dir : {"", "/bin", "/steam-frame", "/frame", "/contrib", "/scripts"})
+        if (const QString f = at(QString::fromLatin1(dir), "install.sh"); !f.isEmpty()) return f;
+    // install-banjovr.sh, install-on-frame.sh: the only one of its kind at the top.
+    QStringList named;
+    static const QRegularExpression re("^install[-_].+\\.sh$", QRegularExpression::CaseInsensitiveOption);
+    for (const QFileInfo& fi : QDir(root).entryInfoList(QDir::Files))
+        if (!fi.isSymLink() && re.match(fi.fileName()).hasMatch()) named << fi.absoluteFilePath();
+    if (named.size() == 1) return named.first();
+    return named.isEmpty() ? at({}, "setup.sh") : QString();
 }
 
 QString firstLines(const QString& path, int n) {
@@ -151,22 +170,51 @@ static int elfMachine(const QString& path) {
 bool isElfAarch64(const QString& path) { return elfMachine(path) == 183; }   // EM_AARCH64
 
 QStringList findPrograms(const QString& root) {
-    QStringList out, x86;   // x86-64 ones (they run through FEX) only when nothing native is there
+    static const QRegularExpression notLauncher("^(un)?install([-_.]|$)|^(get|setup|update|build|copy)[-_.]");
+    QStringList plain, out, x86;   // x86-64 ones (they run through FEX) only when nothing native is there
     QDirIterator it(root, QDir::Files | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
     while (it.hasNext()) {
         const QFileInfo fi(it.next());
-        if (fi.isSymLink() || !fi.isExecutable()) continue;
+        if (fi.isSymLink()) continue;
+        if (!fi.isExecutable()) {
+            // A zip made on Windows has no permissions: its arm64 programs still count when nothing else does.
+            static const QRegularExpression program("^[^.]+$|\\.(arm64|aarch64|bin|elf)$", QRegularExpression::CaseInsensitiveOption);
+            if (program.match(fi.fileName()).hasMatch() && isElfAarch64(fi.absoluteFilePath())) plain << QDir(root).relativeFilePath(fi.absoluteFilePath());
+            continue;
+        }
         const QString rel = QDir(root).relativeFilePath(fi.absoluteFilePath());
         const QString n = fi.fileName().toLower();
         if (n.endsWith(".so") || n.contains(".so.")) continue;
         const int machine = elfMachine(fi.absoluteFilePath());
         if (machine == 183) out << rel;
         else if (machine == 62) x86 << rel;   // EM_X86_64
-        else if (!rel.contains('/') && n.endsWith(".sh") && n != "install.sh" && n != "uninstall.sh") out << rel;
+        else if (!rel.contains('/') && n.endsWith(".sh") && !notLauncher.match(n).hasMatch()) out << rel;
     }
+    if (out.isEmpty()) out = plain;
     if (out.isEmpty()) out = x86;
     out.sort();
     return out;
+}
+
+QString mainProgram(const QStringList& found, const QStringList& names) {
+    if (found.size() == 1) return found.first();
+    // Its own launcher at the top, then the program named like the app.
+    for (const char* n : {"run.sh", "launch.sh", "start.sh"})
+        if (found.contains(QLatin1String(n))) return QString::fromLatin1(n);
+    QStringList scripts;   // LAUNCH-STEAM-FRAME.sh: the only script next to the programs
+    for (const QString& f : found) if (!f.contains('/') && f.endsWith(".sh", Qt::CaseInsensitive)) scripts << f;
+    if (scripts.size() == 1) return scripts.first();
+    auto plain = [](QString s) { return s.toLower().remove(QRegularExpression("[^a-z0-9]")); };
+    for (const QString& want : names) {
+        if (plain(want).size() < 3) continue;
+        QStringList hits;
+        for (const QString& f : found)
+            if (plain(f.section('/', -1).remove(QRegularExpression("\\.(sh|appimage)$", QRegularExpression::CaseInsensitiveOption))) == plain(want)) hits << f;
+        // The same name at the top and deeper down (App, bin/app): the top one starts it.
+        std::stable_sort(hits.begin(), hits.end(), [](const QString& a, const QString& b) { return a.count('/') < b.count('/'); });
+        if (hits.size() == 1 || (hits.size() > 1 && hits[0].count('/') < hits[1].count('/'))) return hits.first();
+    }
+    return {};
 }
 
 bool validProgram(const QString& p) {

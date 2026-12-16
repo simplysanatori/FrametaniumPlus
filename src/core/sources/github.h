@@ -32,7 +32,7 @@ public:
     // usedApi (optional) tells which way it went.
     bool releasesFeedFirst(const RepoRef& repo, QList<Release>& out, FetchError* err = nullptr, bool* usedApi = nullptr);
     bool repoInfo(const RepoRef& repo, QJsonObject& out, FetchError* err = nullptr);
-    bool search(const QString& query, QList<QJsonObject>& out, FetchError* err = nullptr);
+    bool search(const QString& query, QList<QJsonObject>& out, FetchError* err = nullptr, int perPage = 10, const QString& sort = {});
 
     int rateRemaining() const { return m_remaining; }
     QDateTime rateReset() const { return m_reset; }
