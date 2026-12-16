@@ -60,6 +60,74 @@
   {
    "url": "https://github.com/travelerdev/frameloader",
    "reason": "runs on a PC"
+  },
+  {
+   "url": "https://github.com/astromaddie/FlatOut-2-VR-Steam-Frame",
+   "reason": "a kit you build yourself first"
+  },
+  {
+   "url": "https://github.com/astromaddie/GTA-Stories-VR-Steam-Frame",
+   "reason": "a kit you build yourself first"
+  },
+  {
+   "url": "https://github.com/astromaddie/Twin-Snakes-VR-Steam-Frame",
+   "reason": "a kit you build yourself first"
+  },
+  {
+   "url": "https://github.com/astromaddie/Simpsons-Hit-and-Run-VR-Steam-Frame",
+   "reason": "a kit you build yourself first"
+  },
+  {
+   "url": "https://github.com/astromaddie/Tempest-4000-VR-Steam-Frame",
+   "reason": "a kit you build yourself first"
+  },
+  {
+   "url": "https://github.com/astromaddie/black-vr-frame",
+   "reason": "a kit you build yourself first"
+  },
+  {
+   "url": "https://github.com/astromaddie/Mercs-Port-work",
+   "reason": "its installer needs your game files' path"
+  },
+  {
+   "url": "https://github.com/astromaddie/MW2-Port-work",
+   "reason": "its installer needs your game files' path"
+  },
+  {
+   "url": "https://github.com/astromaddie/MechWarrior-3-VR-Steam-Frame",
+   "reason": "its installer needs your game files' path"
+  },
+  {
+   "url": "https://github.com/astromaddie/MechWarrior-3-Pirates-Moon-VR-Steam-Frame",
+   "reason": "its installer needs your game files' path"
+  },
+  {
+   "url": "https://github.com/C0ldbloodthe0ry/frame-usb-link",
+   "reason": "its installer needs the sudo password"
+  },
+  {
+   "url": "https://github.com/ClericC/frame-column-correction",
+   "reason": "its installer needs the sudo password"
+  },
+  {
+   "url": "https://github.com/mavishtheblue/steam-frame-uvc",
+   "reason": "its installer needs the sudo password"
+  },
+  {
+   "url": "https://github.com/ZzzDevXR/Steam-Frame-Camera-Access",
+   "reason": "its installer needs the sudo password"
+  },
+  {
+   "url": "https://github.com/kozutti/FrameColor-LUT",
+   "reason": "built on the Frame from source"
+  },
+  {
+   "url": "https://github.com/SylanaZero/steam-frame-lsfg",
+   "reason": "built on the Frame from source"
+  },
+  {
+   "url": "https://github.com/Wurby/sideframe",
+   "reason": "built on the Frame from source"
   }
  ],
  "apps": [

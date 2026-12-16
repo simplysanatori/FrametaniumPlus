@@ -12,7 +12,8 @@ The technical detail kept out of the README: how it works, how to build and test
 | `src/app` | The Qt Quick app: view models, SDL3 gamepad, `main.cpp`. |
 | `src/fake` | `FakeCore`: test data for UI work (`--fake`). |
 | `qml` | The screens. Material style, Obtainium's layout and colours. |
-| `catalog/apps.json` | The built-in catalog shown in Discover. |
+| `catalog/apps.json` | The built-in catalog shown in Discover. `hidden` keeps repos out. |
+| `catalog/github.json` | The GitHub finds Discover starts with. `tools/update-discover.sh` rebuilds it; run it before a release. |
 | `packaging` | `install.sh`, `uninstall.sh`, `run.sh`, `update-all.sh`. |
 | `tools` | Release script, build container, fake Steam CEF, fixture recorder. |
 | `tests` | Qt Test suites, run with `ctest`. |

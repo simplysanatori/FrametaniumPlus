@@ -219,6 +219,7 @@ QString DiscoverModel::addChecked(const CatalogEntry& e, bool install) {
     AppConfig c = e.config;
     const Settings s = Services::core->settings();
     if (e.origin != QLatin1String("catalog")) {   // our catalog sets its own options
+        c.options.includePrereleases |= s.prereleasesByDefault;
         c.options.addToSteam = s.addToSteamByDefault;
     }
     // addApp replaces an app with the same id: never take one that is in use.

@@ -1006,24 +1006,17 @@ Outcome Engine::applyArt(const QString& id, const ArtCandidate& art, const JobCo
 }
 
 void Engine::autoArt(const AppConfig& app, const JobContext& ctx) {
-    if (!m_store.settings().fetchArtAutomatically) return;
+    if (!m_store.settings().fetchArtAutomatically || m_store.steamGridDbKey().isEmpty()) return;
     if (m_store.extra(app.id)["artDone"].toBool()) return;
     ctx.step(app.id, QStringLiteral("Fetching art"), 97);
     int set = 0;
-    if (!m_store.steamGridDbKey().isEmpty()) for (ArtKind k : {ArtKind::Portrait, ArtKind::Wide, ArtKind::Hero, ArtKind::Logo, ArtKind::Icon}) {
+    for (ArtKind k : {ArtKind::Portrait, ArtKind::Wide, ArtKind::Hero, ArtKind::Logo, ArtKind::Icon}) {
         if (ctx.stop()) return;
         const auto found = searchArt(app.id, k, true);
         if (!found.ok() || found.value->isEmpty()) continue;
         if (applyArt(app.id, found.value->first(), JobContext{}).ok) set++;
     }
-    if (set > 0) { m_store.updateExtra(app.id, [](QJsonObject& e) { e["artDone"] = true; }); return; }
-    // SteamGridDB doesn't know it: the project's card on GitHub, once, so the entry isn't blank.
-    const RepoRef ref = sources::repoOf(app);
-    if (ref.kind != SourceKind::GitHub || ctx.stop() || m_store.extra(app.id)["cardDone"].toBool()) return;
-    const QString base = qEnvironmentVariable("FTPLUS_CARD_BASE", QStringLiteral("https://opengraph.githubassets.com"));
-    const HttpResponse card = http::get(QUrl(base + "/1/" + ref.slug()), {}, {}, {}, 15000);
-    if (card.ok() && applyArtData(app.id, ArtKind::Wide, card.body).ok)
-        m_store.updateExtra(app.id, [](QJsonObject& e) { e["cardDone"] = true; });
+    if (set > 0) m_store.updateExtra(app.id, [](QJsonObject& e) { e["artDone"] = true; });
 }
 
 Result<QList<ArtCandidate>> Engine::searchArt(const QString& id, ArtKind kind, bool sureOnly) {

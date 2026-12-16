@@ -17,7 +17,6 @@
 - Apps that only have pre-releases install without changing a setting.
 - A new build under the same version shows as an update.
 - What's new shows the version you'd install.
-- Steam art from the GitHub page when SteamGridDB has none.
 
 ### Fixed
 
