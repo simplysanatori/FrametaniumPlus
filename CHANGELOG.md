@@ -24,6 +24,8 @@
 - Discover not refreshing on its own.
 - Removed apps still showing as Added in Discover.
 - Installers and background updates failing in Desktop Mode.
+- Frametop installs with its own installer.
+- Missing Steam art for some apps, like Chromium.
 - The version in About.
 
 ### Install
