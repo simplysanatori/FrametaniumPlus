@@ -8,7 +8,7 @@
 - More apps in Discover: GitHub projects with a Frame download.
 - Frametanium Plus updates itself from Apps.
 - Boto VR in Discover.
-- In Discover: the Ocarina of Time, Star Fox 64, Halo CE and Banjo-Kazooie ports. Each needs your own game files.
+- In Discover: the Ocarina of Time, Star Fox 64, Halo CE and Banjo-Kazooie ports.
 
 ### Improved
 
