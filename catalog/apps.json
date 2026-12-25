@@ -309,6 +309,24 @@
    "trustedInstaller": true
   },
   {
+   "id": "psxr",
+   "name": "PSXR",
+   "author": "simplysanatori",
+   "url": "https://github.com/simplysanatori/PSXR",
+   "section": "Gaming",
+   "description": "PS1, PS2 and PSP games in VR or flat, with stereoscopic 3D and Immersive Mode. Bring your own games, and a BIOS for PS1 and PS2.",
+   "options": {
+    "installAs": "installer",
+    "includePrereleases": true,
+    "versionFile": "~/Games/PSXR/app/VERSION",
+    "processes": [
+     "armsx2-qt"
+    ],
+    "addToSteam": false
+   },
+   "trustedInstaller": true
+  },
+  {
    "id": "baiji",
    "name": "Baiji VR",
    "author": "simplysanatori",
